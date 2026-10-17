@@ -1,0 +1,32 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "Please describe the basic information.",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {
+    "libentry.so": "file:./src/main/cpp/types/libentry",
+    "@ohos-rs/ability": "file:../../../../openharmony-activity/native_ability",
+    "@ohos-rs/ability-plugin-accessibility": "file:../../../../openharmony-activity/plugins/accessibility",
+    "@ohos-rs/ability-plugin-account": "file:../../../../openharmony-activity/plugins/account",
+    "@ohos-rs/ability-plugin-app-control": "file:../../../../openharmony-activity/plugins/app-control",
+    "@ohos-rs/ability-plugin-autostart": "file:../../../../openharmony-activity/plugins/autostart",
+    "@ohos-rs/ability-plugin-clipboard": "file:../../../../openharmony-activity/plugins/clipboard",
+    "@ohos-rs/ability-plugin-deep-link": "file:../../../../openharmony-activity/plugins/deep-link",
+    "@ohos-rs/ability-plugin-fault-injection": "file:../../../../openharmony-activity/plugins/faultinjection",
+    "@ohos-rs/ability-plugin-files": "file:../../../../openharmony-activity/plugins/files",
+    "@ohos-rs/ability-plugin-global-shortcut": "file:../../../../openharmony-activity/plugins/global-shortcut",
+    "@ohos-rs/ability-plugin-menu": "file:../../../../openharmony-activity/plugins/menu",
+    "@ohos-rs/ability-plugin-notification": "file:../../../../openharmony-activity/plugins/notification",
+    "@ohos-rs/ability-plugin-permission": "file:../../../../openharmony-activity/plugins/permission",
+    "@ohos-rs/ability-plugin-process": "file:../../../../openharmony-activity/plugins/process",
+    "@ohos-rs/ability-plugin-resource": "file:../../../../openharmony-activity/plugins/resource",
+    "@ohos-rs/ability-plugin-statusbar": "file:../../../../openharmony-activity/plugins/statusbar",
+    "@ohos-rs/ability-plugin-system-state": "file:../../../../openharmony-activity/plugins/system-state",
+    "@ohos-rs/ability-plugin-updater": "file:../../../../openharmony-activity/plugins/updater",
+    "@ohos-rs/ability-plugin-url": "file:../../../../openharmony-activity/plugins/url",
+    "@ohos-rs/ability-plugin-webview": "file:../../../../openharmony-activity/plugins/webview",
+    "@ohos-rs/ability-plugin-window": "file:../../../../openharmony-activity/plugins/window"
+  }
+}

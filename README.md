@@ -124,15 +124,21 @@ wire argument order, plugin declarations, ownership on rejection/cancellation, r
 handlers, copied snapshots, queue backpressure, worker timeout and repeated session teardown.
 OHOS rendering and platform plugins still require device/emulator verification.
 
-CMake options `OH_ABILITY_ENABLE_IME`, `OH_ABILITY_ENABLE_DISPLAY`, `OH_ABILITY_PLUGIN_NODE`, and
-demo `OH_ABILITY_PLUGIN_{PERMISSION,FILES,URL,RESOURCE,WEBVIEW}` default to ON. Disabled plugin
-exports reject explicitly and their platform libraries are not linked. WINDOW and APP_CONTROL
-remain reserved demo switches. The built-in node facade uses this module's component root and
-opaque handles; obsolete `InWindow`/`windowKey` routes have been removed.
+The [optional C plugin libraries](plugins/README.md) cover all 22 Rust capability crates:
+20 named bridge plugins plus continuation and screenshot helpers. Each has a public typed
+header and `openharmony::plugin_<name>` target. With `OH_ABILITY_BUILD_EXAMPLE=OFF`, concrete
+plugins default OFF; select them with `OH_ABILITY_PLUGIN_<NAME>=ON` or build the complete
+matrix with `OH_ABILITY_ALL_PLUGINS=ON`. Registration remains explicit before `init()`.
+The core never links concrete plugins. `statusbar` depends on `menu`; `screenshot` uses WebView.
 
-The C demo provides raw typed values, login, main-thread/worker sync calls, permission, file
-picker, URL, resources and WebViews. It covers a subset of the current Rust demo. The sub-window
-export rejects explicitly until a separate C sub-window module is supplied.
+The historical C demo retains its own demo adapters. The new
+[DevEco Native C++ plugin example](example/plugins/README.md) links the reusable C facades and
+selects plugins with `ABILITY_EXAMPLE_PLUGINS`. Build just permission and URL with
+`scripts/build.sh --example=plugins --plugins=permission,url`. Its C/C++ sources live directly
+in `entry/src/main/cpp`; the framework stays in `ability/`.
+
+Run `scripts/test-plugins.sh --asan` for the complete named-contract and native ownership
+regression suite, in addition to the core `scripts/test.sh --asan` checks.
 
 An optional [SDL3 example](example/sdl3/README.md) embeds official SDL 3.4.18 software rendering
 and SDL input events in the framework's XComponent. Build it with

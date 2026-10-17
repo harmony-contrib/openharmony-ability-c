@@ -1,0 +1,127 @@
+{
+  "app": {
+    "signingConfigs": [],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "targetSdkVersion": "6.0.0(20)",
+        "compatibleSdkVersion": "6.0.0(20)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "nativeCompiler": "BiSheng",
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        }
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug"
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "native_ability",
+      "srcPath": "../../../openharmony-activity/native_ability"
+    },
+    {
+      "name": "plugin_accessibility",
+      "srcPath": "../../../openharmony-activity/plugins/accessibility"
+    },
+    {
+      "name": "plugin_account",
+      "srcPath": "../../../openharmony-activity/plugins/account"
+    },
+    {
+      "name": "plugin_app_control",
+      "srcPath": "../../../openharmony-activity/plugins/app-control"
+    },
+    {
+      "name": "plugin_autostart",
+      "srcPath": "../../../openharmony-activity/plugins/autostart"
+    },
+    {
+      "name": "plugin_clipboard",
+      "srcPath": "../../../openharmony-activity/plugins/clipboard"
+    },
+    {
+      "name": "plugin_deep_link",
+      "srcPath": "../../../openharmony-activity/plugins/deep-link"
+    },
+    {
+      "name": "plugin_fault_injection",
+      "srcPath": "../../../openharmony-activity/plugins/faultinjection"
+    },
+    {
+      "name": "plugin_files",
+      "srcPath": "../../../openharmony-activity/plugins/files"
+    },
+    {
+      "name": "plugin_global_shortcut",
+      "srcPath": "../../../openharmony-activity/plugins/global-shortcut"
+    },
+    {
+      "name": "plugin_menu",
+      "srcPath": "../../../openharmony-activity/plugins/menu"
+    },
+    {
+      "name": "plugin_notification",
+      "srcPath": "../../../openharmony-activity/plugins/notification"
+    },
+    {
+      "name": "plugin_permission",
+      "srcPath": "../../../openharmony-activity/plugins/permission"
+    },
+    {
+      "name": "plugin_process",
+      "srcPath": "../../../openharmony-activity/plugins/process"
+    },
+    {
+      "name": "plugin_resource",
+      "srcPath": "../../../openharmony-activity/plugins/resource"
+    },
+    {
+      "name": "plugin_statusbar",
+      "srcPath": "../../../openharmony-activity/plugins/statusbar"
+    },
+    {
+      "name": "plugin_system_state",
+      "srcPath": "../../../openharmony-activity/plugins/system-state"
+    },
+    {
+      "name": "plugin_updater",
+      "srcPath": "../../../openharmony-activity/plugins/updater"
+    },
+    {
+      "name": "plugin_url",
+      "srcPath": "../../../openharmony-activity/plugins/url"
+    },
+    {
+      "name": "plugin_webview",
+      "srcPath": "../../../openharmony-activity/plugins/webview"
+    },
+    {
+      "name": "plugin_window",
+      "srcPath": "../../../openharmony-activity/plugins/window"
+    }
+  ]
+}

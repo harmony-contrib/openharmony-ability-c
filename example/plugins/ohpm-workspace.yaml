@@ -1,0 +1,5 @@
+packages:
+  - '../../../openharmony-activity/native_ability'
+  - '../../../openharmony-activity/plugins/*'
+  - 'entry'
+  - 'entry/src/main/cpp/types/*'
