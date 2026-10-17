@@ -1,0 +1,33 @@
+name: C build and transport tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  transport:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: openharmony-rs/setup-ohos-sdk@v0.1
+        with:
+          version: "5.0.0"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: scripts/test.sh
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        arch: [arm64-v8a, x86_64]
+        configuration: [default, minimal]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: openharmony-rs/setup-ohos-sdk@v0.1
+        with:
+          version: "5.0.0"
+      - name: Build
+        shell: bash
+        run: |
+          options=()
+          if [[ "${{ matrix.configuration }}" == minimal ]]; then options+=(--minimal); fi
+          scripts/build.sh --arch=${{ matrix.arch }} "${options[@]}"

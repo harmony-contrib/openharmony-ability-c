@@ -1,0 +1,321 @@
+/*
+ * Pure C framework for hosting business code inside the `@ohos-rs/ability` ArkTS package.
+ *
+ * The ArkTS host (`NativeAbility` + `DefaultXComponent`) loads one native module per session and
+ * drives it through session-scoped N-API exports. This library implements that contract in C99 and
+ * exposes an SDL-style application model on top:
+ *
+ *   1. The business NAPI module calls `OHAbility_RegisterModule()` from its module init.
+ *   2. `init(bindings, bridgeOwner, context)` -> the framework returns the lifecycle callback
+ * object to ArkTS.
+ *   3. `render(slot, renderOwner)` -> the framework mounts the
+ *      XComponent, and starts the application thread once a surface exists.
+ *   4. The application thread runs `AppInit` once, then `AppEvent`/`AppIterate` in a loop
+ *      (SDL_AppInit / SDL_AppEvent / SDL_AppIterate / SDL_AppQuit model).
+ *
+ * Threading rules (non-negotiable):
+ *   - N-API values never cross threads and never live in long-lived storage.
+ * `OHAbility_ValueBuilder` and `OHAbility_ValueResponder` callbacks run on the ArkTS main thread
+ * with a live `napi_env`, except cancellation responders which receive NULL.
+ *   - `OHAbility_CallAsync` may be called from any thread; it returns immediately.
+ *   - `OHAbility_CallSync` may only be called from inside an N-API callback on the main thread.
+ *   - `OHAbility_CallSyncFromWorker` may only be called from a non-main thread; it blocks until the
+ *     responder (main thread) has consumed the result.
+ *   - Events delivered to `AppEvent` own their string fields only for the duration of the call.
+ *
+ * The library is written in C99 with no C++ ABI dependency.
+ */
+#ifndef OH_ABILITY_H
+#define OH_ABILITY_H
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#include <napi/native_api.h>
+#include <native_window/external_window.h>
+
+#include "oh_ability_events.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define OH_ABILITY_VERSION "0.1.0"
+
+/* Error codes returned by OHAbility_* functions. */
+typedef enum OHAbility_Error {
+    OH_ABILITY_ERROR_OK = 0,
+    OH_ABILITY_ERROR_INVALID_ARG = -1,
+    OH_ABILITY_ERROR_NOT_READY = -2,
+    OH_ABILITY_ERROR_DUPLICATE = -3,
+    OH_ABILITY_ERROR_NOT_FOUND = -4,
+    OH_ABILITY_ERROR_BRIDGE = -5,
+    OH_ABILITY_ERROR_TIMEOUT = -6,
+    OH_ABILITY_ERROR_CANCELLED = -7,
+    OH_ABILITY_ERROR_QUEUE_FULL = -9,
+    OH_ABILITY_ERROR_MAIN_THREAD = -8, /* worker-only API called from the ArkTS main thread */
+} OHAbility_Error;
+
+/* ------------------------------------------------------------------ */
+/* Module glue                                                         */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Registers the module exports consumed by `@ohos-rs/ability`:
+ * `init`, `disposeBridge`, `render`, `disposeRender`, `disposeAllRenders`,
+ * `onBackPressIntercept`, `onBridgeSyncEvent`, `onBridgeLifecycle`.
+ * Call this once from the business NAPI module init (`napi_register_module_v1` register func).
+ * Returns OH_ABILITY_ERROR_OK on success, a negative OHAbility_Error otherwise.
+ */
+int OHAbility_RegisterModule(napi_env env, napi_value exports);
+
+/* ------------------------------------------------------------------ */
+/* Ability init context (valid after init())                           */
+/* ------------------------------------------------------------------ */
+
+const char *OHAbility_GetBasePath(void);
+const char *OHAbility_GetPrefPath(void);
+const char *OHAbility_GetPreferredLocales(void);
+const char *OHAbility_GetModuleName(void);
+
+/* ------------------------------------------------------------------ */
+/* Application thread (SDL-style entry model)                          */
+/* ------------------------------------------------------------------ */
+
+typedef struct OHAbility_AppCallbacks {
+    /** Runs once on the application thread before the loop; appstate out-parameter. */
+    int (*init)(void **appstate, int argc, char **argv);
+    /** Called between events when the queue is idle (may be NULL). */
+    void (*iterate)(void *appstate);
+    /** Called for each event. Event string fields are freed after this returns. */
+    void (*event)(void *appstate, const OHAbility_Event *event);
+    /** Called once when the loop exits (may be NULL). */
+    void (*quit)(void *appstate, int result);
+} OHAbility_AppCallbacks;
+
+/**
+ * Registers the application callbacks. The thread itself starts automatically when the first
+ * XComponent surface is created (surface must exist before rendering). Calling this again while
+ * running returns OH_ABILITY_ERROR_DUPLICATE. The loop lasts until session disposal or RequestQuit.
+ */
+int OHAbility_StartApp(const OHAbility_AppCallbacks *callbacks);
+
+/** Posts an event to the application queue from any thread. String fields are deep-copied. */
+int OHAbility_PostEvent(const OHAbility_Event *event);
+
+/** Asks the application loop to quit; `AppQuit` runs with the given result. */
+int OHAbility_RequestQuit(int result);
+
+/** Saved-state slot read by onAbilitySaveState (synchronously) and carried by RESUME events. */
+int OHAbility_SetSavedState(const char *state);
+/** Caller owns the returned copy and releases it with free(). */
+char *OHAbility_CopySavedState(void);
+
+/** Any thread. Returns a referenced window or NULL. Release with OHAbility_ReleaseNativeWindow.
+ * A reference protects the object; stop rendering when SURFACE_DESTROYED is delivered. */
+OHNativeWindow *OHAbility_AcquireNativeWindow(void);
+void OHAbility_ReleaseNativeWindow(OHNativeWindow *window);
+
+/** Requests an XComponent frame rate range; applied to the current mount. */
+int OHAbility_SetFrameRate(int32_t min, int32_t max, int32_t preferred);
+
+/**
+ * Snapshot accessors mirroring the Rust `OpenHarmonyApp` surface. Values are updated by the
+ * framework on the ArkTS main thread; read them from the main thread or the application loop.
+ * `OHAbility_GetConfiguration` deep-copies strings into the caller's struct. Release the
+ * successful snapshot with OHAbility_FreeConfiguration before reusing it.
+ */
+int OHAbility_GetConfiguration(OHAbility_Configuration *out);
+void OHAbility_FreeConfiguration(OHAbility_Configuration *configuration);
+int OHAbility_GetContentRect(OHAbility_Rect *out);
+int OHAbility_GetWindowRect(OHAbility_Rect *out);
+bool OHAbility_GetAvoidArea(OHAbility_AvoidAreaType type, OHAbility_AvoidArea *out);
+
+/**
+ * Capability gates (compile-time, mirroring cargo features / SDL subsystems):
+ *   OH_ABILITY_ENABLE_IME      IME support (attached on surface creation, show/hide keyboard)
+ *   OH_ABILITY_ENABLE_DISPLAY  display density queries
+ *   OH_ABILITY_PLUGIN_NODE     built-in ohos.node surface plugin
+ * Disabled capabilities are declared away here and their accessors return
+ * OH_ABILITY_ERROR_NOT_READY.
+ */
+#ifdef OH_ABILITY_ENABLE_DISPLAY
+/** Display content scale (density); falls back to 1.0 when the display API is unavailable. */
+float OHAbility_GetScale(void);
+#endif
+
+#ifdef OH_ABILITY_ENABLE_IME
+/** Shows / hides the IME keyboard (attached on surface creation). */
+int OHAbility_ShowKeyboard(void);
+int OHAbility_HideKeyboard(void);
+#endif
+
+/** Wakes the application loop with a user event (Rust OpenHarmonyApp::create_waker). */
+int OHAbility_Wake(void);
+
+/* ------------------------------------------------------------------ */
+/* Back press                                                          */
+/* ------------------------------------------------------------------ */
+
+typedef bool (*OHAbility_BackPressFn)(void *userdata);
+
+/**
+ * Registers the interceptor answering the module's `onBackPressIntercept` export. Return true to
+ * intercept the system back action. May be called from any thread before the first back press.
+ */
+int OHAbility_SetBackPressInterceptor(OHAbility_BackPressFn fn, void *userdata);
+
+/* ------------------------------------------------------------------ */
+/* C plugins: ArkTS-originated main-thread events + lifecycle          */
+/* ------------------------------------------------------------------ */
+
+typedef struct OHAbility_LifecycleEvent {
+    /** One of "ability-create", "ability-destroy", "window-stage-create",
+     *  "window-stage-destroy", "window-stage-event", "ui-context-ready",
+     *  "ui-context-destroy", "configuration-updated", "memory-level", "session-dispose". */
+    const char *kind;
+    int32_t window_stage_event; /* valid when kind == "window-stage-event" */
+    int32_t memory_level;       /* valid when kind == "memory-level" */
+} OHAbility_LifecycleEvent;
+
+typedef enum OHAbility_PluginExecution {
+    OH_ABILITY_PLUGIN_ASYNC = 0,
+    OH_ABILITY_PLUGIN_SYNC_MAIN_THREAD = 1,
+} OHAbility_PluginExecution;
+
+typedef enum OHAbility_ContextRequirement {
+    OH_ABILITY_CONTEXT_ABILITY = 1u << 0,
+    OH_ABILITY_CONTEXT_WINDOW_STAGE = 1u << 1,
+    OH_ABILITY_CONTEXT_UI = 1u << 2,
+} OHAbility_ContextRequirement;
+
+typedef struct OHAbility_Plugin {
+    OHAbility_PluginExecution execution;
+    uint32_t required_contexts; /* bitwise OR of OHAbility_ContextRequirement values */
+    /**
+     * Handles a synchronous event emitted by an ArkTS plugin through
+     * `context.invokeNativeSync(...)`. Runs on the ArkTS main thread inside the active N-API
+     * callback; must construct the response value (of `response_type`) and return
+     * OH_ABILITY_ERROR_OK, or return an error to throw into ArkTS (fail-closed).
+     */
+    int (*on_sync_event)(napi_env env, const char *event, const char *request_type,
+                         napi_value value, const char *response_type, napi_value *out_response,
+                         void *userdata);
+    /** Receives lifecycle transitions (see OHAbility_LifecycleEvent). May be NULL. */
+    void (*on_lifecycle)(const OHAbility_LifecycleEvent *event, void *userdata);
+} OHAbility_Plugin;
+
+/**
+ * Registers a C plugin under a stable identifier (e.g. "ohos.webview"). The identifier must match
+ * `^[A-Za-z0-9._-]+$`; duplicate registration fails. The descriptor is copied; userdata must
+ * outlive the module. Register before init(). on_sync_event may be NULL for outbound-only plugins.
+ * Identifiers are at most 127 bytes.
+ */
+int OHAbility_RegisterPlugin(const char *plugin_id, const OHAbility_Plugin *plugin, void *userdata);
+
+/* ------------------------------------------------------------------ */
+/* Bridge calls                                                        */
+/* ------------------------------------------------------------------ */
+
+typedef int (*OHAbility_ValueBuilder)(napi_env env, napi_value *out_value, void *data);
+typedef void (*OHAbility_ValueResponder)(napi_env env, int status, napi_value value,
+                                         const char *error, void *data);
+
+/** Stable named N-API route; no numeric plugin version is carried on the wire. */
+typedef struct OHAbility_BridgeMethod {
+    const char *plugin_id;
+    const char *action;
+    const char *request_type;
+    const char *response_type;
+} OHAbility_BridgeMethod;
+
+typedef struct OHAbility_BridgeCall {
+    OHAbility_BridgeMethod method;
+    OHAbility_ValueBuilder builder; /* NULL builds undefined */
+    void *builder_data;
+    void (*destroy_builder_data)(void *data); /* optional; async calls only */
+    OHAbility_ValueResponder responder;
+    void *responder_data;
+    uint32_t timeout_ms; /* 0 selects the host default */
+} OHAbility_BridgeCall;
+
+/**
+ * Any thread. Copies the descriptor and route strings before returning.
+ * On OK: transfers builder_data to the transport; the optional destructor runs exactly once
+ * after building or cancellation, before the responder. The responder runs exactly once, on
+ * the main thread, or with env/value == NULL and CANCELLED during transport shutdown. It owns
+ * cleanup of responder_data. No N-API operation is allowed when env == NULL.
+ * On error: no callback/destructor runs; the caller retains both data pointers.
+ * With no destructor, builder_data is borrowed until the responder. Never retain napi values.
+ */
+int OHAbility_CallAsync(const OHAbility_BridgeCall *call);
+
+/**
+ * Main-thread N-API callback only. Builds the value and invokes the async host immediately,
+ * returning its Promise. Builder data is borrowed only until return; caller retains ownership.
+ * Invalid calls throw and return NULL. No responder or destructor is involved.
+ */
+napi_value OHAbility_CallAsyncPromise(napi_env env, const OHAbility_BridgeMethod *method,
+                                      OHAbility_ValueBuilder builder, void *builder_data,
+                                      uint32_t timeout_ms);
+
+/** Main-thread N-API callback only. Returns the response, or throws and returns NULL. */
+napi_value OHAbility_CallSync(napi_env env, const OHAbility_BridgeMethod *method,
+                              napi_value request);
+
+/**
+ * Worker only; execution runs synchronously on the main thread. Both data pointers are
+ * borrowed until return; destroy_builder_data must be NULL. The timeout cancels work that
+ * has not started. Once a callback starts, return waits until it finishes, so stack data stays
+ * valid. A cancelled/timed-out queued call never invokes the builder or responder later.
+ * Check the return code: a responder is only called for work that actually executes.
+ */
+int OHAbility_CallSyncFromWorker(const OHAbility_BridgeCall *call);
+
+/**
+ * Any thread. Exactly one callback after OK: live env/OK on the main thread, or NULL/CANCELLED
+ * on shutdown. The callback must release its data, and must not use N-API when env == NULL.
+ * On immediate error the caller retains data and no callback runs.
+ */
+int OHAbility_WithMainThread(void (*fn)(napi_env env, int status, void *data), void *data);
+
+/* ------------------------------------------------------------------ */
+/* Built-in ohos.node surface plugin (Rust NodeExt / NodeSurface)      */
+/* ------------------------------------------------------------------ */
+
+#ifdef OH_ABILITY_PLUGIN_NODE
+/*
+ * The `ohos.node` plugin is installed automatically by the ArkTS BridgeHost ahead of business
+ * plugins; no C-side plugin registration is required. These facades are outbound-only and
+ * compose the session FrameNode tree through opaque handles (FrameNode values never cross
+ * N-API). Each call is an `ohos.node` action; responders run on the ArkTS main thread.
+ *
+ * For `OHAbility_NodeCreateContainer`, the responder receives the opaque handle
+ * as a number value (`status == OH_ABILITY_ERROR_OK`). For the other actions the responder
+ * receives NULL and `status == OH_ABILITY_ERROR_OK` only when ArkTS acknowledged the operation;
+ * a rejected operation arrives as an error (mirrors the Rust `ensure()`).
+ */
+int OHAbility_NodeCreateContainer(OHAbility_ValueResponder responder, void *responder_data,
+                                  uint32_t timeout_ms);
+int OHAbility_NodeAppendChild(uint32_t parent_handle, uint32_t child_handle,
+                              OHAbility_ValueResponder responder, void *responder_data,
+                              uint32_t timeout_ms);
+int OHAbility_NodeMountIntoRoot(uint32_t handle, OHAbility_ValueResponder responder,
+                                void *responder_data, uint32_t timeout_ms);
+int OHAbility_NodeDispose(uint32_t handle, OHAbility_ValueResponder responder, void *responder_data,
+                          uint32_t timeout_ms);
+#endif /* OH_ABILITY_PLUGIN_NODE */
+
+/* ------------------------------------------------------------------ */
+/* Identifier validation (shared with host validation rules)           */
+/* ------------------------------------------------------------------ */
+
+/** True when `value` is non-empty and matches ^[A-Za-z0-9._-]+$ (bridge identifier rules). */
+bool OHAbility_IsBridgeIdentifier(const char *value);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* OH_ABILITY_H */

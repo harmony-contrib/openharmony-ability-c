@@ -1,0 +1,11 @@
+/build/
+/build-*/
+/dist/
+*.so
+*.a
+*.log
+compile_commands.json
+.DS_Store
+.cxx/
+.idea/
+.vscode/
