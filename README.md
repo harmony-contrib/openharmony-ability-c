@@ -134,6 +134,11 @@ The C demo provides raw typed values, login, main-thread/worker sync calls, perm
 picker, URL, resources and WebViews. It covers a subset of the current Rust demo. The sub-window
 export rejects explicitly until a separate C sub-window module is supplied.
 
+An optional [SDL3 example](example/sdl3/README.md) embeds official SDL 3.4.18 software rendering
+and SDL input events in the framework's XComponent. Build it with
+`scripts/build.sh --example=sdl3 --minimal`; the accompanying ArkTS page demonstrates touch,
+pause, resize and component remounting. SDL is fetched only when this example is selected.
+
 ## Embed the library
 
 Configure the application with the OHOS CMake toolchain, then link the framework target:

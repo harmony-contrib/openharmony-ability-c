@@ -3,6 +3,17 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  sdl3:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: openharmony-rs/setup-ohos-sdk@v0.1
+        with:
+          version: "5.0.0"
+      - run: scripts/build.sh --example=sdl3 --minimal
+      - run: cmake -S example/sdl3/tests -B build/sdl3-test -G Ninja
+      - run: cmake --build build/sdl3-test --parallel
+      - run: ctest --test-dir build/sdl3-test --output-on-failure
   transport:
     runs-on: ubuntu-latest
     steps:

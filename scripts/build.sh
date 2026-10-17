@@ -7,25 +7,37 @@ source "$SCRIPT_DIR/sdk.sh"
 ARCH=arm64-v8a
 BUILD_DIR=""
 INSTALL_DIR=""
-CMAKE_OPTIONS=(-DOH_ABILITY_ENABLE_IME=ON -DOH_ABILITY_ENABLE_DISPLAY=ON
-  -DOH_ABILITY_PLUGIN_NODE=ON -DOH_ABILITY_PLUGIN_WEBVIEW=ON
-  -DOH_ABILITY_PLUGIN_RESOURCE=ON -DOH_ABILITY_PLUGIN_PERMISSION=ON
-  -DOH_ABILITY_PLUGIN_FILES=ON -DOH_ABILITY_PLUGIN_URL=ON)
+EXAMPLE=demo_native
+SDL_SOURCE=""
+CAPABILITIES=ON
 for arg in "$@"; do
   case "$arg" in
     --arch=*) ARCH="${arg#--arch=}" ;;
     --build-dir=*) BUILD_DIR="${arg#--build-dir=}" ;;
     --install-dir=*) INSTALL_DIR="${arg#--install-dir=}" ;;
-    --minimal)
-      CMAKE_OPTIONS=(-DOH_ABILITY_ENABLE_IME=OFF -DOH_ABILITY_ENABLE_DISPLAY=OFF
-        -DOH_ABILITY_PLUGIN_NODE=OFF -DOH_ABILITY_PLUGIN_WEBVIEW=OFF
-        -DOH_ABILITY_PLUGIN_RESOURCE=OFF -DOH_ABILITY_PLUGIN_PERMISSION=OFF
-        -DOH_ABILITY_PLUGIN_FILES=OFF -DOH_ABILITY_PLUGIN_URL=OFF) ;;
+    --example=*) EXAMPLE="${arg#--example=}" ;;
+    --sdl-source=*) SDL_SOURCE="${arg#--sdl-source=}" ;;
+    --minimal) CAPABILITIES=OFF ;;
     *) echo "Unknown argument: $arg" >&2; exit 1 ;;
   esac
 done
 case "$ARCH" in arm64-v8a|armeabi-v7a|x86_64) ;; *) echo "Unsupported ABI: $ARCH" >&2; exit 1 ;; esac
-BUILD_DIR="${BUILD_DIR:-$PROJECT_DIR/build/$ARCH}"
+case "$EXAMPLE" in
+  demo_native) EXAMPLE_OPTIONS=(-DOH_ABILITY_BUILD_EXAMPLE=ON -DOH_ABILITY_BUILD_SDL3_EXAMPLE=OFF); MODULE=demo_native ;;
+  sdl3) EXAMPLE_OPTIONS=(-DOH_ABILITY_BUILD_EXAMPLE=OFF -DOH_ABILITY_BUILD_SDL3_EXAMPLE=ON); MODULE=sdl3_example ;;
+  *) echo "Unsupported example: $EXAMPLE (use demo_native or sdl3)" >&2; exit 1 ;;
+esac
+CMAKE_OPTIONS=("-DOH_ABILITY_ENABLE_IME=$CAPABILITIES" "-DOH_ABILITY_ENABLE_DISPLAY=$CAPABILITIES"
+  "-DOH_ABILITY_PLUGIN_NODE=$CAPABILITIES")
+if [[ "$EXAMPLE" == demo_native ]]; then
+  for plugin in WEBVIEW RESOURCE PERMISSION FILES URL; do
+    CMAKE_OPTIONS+=("-DOH_ABILITY_PLUGIN_$plugin=$CAPABILITIES")
+  done
+fi
+if [[ -n "$SDL_SOURCE" ]]; then EXAMPLE_OPTIONS+=("-DFETCHCONTENT_SOURCE_DIR_SDL3=$SDL_SOURCE"); fi
+DEFAULT_BUILD_DIR="$PROJECT_DIR/build/$ARCH"
+if [[ "$EXAMPLE" != demo_native ]]; then DEFAULT_BUILD_DIR="$DEFAULT_BUILD_DIR/$EXAMPLE"; fi
+BUILD_DIR="${BUILD_DIR:-$DEFAULT_BUILD_DIR}"
 SDK_NATIVE="$(find_ohos_native_sdk)"
 if [[ -x "$SDK_NATIVE/build-tools/cmake/bin/cmake" ]]; then
   CMAKE="$SDK_NATIVE/build-tools/cmake/bin/cmake"
@@ -35,13 +47,13 @@ else
 fi
 "$CMAKE" -S "$PROJECT_DIR" -B "$BUILD_DIR" -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="$SDK_NATIVE/build/cmake/ohos.toolchain.cmake" \
-  -DOHOS_ARCH="$ARCH" -DCMAKE_BUILD_TYPE=Debug -DOH_ABILITY_BUILD_EXAMPLE=ON "${CMAKE_OPTIONS[@]}"
+  -DOHOS_ARCH="$ARCH" -DCMAKE_BUILD_TYPE=Debug "${EXAMPLE_OPTIONS[@]}" "${CMAKE_OPTIONS[@]}"
 "$CMAKE" --build "$BUILD_DIR" --parallel
-LIBRARY="$BUILD_DIR/example/demo_native/libdemo_native.so"
+LIBRARY="$BUILD_DIR/example/$EXAMPLE/lib$MODULE.so"
 echo "Built: $LIBRARY"
 if [[ -n "$INSTALL_DIR" ]]; then
   test -f "$LIBRARY"
   mkdir -p "$INSTALL_DIR"
-  cp "$LIBRARY" "$INSTALL_DIR/libdemo_native.so"
-  echo "Installed: $INSTALL_DIR/libdemo_native.so"
+  cp "$LIBRARY" "$INSTALL_DIR/lib$MODULE.so"
+  echo "Installed: $INSTALL_DIR/lib$MODULE.so"
 fi

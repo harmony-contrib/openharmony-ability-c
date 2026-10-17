@@ -34,3 +34,8 @@ option(OH_ABILITY_BUILD_EXAMPLE "Build the standalone native demo" ON)
 if(OH_ABILITY_BUILD_EXAMPLE)
     add_subdirectory(example/demo_native)
 endif()
+
+option(OH_ABILITY_BUILD_SDL3_EXAMPLE "Build the SDL3 software-rendering example" OFF)
+if(OH_ABILITY_BUILD_SDL3_EXAMPLE)
+    add_subdirectory(example/sdl3)
+endif()
