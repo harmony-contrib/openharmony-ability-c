@@ -139,6 +139,18 @@ and SDL input events in the framework's XComponent. Build it with
 `scripts/build.sh --example=sdl3 --minimal`; the accompanying ArkTS page demonstrates touch,
 pause, resize and component remounting. SDL is fetched only when this example is selected.
 
+The [official SDL OpenHarmony backend example](example/sdl3-ohos/README.md) uses the DevEco
+Native C++ project template and unmodified official SDL callback programs. Its native sources
+live in `entry/src/main/cpp`, linking the existing `ability/` library. Build the native module
+with `scripts/build.sh --example=sdl3-ohos --minimal`; use DevEco/Hvigor for the HAP.
+
+Externally driven renderers may drain owned events with `OHAbility_PollEvent` on the N-API main
+thread, releasing each event with `OHAbility_FreeEvent`. This mode cannot be mixed with
+`OHAbility_StartApp`. `OHAbility_SetHostCallbacks` provides a pre-render-detach hook and a
+post-session-disposal hook so graphics and platform resources can follow the host lifetime. A
+main-thread event hook can consume critical lifecycle events synchronously within their N-API
+callback; returning false preserves queue delivery.
+
 ## Embed the library
 
 Configure the application with the OHOS CMake toolchain, then link the framework target:

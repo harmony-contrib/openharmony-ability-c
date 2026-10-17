@@ -126,6 +126,35 @@ int OHAbility_PostEvent(const OHAbility_Event *event) {
     return oh_event_post(event);
 }
 
+int OHAbility_PollEvent(OHAbility_Event *out) {
+    if (out == NULL)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    oh_state_lock();
+    if (g_oh_state.env == NULL || !pthread_equal(g_oh_state.bindings_thread, pthread_self())) {
+        oh_state_unlock();
+        return OH_ABILITY_ERROR_MAIN_THREAD;
+    }
+    if (g_oh_state.app_callbacks_valid) {
+        oh_state_unlock();
+        return OH_ABILITY_ERROR_DUPLICATE;
+    }
+    int found = g_oh_state.queue_count != 0;
+    if (found) {
+        *out = g_oh_state.queue[g_oh_state.queue_head];
+        g_oh_state.queue_head = (g_oh_state.queue_head + 1) % OHABILITY_QUEUE_CAPACITY;
+        g_oh_state.queue_count--;
+    }
+    oh_state_unlock();
+    return found;
+}
+
+void OHAbility_FreeEvent(OHAbility_Event *event) {
+    if (event != NULL) {
+        oh_event_free_strings(event);
+        memset(event, 0, sizeof(*event));
+    }
+}
+
 int OHAbility_RequestQuit(int result) {
     oh_app_request_quit(result);
     return OH_ABILITY_ERROR_OK;

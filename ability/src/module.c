@@ -73,12 +73,31 @@ static void oh_env_cleanup(void *arg) {
     (void)arg;
     OHABILITY_LOG(LOG_INFO, "environment cleanup: aborting bridge, wake waiters, stop app");
 
+    oh_state_lock();
+    g_oh_state.env_closing = 1;
+    oh_state_unlock();
     oh_session_dispose();
     oh_state_lock();
     g_oh_state.env = NULL;
     g_oh_state.plugin_count = 0;
     g_oh_state.cleanup_registered = 0;
+    memset(&g_oh_state.host_callbacks, 0, sizeof(g_oh_state.host_callbacks));
+    g_oh_state.host_callbacks_data = NULL;
     oh_state_unlock();
+}
+
+int OHAbility_SetHostCallbacks(const OHAbility_HostCallbacks *callbacks, void *userdata) {
+    if (callbacks == NULL)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    oh_state_lock();
+    if (g_oh_state.bridge_owner != NULL) {
+        oh_state_unlock();
+        return OH_ABILITY_ERROR_DUPLICATE;
+    }
+    g_oh_state.host_callbacks = *callbacks;
+    g_oh_state.host_callbacks_data = userdata;
+    oh_state_unlock();
+    return OH_ABILITY_ERROR_OK;
 }
 
 int OHAbility_RegisterModule(napi_env env, napi_value exports) {
@@ -92,6 +111,7 @@ int OHAbility_RegisterModule(napi_env env, napi_value exports) {
         return OH_ABILITY_ERROR_DUPLICATE;
     }
     g_oh_state.env = env;
+    g_oh_state.env_closing = 0;
     g_oh_state.bindings_thread = pthread_self();
     int cleanup_registered = g_oh_state.cleanup_registered;
     oh_state_unlock();

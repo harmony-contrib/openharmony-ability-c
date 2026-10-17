@@ -29,7 +29,7 @@ if [[ "$(uname -s)" == Darwin ]]; then LINK_FLAGS=(-undefined dynamic_lookup); f
   -o "$TEST_DIR/transport.node"
 if [[ "${1:-}" == --asan && "$(uname -s)" == Darwin ]]; then
   ASAN_RUNTIME="$($CC_BIN -print-file-name=libclang_rt.asan_osx_dynamic.dylib)"
-  DYLD_INSERT_LIBRARIES="$ASAN_RUNTIME" ASAN_OPTIONS=detect_leaks=0 \
+  DYLD_INSERT_LIBRARIES="$ASAN_RUNTIME" OH_ABILITY_TEST_ASAN_RUNTIME="$ASAN_RUNTIME" ASAN_OPTIONS=detect_leaks=0 \
     node "$ROOT_DIR/tests/transport.cjs" "$TEST_DIR/transport.node"
 else
   node "$ROOT_DIR/tests/transport.cjs" "$TEST_DIR/transport.node"

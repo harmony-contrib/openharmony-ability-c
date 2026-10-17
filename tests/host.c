@@ -44,6 +44,71 @@ napi_value oh_napi_dispose_all_renders(napi_env env, napi_callback_info info) {
 static int destroyed, responses, cancelled, lifecycle_calls, worker_status, built;
 static pthread_t worker_thread;
 static int worker_started;
+static int session_disposals;
+static unsigned immediate_events;
+static bool immediate_host_event(napi_env env, const OHAbility_Event *event, void *data) {
+    assert(env != NULL && data == (void *)(uintptr_t)73);
+    if (event->kind != OH_ABILITY_EVENT_LOW_MEMORY)
+        return false;
+    /* Getter reentry proves the hook does not hold the state mutex. */
+    assert(*OHAbility_GetBasePath() != '\0');
+    immediate_events++;
+    return true;
+}
+
+static void session_disposed(napi_env env, void *data) {
+    assert(data == (void *)(uintptr_t)73);
+    if (getenv("OH_ABILITY_TEST_CLEANUP") != NULL) {
+        assert(env == NULL);
+        fprintf(stderr, "C_ENV_CLEANUP_COMPLETE\n");
+    } else {
+        assert(env != NULL);
+    }
+    /* Hooks are reentrant for getters and run after snapshots have been released. */
+    assert(strcmp(OHAbility_GetBasePath(), "") == 0);
+    oh_state_lock();
+    assert(!g_oh_state.app_thread_started && g_oh_state.queue_count == 0);
+    oh_state_unlock();
+    session_disposals++;
+}
+static napi_value unref_for_cleanup(napi_env env, napi_callback_info info) {
+    (void)info;
+    assert(napi_unref_threadsafe_function(env, g_oh_state.invoke_tsfn) == napi_ok);
+    assert(napi_unref_threadsafe_function(env, g_oh_state.invoke_sync_tsfn) == napi_ok);
+    assert(napi_unref_threadsafe_function(env, g_oh_state.dispatch_tsfn) == napi_ok);
+    return NULL;
+}
+static void *poll_on_worker(void *arg) {
+    (void)arg;
+    OHAbility_Event event;
+    assert(OHAbility_PollEvent(&event) == OH_ABILITY_ERROR_MAIN_THREAD);
+    return NULL;
+}
+static napi_value test_poll(napi_env env, napi_callback_info info) {
+    assert(immediate_events != 0);
+    (void)env;
+    (void)info;
+    assert(OHAbility_PollEvent(NULL) == OH_ABILITY_ERROR_INVALID_ARG);
+    OHAbility_Event event;
+    while (OHAbility_PollEvent(&event) == 1)
+        OHAbility_FreeEvent(&event);
+    char source[] = "copied text";
+    event = (OHAbility_Event){.kind = OH_ABILITY_EVENT_IME_TEXT_INPUT};
+    event.data.ime_text_input.text_input.text = source;
+    assert(OHAbility_PostEvent(&event) == 0);
+    source[0] = 'X';
+    assert(OHAbility_PollEvent(&event) == 1);
+    assert(strcmp(event.data.ime_text_input.text_input.text, "copied text") == 0);
+    OHAbility_FreeEvent(&event);
+    OHAbility_FreeEvent(&event);
+    assert(OHAbility_PollEvent(&event) == 0);
+    pthread_t thread;
+    assert(pthread_create(&thread, NULL, poll_on_worker, NULL) == 0);
+    pthread_join(thread, NULL);
+    OHAbility_HostCallbacks hooks = {0};
+    assert(OHAbility_SetHostCallbacks(&hooks, NULL) == OH_ABILITY_ERROR_DUPLICATE);
+    return NULL;
+}
 
 static int build(napi_env env, napi_value *out, void *data) {
     assert(data == (void *)(uintptr_t)42);
@@ -200,6 +265,8 @@ static napi_value test_app(napi_env env, napi_callback_info info) {
     (void)info;
     OHAbility_AppCallbacks callbacks = {.init = app_init, .event = app_event, .quit = app_quit};
     assert(OHAbility_StartApp(&callbacks) == 0);
+    OHAbility_Event polled;
+    assert(OHAbility_PollEvent(&polled) == OH_ABILITY_ERROR_DUPLICATE);
     oh_app_maybe_start();
     oh_app_join();
     assert(app_quits > 0);
@@ -209,6 +276,9 @@ static napi_value test_app(napi_env env, napi_callback_info info) {
 __attribute__((visibility("default"))) napi_value napi_register_module_v1(napi_env env,
                                                                           napi_value exports) {
     assert(OHAbility_RegisterModule(env, exports) == 0);
+    const OHAbility_HostCallbacks hooks = {.session_disposed = session_disposed,
+                                           .main_thread_event = immediate_host_event};
+    assert(OHAbility_SetHostCallbacks(&hooks, (void *)(uintptr_t)73) == 0);
     const OHAbility_Plugin plugin = {.execution = OH_ABILITY_PLUGIN_ASYNC,
                                      .required_contexts =
                                          OH_ABILITY_CONTEXT_ABILITY | OH_ABILITY_CONTEXT_UI,
@@ -216,6 +286,7 @@ __attribute__((visibility("default"))) napi_value napi_register_module_v1(napi_e
     assert(OHAbility_RegisterPlugin("test.plugin", &plugin, NULL) == 0);
     assert(OHAbility_RegisterPlugin("test.plugin", &plugin, NULL) == OH_ABILITY_ERROR_DUPLICATE);
     const napi_property_descriptor descriptors[] = {
+        {"unrefForCleanup", NULL, unref_for_cleanup, NULL, NULL, NULL, napi_default, NULL},
         {"send", NULL, send, NULL, NULL, NULL, napi_default, NULL},
         {"promise", NULL, send_promise, NULL, NULL, NULL, napi_default, NULL},
         {"sync", NULL, send_sync, NULL, NULL, NULL, napi_default, NULL},
@@ -224,6 +295,7 @@ __attribute__((visibility("default"))) napi_value napi_register_module_v1(napi_e
         {"joinWorker", NULL, join_worker, NULL, NULL, NULL, napi_default, NULL},
         {"snapshots", NULL, snapshots, NULL, NULL, NULL, napi_default, NULL},
         {"testApp", NULL, test_app, NULL, NULL, NULL, napi_default, NULL},
+        {"testPoll", NULL, test_poll, NULL, NULL, NULL, napi_default, NULL},
         {"mainGuard", NULL, on_main_guard, NULL, NULL, NULL, napi_default, NULL},
     };
     assert(napi_define_properties(env, exports, sizeof(descriptors) / sizeof(descriptors[0]),

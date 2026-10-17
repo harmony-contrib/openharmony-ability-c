@@ -1,4 +1,15 @@
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
+const cleanup = spawnSync(process.execPath, [require.resolve('./cleanup.cjs'), process.argv[2]], {
+  encoding: 'utf8', timeout: 10000,
+  env: { ...process.env, OH_ABILITY_TEST_CLEANUP: '1',
+    ...(process.env.OH_ABILITY_TEST_ASAN_RUNTIME ? {
+      DYLD_INSERT_LIBRARIES: process.env.OH_ABILITY_TEST_ASAN_RUNTIME,
+    } : {}),
+  },
+});
+assert.equal(cleanup.status, 0, cleanup.stderr);
+assert.match(cleanup.stderr, /C_ENV_CLEANUP_COMPLETE/);
 const addon = require(process.argv[2]);
 const tick = () => new Promise((resolve) => setTimeout(resolve, 30));
 let owner = 'first';
@@ -35,6 +46,7 @@ const bindings = {
     lifecycle.environmentCallback.onMemoryLevel(1);
     lifecycle.environmentCallback.onConfigurationUpdated({ language: 'zh-CN' });
     assert.equal(addon.stats()[3], 2);
+    addon.testPoll();
     addon.snapshots();
     addon.testApp();
     addon.worker();

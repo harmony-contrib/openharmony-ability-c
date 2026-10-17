@@ -56,6 +56,7 @@ typedef struct OHAbility_State {
 
     /* Module env: registered once, used for sync-call identity checks. */
     napi_env env;
+    int env_closing;
     int cleanup_registered;
 
     /* Per-init (ability session) state. */
@@ -100,6 +101,8 @@ typedef struct OHAbility_State {
     /* Application loop. */
     OHAbility_AppCallbacks app_callbacks;
     int app_callbacks_valid;
+    OHAbility_HostCallbacks host_callbacks;
+    void *host_callbacks_data;
     int app_thread_started;
     pthread_t app_thread;
     int quit_requested;

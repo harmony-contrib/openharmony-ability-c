@@ -47,7 +47,12 @@ void oh_session_dispose(void) {
         g_oh_state.queue_count--;
     }
     g_oh_state.queue_head = g_oh_state.queue_tail = 0;
+    OHAbility_HostCallbacks hooks = g_oh_state.host_callbacks;
+    void *hooks_data = g_oh_state.host_callbacks_data;
+    napi_env env = g_oh_state.env_closing ? NULL : g_oh_state.env;
     oh_state_unlock();
+    if (active && hooks.session_disposed != NULL)
+        hooks.session_disposed(env, hooks_data);
 }
 
 napi_value oh_napi_dispose_bridge(napi_env env, napi_callback_info info) {
@@ -79,6 +84,16 @@ static napi_value oh_undefined(napi_env env) {
 
 static void oh_dispatch_plugin_lifecycle(const char *kind) {
     oh_plugins_dispatch_lifecycle(kind, 0, 0);
+}
+
+static int oh_post_main_event(napi_env env, const OHAbility_Event *event) {
+    oh_state_lock();
+    OHAbility_HostCallbacks hooks = g_oh_state.host_callbacks;
+    void *data = g_oh_state.host_callbacks_data;
+    oh_state_unlock();
+    if (hooks.main_thread_event != NULL && hooks.main_thread_event(env, event, data))
+        return OH_ABILITY_ERROR_OK;
+    return oh_event_post(event);
 }
 
 static napi_value oh_parse_rect(napi_env env, napi_value object, OHAbility_Rect *rect) {
@@ -117,7 +132,7 @@ static napi_value oh_napi_on_configuration_updated(napi_env env, napi_callback_i
     memset(&event, 0, sizeof(event));
     event.kind = OH_ABILITY_EVENT_CONFIG_CHANGED;
     event.data.config_changed.configuration = config;
-    oh_event_post(&event);
+    oh_post_main_event(env, &event);
 
     /* The queue deep-copied the string fields; release the parse-owned copies. */
     oh_configuration_free(&config);
@@ -140,7 +155,7 @@ static napi_value oh_napi_on_memory_level(napi_env env, napi_callback_info info)
     memset(&event, 0, sizeof(event));
     event.kind = OH_ABILITY_EVENT_LOW_MEMORY;
     event.data.memory_level.level = level;
-    oh_event_post(&event);
+    oh_post_main_event(env, &event);
     return oh_undefined(env);
 }
 
@@ -153,7 +168,7 @@ static napi_value oh_napi_on_window_stage_create(napi_env env, napi_callback_inf
     oh_dispatch_plugin_lifecycle("window-stage-create");
     OHAbility_Event event = {0};
     event.kind = OH_ABILITY_EVENT_WINDOW_CREATE;
-    oh_event_post(&event);
+    oh_post_main_event(env, &event);
     return oh_undefined(env);
 }
 
@@ -162,7 +177,7 @@ static napi_value oh_napi_on_window_stage_destroy(napi_env env, napi_callback_in
     oh_dispatch_plugin_lifecycle("window-stage-destroy");
     OHAbility_Event event = {0};
     event.kind = OH_ABILITY_EVENT_WINDOW_DESTROY;
-    oh_event_post(&event);
+    oh_post_main_event(env, &event);
     return oh_undefined(env);
 }
 
@@ -181,7 +196,7 @@ static napi_value oh_napi_on_ability_create(napi_env env, napi_callback_info inf
 
     OHAbility_Event event = {0};
     event.kind = OH_ABILITY_EVENT_CREATE;
-    oh_event_post(&event);
+    oh_post_main_event(env, &event);
     (void)argc;
     (void)args;
     return oh_undefined(env);
@@ -192,7 +207,7 @@ static napi_value oh_napi_on_ability_destroy(napi_env env, napi_callback_info in
     oh_dispatch_plugin_lifecycle("ability-destroy");
     OHAbility_Event event = {0};
     event.kind = OH_ABILITY_EVENT_DESTROY;
-    oh_event_post(&event);
+    oh_post_main_event(env, &event);
     return oh_undefined(env);
 }
 
@@ -206,7 +221,7 @@ static napi_value oh_napi_on_ability_save_state(napi_env env, napi_callback_info
     (void)info;
     OHAbility_Event event = {0};
     event.kind = OH_ABILITY_EVENT_SAVE_STATE;
-    oh_event_post(&event);
+    oh_post_main_event(env, &event);
 
     oh_state_lock();
     const char *state = g_oh_state.saved_state != NULL ? g_oh_state.saved_state : "";
@@ -256,7 +271,7 @@ static napi_value oh_napi_on_window_stage_event(napi_env env, napi_callback_info
         event.data.resume.saved_state = saved;
     }
     if (event_type >= 1 && event_type <= 6)
-        oh_event_post(&event);
+        oh_post_main_event(env, &event);
     free(saved);
     return oh_undefined(env);
 }
@@ -275,7 +290,7 @@ static napi_value oh_napi_on_window_size_change(napi_env env, napi_callback_info
         napi_get_named_property(env, args[0], "height", &value);
         napi_get_value_int32(env, value, &event.data.window_resize.size.height);
     }
-    oh_event_post(&event);
+    oh_post_main_event(env, &event);
     return oh_undefined(env);
 }
 
@@ -302,7 +317,7 @@ static napi_value oh_napi_on_window_rect_change(napi_env env, napi_callback_info
         g_oh_state.window_rect = event.data.content_rect.rect;
         oh_state_unlock();
     }
-    oh_event_post(&event);
+    oh_post_main_event(env, &event);
     return oh_undefined(env);
 }
 
@@ -345,7 +360,7 @@ static napi_value oh_napi_on_avoid_area_change(napi_env env, napi_callback_info 
             oh_state_unlock();
         }
     }
-    oh_event_post(&event);
+    oh_post_main_event(env, &event);
     return oh_undefined(env);
 }
 
@@ -365,7 +380,7 @@ static napi_value oh_want_event(napi_env env, napi_callback_info info, OHAbility
         napi_get_value_bool(env, value, &event.data.want.is_continuation);
     event.data.want.uri = uri;
     event.data.want.parameters_json = parameters;
-    oh_event_post(&event);
+    oh_post_main_event(env, &event);
     free(uri);
     free(parameters);
     return oh_undefined(env);
@@ -388,7 +403,7 @@ static napi_value oh_napi_on_window_focus_change(napi_env env, napi_callback_inf
         napi_get_value_uint32(env, value, &event.data.window_focus.window_id);
     if (napi_get_named_property(env, arg, "focused", &value) == napi_ok)
         napi_get_value_bool(env, value, &event.data.window_focus.focused);
-    oh_event_post(&event);
+    oh_post_main_event(env, &event);
     return oh_undefined(env);
 }
 
@@ -409,7 +424,7 @@ static napi_value oh_napi_on_keyboard_height_change(napi_env env, napi_callback_
     OHAbility_Event event = {0};
     event.kind = OH_ABILITY_EVENT_KEYBOARD_HEIGHT_CHANGE;
     event.data.keyboard_height.height = height;
-    oh_event_post(&event);
+    oh_post_main_event(env, &event);
     return oh_undefined(env);
 }
 

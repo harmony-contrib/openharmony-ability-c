@@ -145,6 +145,8 @@ static void oh_on_touch_event(OH_NativeXComponent *component, void *window) {
     event.kind = OH_ABILITY_EVENT_INPUT_TOUCH;
     OHAbility_TouchEvent *out = &event.data.input_touch.touch;
     out->device_id = touch.deviceId;
+    out->changed_id = touch.id;
+    out->changed_type = (OHAbility_TouchType)touch.type;
 
     if (touch.numPoints > 0) {
         uint32_t count = touch.numPoints < OH_ABILITY_MAX_TOUCH_POINTS
@@ -236,6 +238,18 @@ static void oh_on_hover_event(OH_NativeXComponent *component, bool is_hover) {
     oh_event_post(&event);
 }
 
+static void oh_on_axis_event(OH_NativeXComponent *component, ArkUI_UIInputEvent *input,
+                             ArkUI_UIInputEvent_Type type) {
+    if (!oh_is_current_mount(component) || type != ARKUI_UIINPUTEVENT_TYPE_AXIS)
+        return;
+    OHAbility_Event event = {.kind = OH_ABILITY_EVENT_INPUT_AXIS};
+    event.data.input_axis.timestamp = OH_ArkUI_UIInputEvent_GetEventTime(input);
+    event.data.input_axis.source = OH_ArkUI_UIInputEvent_GetSourceType(input);
+    event.data.input_axis.vertical = OH_ArkUI_AxisEvent_GetVerticalAxisValue(input);
+    event.data.input_axis.horizontal = OH_ArkUI_AxisEvent_GetHorizontalAxisValue(input);
+    oh_event_post(&event);
+}
+
 static void oh_on_frame_callback(OH_NativeXComponent *component, uint64_t timestamp,
                                  uint64_t target_timestamp) {
     if (!oh_is_current_mount(component)) {
@@ -267,6 +281,8 @@ static void oh_xc_register_callbacks(OH_NativeXComponent *component) {
     OH_NativeXComponent_RegisterKeyEventCallback(component, oh_on_key_event);
     OH_NativeXComponent_RegisterMouseEventCallback(component, &mouse_callbacks);
     OH_NativeXComponent_RegisterOnFrameCallback(component, oh_on_frame_callback);
+    OH_NativeXComponent_RegisterUIInputEventCallback(component, oh_on_axis_event,
+                                                     ARKUI_UIINPUTEVENT_TYPE_AXIS);
 }
 
 void oh_xc_apply_frame_rate(OH_NativeXComponent *component) {
@@ -398,8 +414,13 @@ void oh_xc_dispose(void) {
     oh_state_lock();
     ArkUI_NodeHandle node = g_oh_state.mounted_node;
     ArkUI_NodeContentHandle slot = g_oh_state.mounted_slot;
+    OHAbility_HostCallbacks hooks = g_oh_state.host_callbacks;
+    void *hooks_data = g_oh_state.host_callbacks_data;
+    napi_env env = g_oh_state.env_closing ? NULL : g_oh_state.env;
     oh_state_unlock();
     if (node != NULL) {
+        if (hooks.before_render_detach != NULL)
+            hooks.before_render_detach(env, hooks_data);
         /* SurfaceDestroyed must run while this component is still current. */
         if (slot != NULL)
             OH_ArkUI_NodeContent_RemoveNode(slot, node);

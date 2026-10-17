@@ -54,7 +54,7 @@ typedef enum OHAbility_Error {
     OH_ABILITY_ERROR_TIMEOUT = -6,
     OH_ABILITY_ERROR_CANCELLED = -7,
     OH_ABILITY_ERROR_QUEUE_FULL = -9,
-    OH_ABILITY_ERROR_MAIN_THREAD = -8, /* worker-only API called from the ArkTS main thread */
+    OH_ABILITY_ERROR_MAIN_THREAD = -8, /* thread-affine API called from the wrong thread */
 } OHAbility_Error;
 
 /* ------------------------------------------------------------------ */
@@ -103,6 +103,28 @@ int OHAbility_StartApp(const OHAbility_AppCallbacks *callbacks);
 
 /** Posts an event to the application queue from any thread. String fields are deep-copied. */
 int OHAbility_PostEvent(const OHAbility_Event *event);
+
+/** Alternative to StartApp: drain on the module's N-API main thread. Returns 1 for
+ * an owned event, 0 for an empty queue, or an error. Never mix with app callbacks.
+ * Release every successful result with FreeEvent, including events without strings. */
+int OHAbility_PollEvent(OHAbility_Event *out);
+void OHAbility_FreeEvent(OHAbility_Event *event);
+
+/** Main-thread integration hooks for externally driven renderers. Register before init().
+ * Hooks run outside the framework mutex and must not block on main-thread work.
+ * before_render_detach releases graphics resources before NodeContent is removed.
+ * session_disposed runs once after app join, render detach and snapshot cleanup;
+ * env is valid only within each callback; cleanup hooks receive NULL during environment
+ * teardown and must then release only native resources. The registration survives session recreation. */
+typedef struct OHAbility_HostCallbacks {
+    void (*before_render_detach)(napi_env env, void *userdata);
+    void (*session_disposed)(napi_env env, void *userdata);
+    /** Active N-API host callback, before enqueueing. Event fields are borrowed until return.
+     * Return true to consume it synchronously, false to retain normal queue delivery.
+     * Native input/frame callbacks continue to use the queue. All hooks run outside locks. */
+    bool (*main_thread_event)(napi_env env, const OHAbility_Event *event, void *userdata);
+} OHAbility_HostCallbacks;
+int OHAbility_SetHostCallbacks(const OHAbility_HostCallbacks *callbacks, void *userdata);
 
 /** Asks the application loop to quit; `AppQuit` runs with the given result. */
 int OHAbility_RequestQuit(int result);

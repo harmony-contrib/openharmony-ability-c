@@ -1,0 +1,8 @@
+const addon = require(process.argv[2]);
+addon.init({
+  bridgeInvoke: () => Promise.resolve('ok'),
+  bridgeInvokeSync: () => 'ok',
+  bridgeDispatch() {},
+}, 'cleanup-owner', { moduleName: 'cleanup', basePath: '/tmp/test' });
+// Deliberately keep the session active, but allow natural environment teardown.
+addon.unrefForCleanup();

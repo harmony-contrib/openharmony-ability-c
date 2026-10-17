@@ -136,6 +136,8 @@ typedef struct OHAbility_TouchEvent {
     int32_t device_id;
     uint32_t num_points;
     OHAbility_TouchPoint points[OH_ABILITY_MAX_TOUCH_POINTS];
+    int32_t changed_id; /* top-level contact that changed; others remain a snapshot */
+    OHAbility_TouchType changed_type;
 } OHAbility_TouchEvent;
 
 /* XComponent key event — values mirror OH_NativeXComponent_KeyEvent */
@@ -268,6 +270,7 @@ typedef enum OHAbility_EventKind {
     OH_ABILITY_EVENT_CREATE_WITH_WANT,
     OH_ABILITY_EVENT_NEW_WANT,
     OH_ABILITY_EVENT_WINDOW_FOCUS_CHANGE,
+    OH_ABILITY_EVENT_INPUT_AXIS,
 } OHAbility_EventKind;
 
 typedef struct OHAbility_Event {
@@ -282,6 +285,12 @@ typedef struct OHAbility_Event {
             uint32_t window_id;
             bool focused;
         } window_focus;
+        struct {
+            int64_t timestamp;
+            int32_t source;
+            double vertical;
+            double horizontal;
+        } input_axis;
         /* OH_ABILITY_EVENT_WINDOW_STAGE_* family carries no payload. */
         struct {
             int32_t level;

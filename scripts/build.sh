@@ -25,7 +25,8 @@ case "$ARCH" in arm64-v8a|armeabi-v7a|x86_64) ;; *) echo "Unsupported ABI: $ARCH
 case "$EXAMPLE" in
   demo_native) EXAMPLE_OPTIONS=(-DOH_ABILITY_BUILD_EXAMPLE=ON -DOH_ABILITY_BUILD_SDL3_EXAMPLE=OFF); MODULE=demo_native ;;
   sdl3) EXAMPLE_OPTIONS=(-DOH_ABILITY_BUILD_EXAMPLE=OFF -DOH_ABILITY_BUILD_SDL3_EXAMPLE=ON); MODULE=sdl3_example ;;
-  *) echo "Unsupported example: $EXAMPLE (use demo_native or sdl3)" >&2; exit 1 ;;
+  sdl3-ohos) EXAMPLE_OPTIONS=(-DOHOS_COMPATIBLE_SDK_VERSION=16.0.0); MODULE=entry ;;
+  *) echo "Unsupported example: $EXAMPLE (use demo_native, sdl3 or sdl3-ohos)" >&2; exit 1 ;;
 esac
 CMAKE_OPTIONS=("-DOH_ABILITY_ENABLE_IME=$CAPABILITIES" "-DOH_ABILITY_ENABLE_DISPLAY=$CAPABILITIES"
   "-DOH_ABILITY_PLUGIN_NODE=$CAPABILITIES")
@@ -34,7 +35,10 @@ if [[ "$EXAMPLE" == demo_native ]]; then
     CMAKE_OPTIONS+=("-DOH_ABILITY_PLUGIN_$plugin=$CAPABILITIES")
   done
 fi
-if [[ -n "$SDL_SOURCE" ]]; then EXAMPLE_OPTIONS+=("-DFETCHCONTENT_SOURCE_DIR_SDL3=$SDL_SOURCE"); fi
+if [[ -n "$SDL_SOURCE" ]]; then
+  if [[ "$EXAMPLE" == sdl3-ohos ]]; then EXAMPLE_OPTIONS+=("-DFETCHCONTENT_SOURCE_DIR_SDL_OHOS=$SDL_SOURCE");
+  else EXAMPLE_OPTIONS+=("-DFETCHCONTENT_SOURCE_DIR_SDL3=$SDL_SOURCE"); fi
+fi
 DEFAULT_BUILD_DIR="$PROJECT_DIR/build/$ARCH"
 if [[ "$EXAMPLE" != demo_native ]]; then DEFAULT_BUILD_DIR="$DEFAULT_BUILD_DIR/$EXAMPLE"; fi
 BUILD_DIR="${BUILD_DIR:-$DEFAULT_BUILD_DIR}"
@@ -45,11 +49,14 @@ if [[ -x "$SDK_NATIVE/build-tools/cmake/bin/cmake" ]]; then
 else
   CMAKE="$(command -v cmake)"
 fi
-"$CMAKE" -S "$PROJECT_DIR" -B "$BUILD_DIR" -G Ninja \
+SOURCE_DIR="$PROJECT_DIR"
+if [[ "$EXAMPLE" == sdl3-ohos ]]; then SOURCE_DIR="$PROJECT_DIR/example/sdl3-ohos/entry/src/main/cpp"; fi
+"$CMAKE" -S "$SOURCE_DIR" -B "$BUILD_DIR" -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="$SDK_NATIVE/build/cmake/ohos.toolchain.cmake" \
   -DOHOS_ARCH="$ARCH" -DCMAKE_BUILD_TYPE=Debug "${EXAMPLE_OPTIONS[@]}" "${CMAKE_OPTIONS[@]}"
 "$CMAKE" --build "$BUILD_DIR" --parallel
 LIBRARY="$BUILD_DIR/example/$EXAMPLE/lib$MODULE.so"
+if [[ "$EXAMPLE" == sdl3-ohos ]]; then LIBRARY="$BUILD_DIR/lib$MODULE.so"; fi
 echo "Built: $LIBRARY"
 if [[ -n "$INSTALL_DIR" ]]; then
   test -f "$LIBRARY"
