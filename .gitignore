@@ -6,6 +6,8 @@
 *.log
 compile_commands.json
 .DS_Store
+__pycache__/
+*.pyc
 .cxx/
 .idea/
 .vscode/

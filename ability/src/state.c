@@ -6,6 +6,30 @@
 #include <stdlib.h>
 #include <string.h>
 
+static char *oh_take_string(char **slot) {
+    oh_state_lock();
+    char *value = *slot;
+    *slot = NULL;
+    oh_state_unlock();
+    return value ? value : oh_strdup("");
+}
+char *OHAbility_TakeInitialWantUri(void) { return oh_take_string(&g_oh_state.initial_want_uri); }
+char *OHAbility_TakeWantParameters(void) { return oh_take_string(&g_oh_state.want_parameters); }
+char *OHAbility_TakeContinuationData(void) { return oh_take_string(&g_oh_state.continuation_data); }
+bool OHAbility_IsContinuationRestore(void) {
+    oh_state_lock(); bool value = g_oh_state.is_continuation; oh_state_unlock(); return value;
+}
+int OHAbility_SetContinueSnapshot(const char *data) {
+    if (!data) return OH_ABILITY_ERROR_INVALID_ARG;
+    char *copy = oh_strdup(data);
+    if (!copy) return OH_ABILITY_ERROR_BRIDGE;
+    oh_state_lock(); free(g_oh_state.continue_snapshot); g_oh_state.continue_snapshot = copy; oh_state_unlock();
+    return OH_ABILITY_ERROR_OK;
+}
+char *OHAbility_CopyContinueSnapshot(void) {
+    oh_state_lock(); char *copy = oh_strdup(g_oh_state.continue_snapshot); oh_state_unlock(); return copy;
+}
+
 OHAbility_State g_oh_state = {
     .lock = PTHREAD_MUTEX_INITIALIZER,
     .event_cond = PTHREAD_COND_INITIALIZER,

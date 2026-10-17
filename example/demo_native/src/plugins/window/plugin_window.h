@@ -1,10 +1,4 @@
-/*
- * ohos.window plugin (OH_ABILITY_PLUGIN_WINDOW, default ON).
- *
- * Reserved: the ArkTS WindowPlugin (sync avoid-area queries) is registered by the demo app, but
- * the C demo has no window-plugin surface yet. The macro is honored for build-time symmetry
- * with the other plugins; the registration point below is a no-op placeholder.
- */
+/* Registers the optional public typed C facade for this demo. */
 #ifndef PLUGIN_WINDOW_H
 #define PLUGIN_WINDOW_H
 

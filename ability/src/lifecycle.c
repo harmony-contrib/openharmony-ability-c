@@ -30,6 +30,13 @@ void oh_session_dispose(void) {
     free(g_oh_state.preferred_locales);
     free(g_oh_state.module_name);
     free(g_oh_state.saved_state);
+    free(g_oh_state.initial_want_uri);
+    free(g_oh_state.want_parameters);
+    free(g_oh_state.continuation_data);
+    g_oh_state.initial_want_uri = NULL;
+    g_oh_state.want_parameters = NULL;
+    g_oh_state.continuation_data = NULL;
+    g_oh_state.is_continuation = false;
     free(g_oh_state.bridge_owner);
     g_oh_state.base_path = NULL;
     g_oh_state.pref_path = NULL;
@@ -380,6 +387,17 @@ static napi_value oh_want_event(napi_env env, napi_callback_info info, OHAbility
         napi_get_value_bool(env, value, &event.data.want.is_continuation);
     event.data.want.uri = uri;
     event.data.want.parameters_json = parameters;
+    oh_state_lock();
+    if (kind == OH_ABILITY_EVENT_CREATE_WITH_WANT) {
+        free(g_oh_state.initial_want_uri);
+        g_oh_state.initial_want_uri = oh_strdup(uri);
+    }
+    free(g_oh_state.want_parameters);
+    g_oh_state.want_parameters = oh_strdup(parameters);
+    g_oh_state.is_continuation = event.data.want.is_continuation;
+    free(g_oh_state.continuation_data);
+    g_oh_state.continuation_data = event.data.want.is_continuation ? oh_strdup(parameters) : NULL;
+    oh_state_unlock();
     oh_post_main_event(env, &event);
     free(uri);
     free(parameters);

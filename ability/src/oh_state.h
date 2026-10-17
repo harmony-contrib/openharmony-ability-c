@@ -31,7 +31,7 @@ typedef struct OH_NativeXComponent OH_NativeXComponent;
     OH_LOG_Print(LOG_APP, (level), 0xD002700, OH_ABILITY_LOG_TAG, fmt, ##__VA_ARGS__)
 
 #define OHABILITY_QUEUE_CAPACITY 128
-#define OHABILITY_MAX_PLUGINS 16
+#define OHABILITY_MAX_PLUGINS 64
 #define OHABILITY_MAX_STRING_LEN 128
 
 /* Waiters own three references: worker, queued completion, and active registry list. */
@@ -68,6 +68,11 @@ typedef struct OHAbility_State {
     char *preferred_locales;
     char *module_name;
     char *saved_state;
+    char *initial_want_uri;
+    char *want_parameters;
+    char *continuation_data;
+    char *continue_snapshot;
+    bool is_continuation;
 
     /* Snapshot state, kept in sync with the Rust OpenHarmonyApp (app.config() / content_rect() /
      * window_rect() / avoid_area()). String fields of `configuration` are framework-owned and

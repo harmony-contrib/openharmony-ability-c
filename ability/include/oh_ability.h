@@ -134,6 +134,16 @@ int OHAbility_SetSavedState(const char *state);
 /** Caller owns the returned copy and releases it with free(). */
 char *OHAbility_CopySavedState(void);
 
+/** Native launch state. Take functions drain the slot and return a malloc-owned string
+ * (empty when absent); release with free(). Safe from any thread. Continuation snapshots
+ * are opaque application data and are read synchronously by NativeAbility.onContinue. */
+char *OHAbility_TakeInitialWantUri(void);
+char *OHAbility_TakeWantParameters(void);
+bool OHAbility_IsContinuationRestore(void);
+char *OHAbility_TakeContinuationData(void);
+int OHAbility_SetContinueSnapshot(const char *data);
+char *OHAbility_CopyContinueSnapshot(void);
+
 /** Any thread. Returns a referenced window or NULL. Release with OHAbility_ReleaseNativeWindow.
  * A reference protects the object; stop rendering when SURFACE_DESTROYED is delivered. */
 OHNativeWindow *OHAbility_AcquireNativeWindow(void);

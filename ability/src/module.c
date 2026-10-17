@@ -79,11 +79,22 @@ static void oh_env_cleanup(void *arg) {
     oh_session_dispose();
     oh_state_lock();
     g_oh_state.env = NULL;
+    free(g_oh_state.continue_snapshot);
+    g_oh_state.continue_snapshot = NULL;
     g_oh_state.plugin_count = 0;
     g_oh_state.cleanup_registered = 0;
     memset(&g_oh_state.host_callbacks, 0, sizeof(g_oh_state.host_callbacks));
     g_oh_state.host_callbacks_data = NULL;
     oh_state_unlock();
+}
+
+static napi_value oh_napi_read_continue_snapshot(napi_env env, napi_callback_info info) {
+    (void)info;
+    char *snapshot = OHAbility_CopyContinueSnapshot();
+    napi_value value;
+    napi_status status = napi_create_string_utf8(env, snapshot ? snapshot : "", NAPI_AUTO_LENGTH, &value);
+    free(snapshot);
+    return status == napi_ok ? value : NULL;
 }
 
 int OHAbility_SetHostCallbacks(const OHAbility_HostCallbacks *callbacks, void *userdata) {
@@ -139,6 +150,7 @@ int OHAbility_RegisterModule(napi_env env, napi_value exports) {
         {"onBackPressIntercept", oh_napi_on_back_press_intercept},
         {"onBridgeSyncEvent", oh_napi_on_bridge_sync_event},
         {"onBridgeLifecycle", oh_napi_on_bridge_lifecycle},
+        {"readContinueSnapshot", oh_napi_read_continue_snapshot},
     };
 
     for (size_t i = 0; i < sizeof(exports_table) / sizeof(exports_table[0]); i++) {

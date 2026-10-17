@@ -1,10 +1,4 @@
-/*
- * ohos.app-control plugin (OH_ABILITY_PLUGIN_APP_CONTROL, default ON).
- *
- * Reserved: the ArkTS AppControlPlugin (sync main-thread terminate) is registered by the demo
- * app, but the C demo has no app-control surface yet. The macro is honored for build-time
- * symmetry with the other plugins; the registration point below is a no-op placeholder.
- */
+/* Registers the optional public typed C facade for this demo. */
 #ifndef PLUGIN_APP_CONTROL_H
 #define PLUGIN_APP_CONTROL_H
 

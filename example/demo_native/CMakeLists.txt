@@ -10,8 +10,8 @@
 #   -DOH_ABILITY_PLUGIN_PERMISSION=OFF   disable the ohos.permission demo export
 #   -DOH_ABILITY_PLUGIN_FILES=OFF        disable the ohos.files demo exports
 #   -DOH_ABILITY_PLUGIN_URL=OFF          disable the ohos.url demo export
-#   -DOH_ABILITY_PLUGIN_APP_CONTROL=OFF  reserved: ohos.app-control (no demo surface yet)
-#   -DOH_ABILITY_PLUGIN_WINDOW=OFF       reserved: ohos.window (no demo surface yet)
+#   -DOH_ABILITY_PLUGIN_APP_CONTROL=OFF  ohos.app-control typed facade
+#   -DOH_ABILITY_PLUGIN_WINDOW=OFF       ohos.window typed facade
 # All default to ON. Disabled plugins keep their export names as explicit-error stubs so the
 # demo Index page still imports cleanly.
 option(OH_ABILITY_PLUGIN_WEBVIEW "Enable the ohos.webview plugin and demos (links libohweb)" ON)
@@ -19,8 +19,8 @@ option(OH_ABILITY_PLUGIN_RESOURCE "Enable the ohos.resource inbound plugin" ON)
 option(OH_ABILITY_PLUGIN_PERMISSION "Enable the ohos.permission demo export" ON)
 option(OH_ABILITY_PLUGIN_FILES "Enable the ohos.files demo exports" ON)
 option(OH_ABILITY_PLUGIN_URL "Enable the ohos.url demo export" ON)
-option(OH_ABILITY_PLUGIN_APP_CONTROL "Reserved: ohos.app-control" ON)
-option(OH_ABILITY_PLUGIN_WINDOW "Reserved: ohos.window" ON)
+option(OH_ABILITY_PLUGIN_APP_CONTROL "Enable the ohos.app-control typed facade" ON)
+option(OH_ABILITY_PLUGIN_WINDOW "Enable the ohos.window typed facade" ON)
 
 add_library(demo_native SHARED
     src/main.c
@@ -70,4 +70,11 @@ endif()
 if(OH_ABILITY_PLUGIN_WEBVIEW)
     ohos_find_library(OHOS_WEB_LIB ohweb)
     target_link_libraries(demo_native PRIVATE ${OHOS_WEB_LIB})
+endif()
+
+if(OH_ABILITY_PLUGIN_APP_CONTROL)
+    target_link_libraries(demo_native PRIVATE openharmony::plugin_app_control)
+endif()
+if(OH_ABILITY_PLUGIN_WINDOW)
+    target_link_libraries(demo_native PRIVATE openharmony::plugin_window)
 endif()

@@ -1,15 +1,11 @@
-/*
- * ohos.window plugin (OH_ABILITY_PLUGIN_WINDOW, default ON).
- *
- * Reserved: no demo surface yet. When implemented, outbound actions (for example the sync
- * avoid-area query of the ArkTS WindowPlugin) belong here behind the same macro.
- */
+/* The historical demo uses the same optional public facade as other C hosts. */
 #include "demo_common.h"
-
+#ifdef OH_ABILITY_PLUGIN_WINDOW
+#include <oh_ability_window.h>
+#endif
 int demo_register_window_plugin(void) {
 #ifdef OH_ABILITY_PLUGIN_WINDOW
-    /* Placeholder: the demo does not exercise the ohos.window plugin yet. */
-    return OH_ABILITY_ERROR_OK;
+    return OHAbility_Window_RegisterPlugin(NULL, NULL);
 #else
     return OH_ABILITY_ERROR_OK;
 #endif

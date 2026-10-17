@@ -30,10 +30,12 @@ endfunction()
 
 add_subdirectory(ability)
 add_library(openharmony::ability ALIAS oh_ability)
-option(OH_ABILITY_BUILD_EXAMPLE "Build the standalone native demo" ON)
+option(OH_ABILITY_BUILD_EXAMPLE "Build the standalone native demo" OFF)
 if(OH_ABILITY_BUILD_EXAMPLE)
     add_subdirectory(example/demo_native)
 endif()
+
+add_subdirectory(plugins)
 
 option(OH_ABILITY_BUILD_SDL3_EXAMPLE "Build the SDL3 software-rendering example" OFF)
 if(OH_ABILITY_BUILD_SDL3_EXAMPLE)

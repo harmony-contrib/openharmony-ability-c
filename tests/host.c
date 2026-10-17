@@ -41,6 +41,12 @@ napi_value oh_napi_dispose_all_renders(napi_env env, napi_callback_info info) {
     return NULL;
 }
 
+#ifdef OH_ABILITY_PLUGIN_TESTS
+napi_value plugin_test_init(napi_env env, napi_value exports);
+__attribute__((visibility("default"))) napi_value napi_register_module_v1(napi_env env, napi_value exports) {
+    return plugin_test_init(env, exports);
+}
+#else
 static int destroyed, responses, cancelled, lifecycle_calls, worker_status, built;
 static pthread_t worker_thread;
 static int worker_started;
@@ -302,3 +308,4 @@ __attribute__((visibility("default"))) napi_value napi_register_module_v1(napi_e
                                   descriptors) == napi_ok);
     return exports;
 }
+#endif
