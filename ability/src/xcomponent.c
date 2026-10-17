@@ -358,6 +358,17 @@ napi_value oh_napi_render(napi_env env, napi_callback_info info) {
         napi_throw_error(env, "oh_ability/node", "failed to size XComponent");
         return NULL;
     }
+    /* Key callbacks receive events only when the native surface can take focus.
+     * Acquire focus on touch without stealing it from sibling components at mount. */
+    ArkUI_NumberValue enabled[] = {{.i32 = 1}};
+    ArkUI_AttributeItem focus = {.value = enabled, .size = 1};
+    if (node_api->setAttribute(node, NODE_FOCUSABLE, &focus) != 0 ||
+        node_api->setAttribute(node, NODE_FOCUS_ON_TOUCH, &focus) != 0) {
+        free(owner);
+        node_api->disposeNode(node);
+        napi_throw_error(env, "oh_ability/node", "failed to configure XComponent focus");
+        return NULL;
+    }
     /* Register callbacks BEFORE mounting so the initial surface event cannot be missed. */
     oh_xc_register_callbacks(component);
     oh_xc_apply_frame_rate(component);
