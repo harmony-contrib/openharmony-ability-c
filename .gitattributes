@@ -1,0 +1,2 @@
+# Preserve the upstream SDL license byte-for-byte, including its original whitespace.
+licenses/SDL3.txt whitespace=-blank-at-eol,-blank-at-eof

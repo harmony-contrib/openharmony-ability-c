@@ -1,5 +1,7 @@
 # Optional C plugins
 
+English | [简体中文](README.zh-CN.md)
+
 All 22 capability crates have C facades: 20 named bridge plugins plus continuation and screenshot helpers. The core `ability/` target imports no concrete plugin. C consumers do not need Rust, Python or a generator.
 
 | Plugin | CMake target suffix | Actions | Context |
@@ -88,3 +90,8 @@ Continuation is synchronous native state, with drain-on-read launch data and a s
 For maintainers, `tools/contract-inventory` reads Rust with `syn`, including nested source modules and explicit N-API field names. `tools/generate-plugins.py` normalizes reviewed helper routes and renders the checked-in headers/schemas/facades. `tools/plugin-contracts.json` is build-time metadata only; it is never sent across the bridge or linked into applications. New or changed contracts require paired Rust/ArkTS changes and regenerated native fixtures.
 
 See [API.md](API.md) for every action and reverse event.
+
+## License
+
+Project-owned code is available under [MIT](../LICENSE-MIT) or [Apache-2.0](../LICENSE-APACHE).
+See [third-party notices](../THIRD_PARTY_NOTICES.md) for dependency terms.

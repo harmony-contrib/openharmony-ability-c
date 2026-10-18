@@ -1,5 +1,7 @@
 # Optional C plugin example — DevEco Native C++ template
 
+English | [简体中文](README.zh-CN.md)
+
 This is the official DevEco Native C++ project/module/ability skeleton, rendered from the
 bundled DevEco Studio 26.0.0.821 FreeMarker templates. It retains the template's `add(2, 3)`
 and Hello World screen. [TEMPLATE-ORIGIN.json](TEMPLATE-ORIGIN.json) records the exact source
@@ -16,7 +18,7 @@ the C facades uses a JSON dispatch protocol or keeps N-API values in worker stat
 
 Keep `openharmony-activity` next to this repository. The example's workspace resolves
 its core/plugin HAR sources from that checkout; use the matching menu/statusbar structured
-contract commit from this change. Run from this repository root:
+contract baseline (`fc7b5d3`) listed in the root README. Run from this repository root:
 
 ```sh
 ohpm-rs install --prefix "$PWD/example/plugins"
@@ -61,3 +63,10 @@ A platform refusal is reported as an error or typed negative result, never conve
 See [VALIDATION.md](VALIDATION.md) for what was actually exercised, and
 [plugins/README.md](../../plugins/README.md) for C ownership, errors and integration examples.
 No Vulkan or SDL GPU rendering test is included.
+
+For HAP plugin selection, set `-DABILITY_EXAMPLE_PLUGINS=permission;url` in
+`entry/build-profile.json5` → `buildOption.externalNativeOptions.arguments`. Use an empty
+selection for core-only. Standalone build-script options do not update this profile. Remove
+unneeded factory imports and package dependencies to trim HAR packaging too. See the
+[usage guide](../../docs/usage.md). Project-owned code uses the root dual license; see
+[third-party notices](../../THIRD_PARTY_NOTICES.md) for template and dependency terms.

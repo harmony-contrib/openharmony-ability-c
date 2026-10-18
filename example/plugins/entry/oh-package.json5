@@ -4,7 +4,7 @@
   "description": "Please describe the basic information.",
   "main": "",
   "author": "",
-  "license": "",
+  "license": "MIT OR Apache-2.0",
   "dependencies": {
     "libentry.so": "file:./src/main/cpp/types/libentry",
     "@ohos-rs/ability": "file:../../../../openharmony-activity/native_ability",

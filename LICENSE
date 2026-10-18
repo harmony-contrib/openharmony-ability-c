@@ -6,3 +6,7 @@ This repository is dual-licensed under either of
 at your option.
 
 The SPDX license identifier for this dual license is "MIT OR Apache-2.0".
+
+This choice applies to project-owned material. Third-party components, sample
+assets and generated DevEco template material retain their applicable upstream
+terms. See THIRD_PARTY_NOTICES.md and the notices in licenses/.

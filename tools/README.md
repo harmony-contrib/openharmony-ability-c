@@ -11,6 +11,7 @@ It fails on unknown type shapes or unresolved action types. The reviewed normali
 is checked in as `plugin-contracts.json`; it is metadata, not a runtime JSON bridge.
 
 ```sh
+mkdir -p build
 source scripts/sdk.sh
 SDK_NATIVE="$(find_ohos_native_sdk)"
 cargo run --manifest-path tools/contract-inventory/Cargo.toml \
@@ -29,3 +30,5 @@ route overrides cover inferred Rust helper calls; verify these against the real 
 handlers when changing a plugin. Generated headers are C99/C++ compatible; compile all plugins
 and a trimmed selection. Add negative/ownership tests for new data shapes. Device checks remain
 necessary for actual system services; Node doubles verify ABI and memory behavior only.
+
+See the [development guide](../docs/development.md) / [开发指南](../docs/development.zh-CN.md) for the build matrix, contribution rules and validation limits.
