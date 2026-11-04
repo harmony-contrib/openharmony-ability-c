@@ -1,19 +1,22 @@
 /*
- * `render` export + XComponent mount: creates the native XComponent node through the ArkUI
- * native node API, registers surface/input callbacks before mounting (so the initial
- * OnSurfaceCreated cannot be missed), and converts callbacks into app events.
+ * `render` export + XComponent mount: creates the native XComponent node
+ * through the ArkUI native node API, registers surface/input callbacks before
+ * mounting (so the initial OnSurfaceCreated cannot be missed), and converts
+ * callbacks into app events.
  *
- * A module owns one active component. Bridge bindings belong to the Ability session; render
- * owners guard synchronous detach and never replace the session transport.
+ * A module owns one active component. Bridge bindings belong to the Ability
+ * session; render owners guard synchronous detach and never replace the session
+ * transport.
  */
 #include "oh_state.h"
 
 #include <stdlib.h>
 #include <string.h>
 
-/* The only translation unit that includes this header: this SDK's copy declares file-scope
- * const variables (OH_MAX_TOUCH_POINTS_NUMBER, OH_XCOMPONENT_ID_LEN_MAX) that duplicate across
- * TUs when included more than once. */
+/* The only translation unit that includes this header: this SDK's copy declares
+ * file-scope const variables (OH_MAX_TOUCH_POINTS_NUMBER,
+ * OH_XCOMPONENT_ID_LEN_MAX) that duplicate across TUs when included more than
+ * once. */
 #include <ace/xcomponent/native_interface_xcomponent.h>
 
 static ArkUI_NativeNodeAPI_1 *oh_node_api(void) {
@@ -245,8 +248,32 @@ static void oh_on_axis_event(OH_NativeXComponent *component, ArkUI_UIInputEvent 
     OHAbility_Event event = {.kind = OH_ABILITY_EVENT_INPUT_AXIS};
     event.data.input_axis.timestamp = OH_ArkUI_UIInputEvent_GetEventTime(input);
     event.data.input_axis.source = OH_ArkUI_UIInputEvent_GetSourceType(input);
+    event.data.input_axis.tool = OH_ArkUI_UIInputEvent_GetToolType(input);
+    event.data.input_axis.x = OH_ArkUI_PointerEvent_GetX(input);
+    event.data.input_axis.y = OH_ArkUI_PointerEvent_GetY(input);
     event.data.input_axis.vertical = OH_ArkUI_AxisEvent_GetVerticalAxisValue(input);
     event.data.input_axis.horizontal = OH_ArkUI_AxisEvent_GetHorizontalAxisValue(input);
+    oh_event_post(&event);
+}
+
+static void oh_on_component_focus(OH_NativeXComponent *component, void *window) {
+    (void)window;
+    if (!oh_is_current_mount(component))
+        return;
+#ifdef OH_ABILITY_ENABLE_IME
+    oh_ime_set_focus(1);
+#endif
+    OHAbility_Event event = {.kind = OH_ABILITY_EVENT_GAINED_FOCUS};
+    oh_event_post(&event);
+}
+static void oh_on_component_blur(OH_NativeXComponent *component, void *window) {
+    (void)window;
+    if (!oh_is_current_mount(component))
+        return;
+#ifdef OH_ABILITY_ENABLE_IME
+    oh_ime_set_focus(0);
+#endif
+    OHAbility_Event event = {.kind = OH_ABILITY_EVENT_LOST_FOCUS};
     oh_event_post(&event);
 }
 
@@ -279,8 +306,15 @@ static void oh_xc_register_callbacks(OH_NativeXComponent *component) {
     };
     OH_NativeXComponent_RegisterCallback(component, &callbacks);
     OH_NativeXComponent_RegisterKeyEventCallback(component, oh_on_key_event);
+    OH_NativeXComponent_RegisterFocusEventCallback(component, oh_on_component_focus);
+    OH_NativeXComponent_RegisterBlurEventCallback(component, oh_on_component_blur);
     OH_NativeXComponent_RegisterMouseEventCallback(component, &mouse_callbacks);
-    OH_NativeXComponent_RegisterOnFrameCallback(component, oh_on_frame_callback);
+    oh_state_lock();
+    bool event_driven = g_oh_state.event_driven;
+    oh_state_unlock();
+    if (!event_driven) {
+        OH_NativeXComponent_RegisterOnFrameCallback(component, oh_on_frame_callback);
+    }
     OH_NativeXComponent_RegisterUIInputEventCallback(component, oh_on_axis_event,
                                                      ARKUI_UIINPUTEVENT_TYPE_AXIS);
 }
@@ -375,7 +409,8 @@ napi_value oh_napi_render(napi_env env, napi_callback_info info) {
         return NULL;
     }
     /* Key callbacks receive events only when the native surface can take focus.
-     * Acquire focus on touch without stealing it from sibling components at mount. */
+     * Acquire focus on touch without stealing it from sibling components at
+     * mount. */
     ArkUI_NumberValue enabled[] = {{.i32 = 1}};
     ArkUI_AttributeItem focus = {.value = enabled, .size = 1};
     if (node_api->setAttribute(node, NODE_FOCUSABLE, &focus) != 0 ||
@@ -385,7 +420,8 @@ napi_value oh_napi_render(napi_env env, napi_callback_info info) {
         napi_throw_error(env, "oh_ability/node", "failed to configure XComponent focus");
         return NULL;
     }
-    /* Register callbacks BEFORE mounting so the initial surface event cannot be missed. */
+    /* Register callbacks BEFORE mounting so the initial surface event cannot be
+     * missed. */
     oh_xc_register_callbacks(component);
     oh_xc_apply_frame_rate(component);
 
@@ -409,7 +445,8 @@ napi_value oh_napi_render(napi_env env, napi_callback_info info) {
     return undefined;
 }
 
-/* Called synchronously while NodeContent is still alive. Stale owners cannot unmount a new root. */
+/* Called synchronously while NodeContent is still alive. Stale owners cannot
+ * unmount a new root. */
 void oh_xc_dispose(void) {
     oh_state_lock();
     ArkUI_NodeHandle node = g_oh_state.mounted_node;

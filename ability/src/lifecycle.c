@@ -1,8 +1,9 @@
 /*
- * `init` export: parses AbilityInitContext, resets the session state (ability recreation calls
- * init() again — NativeModuleLoader caches the Module instance process-wide), and assembles the
- * ApplicationLifecycle object consumed by NativeAbility. Also implements the 13 lifecycle
- * callbacks that translate ArkTS events into C plugin lifecycle notifications and app events.
+ * `init` export: parses AbilityInitContext, resets the session state (ability
+ * recreation calls init() again — NativeModuleLoader caches the Module instance
+ * process-wide), and assembles the ApplicationLifecycle object consumed by
+ * NativeAbility. Also implements the 13 lifecycle callbacks that translate
+ * ArkTS events into C plugin lifecycle notifications and app events.
  */
 #include "oh_state.h"
 
@@ -15,7 +16,8 @@
 
 void oh_session_dispose(void) {
     oh_bindings_teardown();
-    /* Join before freeing session snapshots; the application may still read them in quit(). */
+    /* Join before freeing session snapshots; the application may still read
+     * them in quit(). */
     oh_app_request_quit(0);
     oh_app_join();
     oh_xc_dispose();
@@ -141,7 +143,8 @@ static napi_value oh_napi_on_configuration_updated(napi_env env, napi_callback_i
     event.data.config_changed.configuration = config;
     oh_post_main_event(env, &event);
 
-    /* The queue deep-copied the string fields; release the parse-owned copies. */
+    /* The queue deep-copied the string fields; release the parse-owned copies.
+     */
     oh_configuration_free(&config);
     return oh_undefined(env);
 }
@@ -219,10 +222,11 @@ static napi_value oh_napi_on_ability_destroy(napi_env env, napi_callback_info in
 }
 
 /*
- * ArkTS calls onAbilitySaveState() synchronously while building the saved-state map, so this
- * must not block or wait for the application thread. It returns the saved-state slot that
- * business writes at any time via OHAbility_SetSavedState(); an empty string is returned when
- * nothing was saved yet. The SAVE_STATE app event is informational only.
+ * ArkTS calls onAbilitySaveState() synchronously while building the saved-state
+ * map, so this must not block or wait for the application thread. It returns
+ * the saved-state slot that business writes at any time via
+ * OHAbility_SetSavedState(); an empty string is returned when nothing was saved
+ * yet. The SAVE_STATE app event is informational only.
  */
 static napi_value oh_napi_on_ability_save_state(napi_env env, napi_callback_info info) {
     (void)info;
@@ -254,7 +258,8 @@ static OHAbility_EventKind oh_stage_event_kind(int32_t event_type) {
     case 6: /* PAUSED */
         return OH_ABILITY_EVENT_PAUSE;
     default:
-        return OH_ABILITY_EVENT_WINDOW_CREATE; /* unreachable; keeps the switch exhaustive */
+        return OH_ABILITY_EVENT_WINDOW_CREATE; /* unreachable; keeps the switch
+                                                  exhaustive */
     }
 }
 
@@ -419,6 +424,9 @@ static napi_value oh_napi_on_window_focus_change(napi_env env, napi_callback_inf
     OHAbility_Event event = {.kind = OH_ABILITY_EVENT_WINDOW_FOCUS_CHANGE};
     if (napi_get_named_property(env, arg, "windowId", &value) == napi_ok)
         napi_get_value_uint32(env, value, &event.data.window_focus.window_id);
+#ifdef OH_ABILITY_ENABLE_IME
+    oh_ime_set_window_id(event.data.window_focus.window_id);
+#endif
     if (napi_get_named_property(env, arg, "focused", &value) == napi_ok)
         napi_get_value_bool(env, value, &event.data.window_focus.focused);
     oh_post_main_event(env, &event);

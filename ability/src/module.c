@@ -1,7 +1,8 @@
 /*
- * Module glue: registers the module exports consumed by the @ohos-rs/ability host and owns the
- * environment cleanup hook. The export implementations live in lifecycle.c (init), xcomponent.c
- * (render), registry.c (onBridgeSyncEvent) and here (onBackPressIntercept / onBridgeLifecycle).
+ * Module glue: registers the module exports consumed by the @ohos-rs/ability
+ * host and owns the environment cleanup hook. The export implementations live
+ * in lifecycle.c (init), xcomponent.c (render), registry.c (onBridgeSyncEvent)
+ * and here (onBackPressIntercept / onBridgeLifecycle).
  */
 #include "oh_state.h"
 
@@ -53,8 +54,9 @@ static napi_value oh_napi_on_bridge_lifecycle(napi_env env, napi_callback_info i
         if (kind == NULL || !oh_is_lifecycle_kind(kind)) {
             OHABILITY_LOG(LOG_WARN, "ignoring unknown bridge lifecycle kind '%s'", kind);
         } else {
-            /* ArkTS only emits ui-context-ready / ui-context-destroy through this port; the
-             * remaining kinds are synthesized by the framework in lifecycle.c. */
+            /* ArkTS only emits ui-context-ready / ui-context-destroy through
+             * this port; the remaining kinds are synthesized by the framework
+             * in lifecycle.c. */
             oh_plugins_dispatch_lifecycle(kind, 0, 0);
         }
         free(kind);
@@ -92,7 +94,8 @@ static napi_value oh_napi_read_continue_snapshot(napi_env env, napi_callback_inf
     (void)info;
     char *snapshot = OHAbility_CopyContinueSnapshot();
     napi_value value;
-    napi_status status = napi_create_string_utf8(env, snapshot ? snapshot : "", NAPI_AUTO_LENGTH, &value);
+    napi_status status =
+        napi_create_string_utf8(env, snapshot ? snapshot : "", NAPI_AUTO_LENGTH, &value);
     free(snapshot);
     return status == napi_ok ? value : NULL;
 }
@@ -109,6 +112,25 @@ int OHAbility_SetHostCallbacks(const OHAbility_HostCallbacks *callbacks, void *u
     g_oh_state.host_callbacks_data = userdata;
     oh_state_unlock();
     return OH_ABILITY_ERROR_OK;
+}
+
+static napi_value oh_module_undefined(napi_env env) {
+    napi_value value = NULL;
+    napi_get_undefined(env, &value);
+    return value;
+}
+static napi_value oh_napi_notify_window_status(napi_env env, napi_callback_info info) {
+    size_t argc = 2;
+    napi_value args[2] = {0};
+    if (napi_get_cb_info(env, info, &argc, args, NULL, NULL) != napi_ok || argc < 2)
+        return oh_module_undefined(env);
+    OHAbility_Event e = {.kind = OH_ABILITY_EVENT_WINDOW_STATUS_CHANGE};
+    if (napi_get_value_uint32(env, args[0], &e.data.window_status.window_id) != napi_ok ||
+        napi_get_value_int32(env, args[1], &e.data.window_status.status) != napi_ok ||
+        e.data.window_status.status < 0 || e.data.window_status.status > 4)
+        return oh_module_undefined(env);
+    oh_event_post(&e);
+    return oh_module_undefined(env);
 }
 
 int OHAbility_RegisterModule(napi_env env, napi_value exports) {
@@ -143,6 +165,7 @@ int OHAbility_RegisterModule(napi_env env, napi_value exports) {
         napi_callback callback;
     } exports_table[] = {
         {"init", oh_napi_init},
+        {"notifyWindowStatus", oh_napi_notify_window_status},
         {"render", oh_napi_render},
         {"disposeBridge", oh_napi_dispose_bridge},
         {"disposeRender", oh_napi_dispose_render},

@@ -1,12 +1,14 @@
 /*
  * Pure C event surface for the openharmony-ability bridge.
  *
- * Events are delivered to the application thread via `OHAbility_AppEvent` (see oh_ability.h).
- * String fields are owned by the framework: they are deep-copied when the event is posted and
- * freed after the handler returns. Applications must not retain pointers into an event.
+ * Events are delivered to the application thread via `OHAbility_AppEvent` (see
+ * oh_ability.h). String fields are owned by the framework: they are deep-copied
+ * when the event is posted and freed after the handler returns. Applications
+ * must not retain pointers into an event.
  *
- * Numeric values mirror the Rust `openharmony-ability` crate (`crates/ability`) so a business
- * code base can switch between the C and Rust frameworks without re-mapping event semantics.
+ * Numeric values mirror the Rust `openharmony-ability` crate (`crates/ability`)
+ * so a business code base can switch between the C and Rust frameworks without
+ * re-mapping event semantics.
  */
 #ifndef OH_ABILITY_EVENTS_H
 #define OH_ABILITY_EVENTS_H
@@ -40,7 +42,8 @@ typedef enum OHAbility_RectChangeReason {
     OH_ABILITY_RECT_REASON_DRAG_END = 6,
 } OHAbility_RectChangeReason;
 
-/* Configuration enums — mirror configuration/{color_mode,direction,screen_density}.rs */
+/* Configuration enums — mirror
+ * configuration/{color_mode,direction,screen_density}.rs */
 typedef enum OHAbility_ColorMode {
     OH_ABILITY_COLOR_MODE_NO_SET = -1,
     OH_ABILITY_COLOR_MODE_DARK = 0,
@@ -87,7 +90,8 @@ typedef struct OHAbility_AvoidArea {
     OHAbility_Rect bottom_rect;
 } OHAbility_AvoidArea;
 
-/* onConfigurationUpdated payload — mirrors Configuration in configuration/config.rs */
+/* onConfigurationUpdated payload — mirrors Configuration in
+ * configuration/config.rs */
 typedef struct OHAbility_Configuration {
     const char *language;
     OHAbility_ColorMode color_mode;
@@ -107,7 +111,8 @@ typedef struct OHAbility_IntervalInfo {
     int64_t target_time_stamp;
 } OHAbility_IntervalInfo;
 
-/* XComponent touch event — values mirror ace/xcomponent/native_interface_xcomponent.h */
+/* XComponent touch event — values mirror
+ * ace/xcomponent/native_interface_xcomponent.h */
 typedef enum OHAbility_TouchType {
     OH_ABILITY_TOUCH_DOWN = 0,
     OH_ABILITY_TOUCH_UP = 1,
@@ -136,7 +141,8 @@ typedef struct OHAbility_TouchEvent {
     int32_t device_id;
     uint32_t num_points;
     OHAbility_TouchPoint points[OH_ABILITY_MAX_TOUCH_POINTS];
-    int32_t changed_id; /* top-level contact that changed; others remain a snapshot */
+    int32_t changed_id; /* top-level contact that changed; others remain a
+                           snapshot */
     OHAbility_TouchType changed_type;
 } OHAbility_TouchEvent;
 
@@ -216,7 +222,8 @@ typedef enum OHAbility_EventKind {
     OH_ABILITY_EVENT_WINDOW_CREATE,
     OH_ABILITY_EVENT_WINDOW_DESTROY,
 
-    /* window.on("windowStageEvent") — SHOWN/ACTIVE/INACTIVE/HIDDEN/RESUMED/PAUSED */
+    /* window.on("windowStageEvent") —
+       SHOWN/ACTIVE/INACTIVE/HIDDEN/RESUMED/PAUSED */
     OH_ABILITY_EVENT_START,
     OH_ABILITY_EVENT_GAINED_FOCUS,
     OH_ABILITY_EVENT_LOST_FOCUS,
@@ -229,15 +236,17 @@ typedef enum OHAbility_EventKind {
     OH_ABILITY_EVENT_DESTROY,
 
     /* ability save state — alias onAbilitySaveState.
-     * Informational only: the framework reads the saved-state slot synchronously and returns it
-     * to ArkTS. Business writes the slot with OHAbility_SetSavedState(). */
+     * Informational only: the framework reads the saved-state slot
+     * synchronously and returns it to ArkTS. Business writes the slot with
+     * OHAbility_SetSavedState(). */
     OH_ABILITY_EVENT_SAVE_STATE,
 
     /* environment callbacks — alias onMemoryLevel / onConfigurationUpdated */
     OH_ABILITY_EVENT_LOW_MEMORY,
     OH_ABILITY_EVENT_CONFIG_CHANGED,
 
-    /* window.on("windowSizeChange") / ("windowRectChange") / ("avoidAreaChange") */
+    /* window.on("windowSizeChange") / ("windowRectChange") /
+       ("avoidAreaChange") */
     OH_ABILITY_EVENT_WINDOW_RESIZE,
     OH_ABILITY_EVENT_CONTENT_RECT_CHANGE,
     OH_ABILITY_EVENT_AVOID_AREA_CHANGE,
@@ -265,20 +274,36 @@ typedef enum OHAbility_EventKind {
     /* window.on("keyboardHeightChange") */
     OH_ABILITY_EVENT_KEYBOARD_HEIGHT_CHANGE,
 
-    /* Framework-internal wakeup (business may post it via OHAbility_PostEvent). */
+    /* Framework-internal wakeup (business may post it via OHAbility_PostEvent).
+     */
     OH_ABILITY_EVENT_USER,
     OH_ABILITY_EVENT_CREATE_WITH_WANT,
     OH_ABILITY_EVENT_NEW_WANT,
     OH_ABILITY_EVENT_WINDOW_FOCUS_CHANGE,
     OH_ABILITY_EVENT_INPUT_AXIS,
+    /* Native text protocol additions; earlier event values stay unchanged. */
+    OH_ABILITY_EVENT_IME_PREEDIT,
+    OH_ABILITY_EVENT_IME_FINISH_PREEDIT,
+    OH_ABILITY_EVENT_IME_SELECTION,
+    OH_ABILITY_EVENT_IME_DELETE_FORWARD,
+    OH_ABILITY_EVENT_IME_MOVE_CURSOR,
+    OH_ABILITY_EVENT_IME_EDIT_COMMAND,
+    OH_ABILITY_EVENT_SURFACE_POSITION_CHANGED,
+    OH_ABILITY_EVENT_BACK_PRESS,
+    OH_ABILITY_EVENT_WINDOW_STATUS_CHANGE,
 } OHAbility_EventKind;
 
 typedef struct OHAbility_Event {
     OHAbility_EventKind kind;
     union {
         struct {
+            uint32_t window_id;
+            int32_t status;
+        } window_status;
+        struct {
             const char *uri;
-            const char *parameters_json; /* opaque launch data supplied by the ArkTS lifecycle */
+            const char *parameters_json; /* opaque launch data supplied by the
+                                            ArkTS lifecycle */
             bool is_continuation;
         } want;
         struct {
@@ -290,6 +315,8 @@ typedef struct OHAbility_Event {
             int32_t source;
             double vertical;
             double horizontal;
+            float x, y; /* physical coordinates relative to XComponent */
+            int32_t tool;
         } input_axis;
         /* OH_ABILITY_EVENT_WINDOW_STAGE_* family carries no payload. */
         struct {
@@ -327,7 +354,8 @@ typedef struct OHAbility_Event {
         struct {
             OHAbility_MouseEvent mouse;
         } input_mouse;
-        /* The OHOS XComponent hover callback only reports enter/leave (no coordinates). */
+        /* The OHOS XComponent hover callback only reports enter/leave (no
+         * coordinates). */
         struct {
             bool entered;
         } input_hover;
@@ -344,9 +372,15 @@ typedef struct OHAbility_Event {
             OHAbility_ImeEnterEvent enter;
         } ime_enter;
         struct {
+            const char *text;   /* owned UTF-8 on PREEDIT, NULL for other edits */
+            int32_t start, end; /* UTF-16; -1 uses the editor's current range */
+            int32_t command;    /* InputMethod_Direction or InputMethod_ExtendAction */
+        } ime_edit;
+        struct {
             int32_t height;
         } keyboard_height;
-        /* OH_ABILITY_EVENT_RESUME: saved-state snapshot at resume time. Framework-owned string. */
+        /* OH_ABILITY_EVENT_RESUME: saved-state snapshot at resume time.
+         * Framework-owned string. */
         struct {
             const char *saved_state;
         } resume;

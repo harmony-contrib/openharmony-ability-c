@@ -1,9 +1,11 @@
 /*
- * Event ring queue + application thread (SDL-style AppInit/AppEvent/AppIterate/AppQuit).
+ * Event ring queue + application thread (SDL-style
+ * AppInit/AppEvent/AppIterate/AppQuit).
  *
- * The application thread starts automatically when the first XComponent surface is created and
- * lives until the module environment is torn down. Events are posted from any thread; string
- * fields are deep-copied on post and freed after `AppEvent` returns.
+ * The application thread starts automatically when the first XComponent surface
+ * is created and lives until the module environment is torn down. Events are
+ * posted from any thread; string fields are deep-copied on post and freed after
+ * `AppEvent` returns.
  */
 #include "oh_state.h"
 
@@ -31,6 +33,9 @@ static int event_copy_strings(const OHAbility_Event *src, OHAbility_Event *dst) 
         dst->data.config_changed.configuration.mnc =
             oh_strdup(src->data.config_changed.configuration.mnc);
         break;
+    case OH_ABILITY_EVENT_IME_PREEDIT:
+        dst->data.ime_edit.text = oh_strdup(src->data.ime_edit.text);
+        break;
     case OH_ABILITY_EVENT_IME_TEXT_INPUT:
         dst->data.ime_text_input.text_input.text =
             oh_strdup(src->data.ime_text_input.text_input.text);
@@ -38,7 +43,8 @@ static int event_copy_strings(const OHAbility_Event *src, OHAbility_Event *dst) 
     default:
         break;
     }
-    int failed = ((src->kind == OH_ABILITY_EVENT_CREATE_WITH_WANT ||
+    int failed = (src->kind == OH_ABILITY_EVENT_IME_PREEDIT && dst->data.ime_edit.text == NULL) ||
+                 ((src->kind == OH_ABILITY_EVENT_CREATE_WITH_WANT ||
                    src->kind == OH_ABILITY_EVENT_NEW_WANT) &&
                   (dst->data.want.uri == NULL || dst->data.want.parameters_json == NULL)) ||
                  (src->kind == OH_ABILITY_EVENT_RESUME && dst->data.resume.saved_state == NULL) ||
@@ -72,6 +78,10 @@ void oh_event_free_strings(OHAbility_Event *event) {
         event->data.config_changed.configuration.language = NULL;
         event->data.config_changed.configuration.mcc = NULL;
         event->data.config_changed.configuration.mnc = NULL;
+        break;
+    case OH_ABILITY_EVENT_IME_PREEDIT:
+        free((char *)event->data.ime_edit.text);
+        event->data.ime_edit.text = NULL;
         break;
     case OH_ABILITY_EVENT_IME_TEXT_INPUT:
         free((char *)event->data.ime_text_input.text_input.text);
@@ -171,7 +181,8 @@ void oh_app_request_quit(int result) {
 }
 
 static void app_loop_idle_tick(void) {
-    /* Bounded idle wait (16 ms) so AppIterate is polled while no events are pending. */
+    /* Bounded idle wait (16 ms) so AppIterate is polled while no events are
+     * pending. */
     struct timespec deadline;
     clock_gettime(CLOCK_REALTIME, &deadline);
     deadline.tv_nsec += 16 * 1000 * 1000;
@@ -218,7 +229,11 @@ static void *app_thread_main(void *arg) {
                 break;
             }
             if (g_oh_state.queue_count == 0) {
-                app_loop_idle_tick();
+                if (g_oh_state.event_driven) {
+                    pthread_cond_wait(&g_oh_state.event_cond, &g_oh_state.lock);
+                } else {
+                    app_loop_idle_tick();
+                }
             }
             int quit = g_oh_state.quit_requested;
             oh_state_unlock();
@@ -276,6 +291,17 @@ void oh_app_join(void) {
         g_oh_state.app_thread_started = 0;
         oh_state_unlock();
     }
+}
+
+int OHAbility_SetEventDriven(bool enabled) {
+    oh_state_lock();
+    if (g_oh_state.app_thread_started || g_oh_state.mounted_component != NULL) {
+        oh_state_unlock();
+        return OH_ABILITY_ERROR_DUPLICATE;
+    }
+    g_oh_state.event_driven = enabled;
+    oh_state_unlock();
+    return OH_ABILITY_ERROR_OK;
 }
 
 int OHAbility_StartApp(const OHAbility_AppCallbacks *callbacks) {

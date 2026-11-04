@@ -10,7 +10,8 @@
 #include <pthread.h>
 #include <stdio.h>
 
-/* Must precede arkui/native_node.h in this SDK (missing OH_PixelmapNative declaration). */
+/* Must precede arkui/native_node.h in this SDK (missing OH_PixelmapNative
+ * declaration). */
 #include <multimedia/image_framework/image/pixelmap_native.h>
 
 #include <arkui/native_interface.h>
@@ -19,9 +20,10 @@
 #include <hilog/log.h>
 #include <native_window/external_window.h>
 
-/* Opaque handle; the full ace/xcomponent/native_interface_xcomponent.h API is included only in
- * xcomponent.c. This SDK's header declares file-scope const variables (OH_MAX_TOUCH_POINTS_NUMBER
- * etc.), which duplicate across translation units when the header is included more than once. */
+/* Opaque handle; the full ace/xcomponent/native_interface_xcomponent.h API is
+ * included only in xcomponent.c. This SDK's header declares file-scope const
+ * variables (OH_MAX_TOUCH_POINTS_NUMBER etc.), which duplicate across
+ * translation units when the header is included more than once. */
 typedef struct OH_NativeXComponent OH_NativeXComponent;
 
 #define OH_ABILITY_LOG_TAG "ohAbility"
@@ -34,7 +36,8 @@ typedef struct OH_NativeXComponent OH_NativeXComponent;
 #define OHABILITY_MAX_PLUGINS 64
 #define OHABILITY_MAX_STRING_LEN 128
 
-/* Waiters own three references: worker, queued completion, and active registry list. */
+/* Waiters own three references: worker, queued completion, and active registry
+ * list. */
 typedef struct OHAbility_Waiter {
     int done;
     int status; /* OHAbility_Error completion status for the waiter */
@@ -74,9 +77,10 @@ typedef struct OHAbility_State {
     char *continue_snapshot;
     bool is_continuation;
 
-    /* Snapshot state, kept in sync with the Rust OpenHarmonyApp (app.config() / content_rect() /
-     * window_rect() / avoid_area()). String fields of `configuration` are framework-owned and
-     * replaced on every configuration update. Updated on the ArkTS main thread only. */
+    /* Snapshot state, kept in sync with the Rust OpenHarmonyApp (app.config() /
+     * content_rect() / window_rect() / avoid_area()). String fields of
+     * `configuration` are framework-owned and replaced on every configuration
+     * update. Updated on the ArkTS main thread only. */
     OHAbility_Configuration configuration;
     OHAbility_Rect content_rect;
     OHAbility_Rect window_rect;
@@ -106,6 +110,7 @@ typedef struct OHAbility_State {
     /* Application loop. */
     OHAbility_AppCallbacks app_callbacks;
     int app_callbacks_valid;
+    int event_driven;
     OHAbility_HostCallbacks host_callbacks;
     void *host_callbacks_data;
     int app_thread_started;
@@ -117,7 +122,8 @@ typedef struct OHAbility_State {
     OHAbility_BackPressFn back_press_fn;
     void *back_press_data;
 
-    /* Event ring queue (deep-copied entries; strings freed after AppEvent returns). */
+    /* Event ring queue (deep-copied entries; strings freed after AppEvent
+     * returns). */
     OHAbility_Event queue[OHABILITY_QUEUE_CAPACITY];
     size_t queue_head;
     size_t queue_tail;
@@ -177,12 +183,14 @@ void oh_waiter_abort_all(int status);
 void oh_plugins_dispatch_lifecycle(const char *kind, int32_t window_stage_event,
                                    int32_t memory_level);
 
-/* N-API module exports (declared here; implemented across the framework files). */
+/* N-API module exports (declared here; implemented across the framework files).
+ */
 napi_value oh_napi_init(napi_env env, napi_callback_info info);                 /* lifecycle.c */
 napi_value oh_napi_render(napi_env env, napi_callback_info info);               /* xcomponent.c */
 napi_value oh_napi_on_bridge_sync_event(napi_env env, napi_callback_info info); /* registry.c */
 
-/* Bridge bindings teardown/replacement (module.c / lifecycle.c / xcomponent.c). */
+/* Bridge bindings teardown/replacement (module.c / lifecycle.c / xcomponent.c).
+ */
 void oh_bindings_teardown(void);
 int oh_bindings_replace(napi_env env, napi_value bindings);
 
@@ -192,9 +200,12 @@ void oh_configuration_free(OHAbility_Configuration *config);
 void oh_configuration_replace(OHAbility_Configuration *snapshot,
                               const OHAbility_Configuration *fresh);
 
-/* IME attach/detach (surface lifecycle); only when OH_ABILITY_ENABLE_IME is defined. */
+/* IME attach/detach (surface lifecycle); only when OH_ABILITY_ENABLE_IME is
+ * defined. */
 #ifdef OH_ABILITY_ENABLE_IME
 void oh_ime_attach(void);
+void oh_ime_set_window_id(uint32_t window_id);
+void oh_ime_set_focus(int focused);
 void oh_ime_detach(void);
 void oh_ime_show_keyboard(void);
 void oh_ime_hide_keyboard(void);

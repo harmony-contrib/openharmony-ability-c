@@ -1,4 +1,5 @@
-/* Real Node N-API transport tests; only the OHOS renderer/platform is stubbed. */
+/* Real Node N-API transport tests; only the OHOS renderer/platform is stubbed.
+ */
 #include "oh_state.h"
 #include <assert.h>
 #include <stdarg.h>
@@ -43,7 +44,8 @@ napi_value oh_napi_dispose_all_renders(napi_env env, napi_callback_info info) {
 
 #ifdef OH_ABILITY_PLUGIN_TESTS
 napi_value plugin_test_init(napi_env env, napi_value exports);
-__attribute__((visibility("default"))) napi_value napi_register_module_v1(napi_env env, napi_value exports) {
+__attribute__((visibility("default"))) napi_value napi_register_module_v1(napi_env env,
+                                                                          napi_value exports) {
     return plugin_test_init(env, exports);
 }
 #else
@@ -70,7 +72,8 @@ static void session_disposed(napi_env env, void *data) {
     } else {
         assert(env != NULL);
     }
-    /* Hooks are reentrant for getters and run after snapshots have been released. */
+    /* Hooks are reentrant for getters and run after snapshots have been
+     * released. */
     assert(strcmp(OHAbility_GetBasePath(), "") == 0);
     oh_state_lock();
     assert(!g_oh_state.app_thread_started && g_oh_state.queue_count == 0);
@@ -108,6 +111,17 @@ static napi_value test_poll(napi_env env, napi_callback_info info) {
     OHAbility_FreeEvent(&event);
     OHAbility_FreeEvent(&event);
     assert(OHAbility_PollEvent(&event) == 0);
+    char preview[] = "preedit";
+    event = (OHAbility_Event){.kind = OH_ABILITY_EVENT_IME_PREEDIT};
+    event.data.ime_edit.text = preview;
+    event.data.ime_edit.start = 1;
+    event.data.ime_edit.end = 3;
+    assert(OHAbility_PostEvent(&event) == 0);
+    preview[0] = 'X';
+    assert(OHAbility_PollEvent(&event) == 1);
+    assert(strcmp(event.data.ime_edit.text, "preedit") == 0);
+    assert(event.data.ime_edit.start == 1 && event.data.ime_edit.end == 3);
+    OHAbility_FreeEvent(&event);
     pthread_t thread;
     assert(pthread_create(&thread, NULL, poll_on_worker, NULL) == 0);
     pthread_join(thread, NULL);
@@ -199,7 +213,8 @@ static napi_value join_worker(napi_env env, napi_callback_info info) {
 static void lifecycle(const OHAbility_LifecycleEvent *event, void *data) {
     (void)event;
     (void)data;
-    /* Regression: this getter used to deadlock because dispatch held the global mutex. */
+    /* Regression: this getter used to deadlock because dispatch held the global
+     * mutex. */
     (void)OHAbility_GetModuleName();
     lifecycle_calls++;
 }
