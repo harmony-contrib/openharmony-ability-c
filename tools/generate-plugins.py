@@ -24,6 +24,7 @@ EVENTS = {
 'clipboard':[('changed','ClipboardChangedEvent','bool')],
 'global-shortcut':[('on-shortcut-triggered','ShortcutTriggeredEvent','bool')],
 'menu':[('menu-click','MenuClickEvent','bool'),('menu-open','MenuOpenEvent','bool')],
+'window':[('move-requested','WindowMoveRequested','WindowMoveResponse'),('close-requested','WindowCloseRequested','WindowCloseResponse')],
 'statusbar':[('icon-click','StatusBarIconClickEvent','bool'),('menu-click','StatusBarMenuClickEvent','bool')],
 'system-state':[('state-changed','SystemStateChangedEvent','bool')],
 'webview':[(n,'WebviewEngineLifecycleEvent','WebviewEngineLifecycleResponse') for n in ['seal-engine-schemes','before-engine-init','engine-initialized']] + [
@@ -59,6 +60,19 @@ WEB_REQUEST = {'create':('WebviewCreateRequest','WebviewCreateResponse'),
 'evaluate-script':('WebviewScriptRequest','WebviewScriptResponse')}
 
 def normalize(plugin):
+    # These synchronous ArkTS hooks do not appear in the Rust async-call AST.
+    # Keep the reviewed reverse contracts alongside their generated C models.
+    if plugin['name']=='window':
+        for name,tag,fields in [
+            ('WindowMoveRequested','MoveRequested',[('window_id','windowId','i64')]),
+            ('WindowMoveResponse','MoveResponse',[('start_moving','startMoving','bool')]),
+            ('WindowCloseRequested','CloseRequested',[('window_id','windowId','i64')]),
+            ('WindowCloseResponse','CloseResponse',[('prevent_close','preventClose','bool')]),
+        ]:
+            model={'fields':[{'name':n,'js_name':js,'rust_type':t} for n,js,t in fields]}
+            if name in plugin['objects']: assert plugin['objects'][name]==model
+            plugin['objects'][name]=model
+            plugin['type_names'][name]='ohos.window.'+tag
     routes = {}
     for call in plugin['calls']:
         types=call['types']; action=call['action']; method=call['method']

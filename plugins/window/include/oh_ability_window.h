@@ -40,6 +40,10 @@ typedef struct OHAbility_WindowStateResponse OHAbility_WindowStateResponse;
 typedef struct OHAbility_WindowTitleRequest OHAbility_WindowTitleRequest;
 typedef struct OHAbility_WindowTopmostRequest OHAbility_WindowTopmostRequest;
 typedef struct OHAbility_WindowTouchableRequest OHAbility_WindowTouchableRequest;
+typedef struct OHAbility_WindowMoveRequested OHAbility_WindowMoveRequested;
+typedef struct OHAbility_WindowMoveResponse OHAbility_WindowMoveResponse;
+typedef struct OHAbility_WindowCloseRequested OHAbility_WindowCloseRequested;
+typedef struct OHAbility_WindowCloseResponse OHAbility_WindowCloseResponse;
 struct OHAbility_AvoidAreaRequest {
     int32_t area_type;
 };
@@ -87,6 +91,12 @@ struct OHAbility_WindowAcknowledgement {
 struct OHAbility_WindowBlurRequest {
     int64_t window_id;
     double radius;
+};
+struct OHAbility_WindowCloseRequested {
+    int64_t window_id;
+};
+struct OHAbility_WindowCloseResponse {
+    bool prevent_close;
 };
 struct OHAbility_WindowColorRequest {
     int64_t window_id;
@@ -145,6 +155,12 @@ struct OHAbility_WindowMoveRequest {
     int64_t window_id;
     int64_t x;
     int64_t y;
+};
+struct OHAbility_WindowMoveRequested {
+    int64_t window_id;
+};
+struct OHAbility_WindowMoveResponse {
+    bool start_moving;
 };
 struct OHAbility_WindowPromptAnchor {
     double x;
@@ -339,6 +355,22 @@ OHAbility_WindowTouchableRequest *
 OHAbility_WindowTouchableRequest_Clone(const OHAbility_WindowTouchableRequest *value);
 void OHAbility_WindowTouchableRequest_Clear(OHAbility_WindowTouchableRequest *value);
 void OHAbility_WindowTouchableRequest_Destroy(OHAbility_WindowTouchableRequest *value);
+OHAbility_WindowMoveRequested *
+OHAbility_WindowMoveRequested_Clone(const OHAbility_WindowMoveRequested *value);
+void OHAbility_WindowMoveRequested_Clear(OHAbility_WindowMoveRequested *value);
+void OHAbility_WindowMoveRequested_Destroy(OHAbility_WindowMoveRequested *value);
+OHAbility_WindowMoveResponse *
+OHAbility_WindowMoveResponse_Clone(const OHAbility_WindowMoveResponse *value);
+void OHAbility_WindowMoveResponse_Clear(OHAbility_WindowMoveResponse *value);
+void OHAbility_WindowMoveResponse_Destroy(OHAbility_WindowMoveResponse *value);
+OHAbility_WindowCloseRequested *
+OHAbility_WindowCloseRequested_Clone(const OHAbility_WindowCloseRequested *value);
+void OHAbility_WindowCloseRequested_Clear(OHAbility_WindowCloseRequested *value);
+void OHAbility_WindowCloseRequested_Destroy(OHAbility_WindowCloseRequested *value);
+OHAbility_WindowCloseResponse *
+OHAbility_WindowCloseResponse_Clone(const OHAbility_WindowCloseResponse *value);
+void OHAbility_WindowCloseResponse_Clear(OHAbility_WindowCloseResponse *value);
+void OHAbility_WindowCloseResponse_Destroy(OHAbility_WindowCloseResponse *value);
 typedef void (*OHAbility_AvoidAreaResponse_Completion)(int status,
                                                        const OHAbility_AvoidAreaResponse *response,
                                                        const char *error, void *userdata);
@@ -584,7 +616,17 @@ napi_value OHAbility_Window_ShowPromptPromise(napi_env env,
 /* Handlers run synchronously on the N-API main thread. Reply exactly once before returning.
  * Request/reply context are borrowed until return; Clone a request to retain native data.
  * NULL handlers use conservative defaults (downloads/new windows denied, navigation allowed). */
+typedef int (*OHAbility_Window_MoveRequestedReply)(const OHAbility_WindowMoveResponse *response,
+                                                   void *reply_context);
+typedef int (*OHAbility_Window_CloseRequestedReply)(const OHAbility_WindowCloseResponse *response,
+                                                    void *reply_context);
 typedef struct OHAbility_Window_Handlers {
+    void (*on_move_requested)(const OHAbility_WindowMoveRequested *request,
+                              OHAbility_Window_MoveRequestedReply reply, void *reply_context,
+                              void *userdata);
+    void (*on_close_requested)(const OHAbility_WindowCloseRequested *request,
+                               OHAbility_Window_CloseRequestedReply reply, void *reply_context,
+                               void *userdata);
     void (*on_lifecycle)(const OHAbility_LifecycleEvent *event, void *userdata);
 } OHAbility_Window_Handlers;
 int OHAbility_Window_RegisterPlugin(const OHAbility_Window_Handlers *handlers, void *userdata);

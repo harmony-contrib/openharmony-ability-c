@@ -306,3 +306,8 @@ ID: `ohos.window`. Execution: `AsyncBridge`. Header: `oh_ability_window.h`.
 | `set-window-icon` | `OHAbility_WindowIconRequest` | `OHAbility_WindowAcknowledgement` | host default |
 | `show` | `OHAbility_WindowIdRequest` | `OHAbility_WindowAcknowledgement` | host default |
 | `show-prompt` | `OHAbility_WindowPromptRequest` | `OHAbility_WindowPromptResponse` | 300s |
+
+| Reverse event | Native request | Native response |
+|---|---|---|
+| `move-requested` | `OHAbility_WindowMoveRequested` | `OHAbility_WindowMoveResponse` |
+| `close-requested` | `OHAbility_WindowCloseRequested` | `OHAbility_WindowCloseResponse` |

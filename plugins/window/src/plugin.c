@@ -38,6 +38,10 @@ static const OC_Type oc_WindowStateResponse;
 static const OC_Type oc_WindowTitleRequest;
 static const OC_Type oc_WindowTopmostRequest;
 static const OC_Type oc_WindowTouchableRequest;
+static const OC_Type oc_WindowMoveRequested;
+static const OC_Type oc_WindowMoveResponse;
+static const OC_Type oc_WindowCloseRequested;
+static const OC_Type oc_WindowCloseResponse;
 static const OC_Field fields_AvoidAreaRequest[] = {
     {"areaType", offsetof(OHAbility_AvoidAreaRequest, area_type), OC_REQUIRED, &oc_i32},
 };
@@ -614,6 +618,66 @@ void OHAbility_WindowTouchableRequest_Clear(OHAbility_WindowTouchableRequest *va
 }
 void OHAbility_WindowTouchableRequest_Destroy(OHAbility_WindowTouchableRequest *value) {
     oc_destroy(&oc_WindowTouchableRequest, value);
+}
+static const OC_Field fields_WindowMoveRequested[] = {
+    {"windowId", offsetof(OHAbility_WindowMoveRequested, window_id), OC_REQUIRED, &oc_i64},
+};
+static const OC_Type oc_WindowMoveRequested = {OC_OBJECT, sizeof(OHAbility_WindowMoveRequested),
+                                               fields_WindowMoveRequested, 1, NULL};
+OHAbility_WindowMoveRequested *
+OHAbility_WindowMoveRequested_Clone(const OHAbility_WindowMoveRequested *value) {
+    return oc_clone(&oc_WindowMoveRequested, value);
+}
+void OHAbility_WindowMoveRequested_Clear(OHAbility_WindowMoveRequested *value) {
+    oc_clear(&oc_WindowMoveRequested, value);
+}
+void OHAbility_WindowMoveRequested_Destroy(OHAbility_WindowMoveRequested *value) {
+    oc_destroy(&oc_WindowMoveRequested, value);
+}
+static const OC_Field fields_WindowMoveResponse[] = {
+    {"startMoving", offsetof(OHAbility_WindowMoveResponse, start_moving), OC_REQUIRED, &oc_bool},
+};
+static const OC_Type oc_WindowMoveResponse = {OC_OBJECT, sizeof(OHAbility_WindowMoveResponse),
+                                              fields_WindowMoveResponse, 1, NULL};
+OHAbility_WindowMoveResponse *
+OHAbility_WindowMoveResponse_Clone(const OHAbility_WindowMoveResponse *value) {
+    return oc_clone(&oc_WindowMoveResponse, value);
+}
+void OHAbility_WindowMoveResponse_Clear(OHAbility_WindowMoveResponse *value) {
+    oc_clear(&oc_WindowMoveResponse, value);
+}
+void OHAbility_WindowMoveResponse_Destroy(OHAbility_WindowMoveResponse *value) {
+    oc_destroy(&oc_WindowMoveResponse, value);
+}
+static const OC_Field fields_WindowCloseRequested[] = {
+    {"windowId", offsetof(OHAbility_WindowCloseRequested, window_id), OC_REQUIRED, &oc_i64},
+};
+static const OC_Type oc_WindowCloseRequested = {OC_OBJECT, sizeof(OHAbility_WindowCloseRequested),
+                                                fields_WindowCloseRequested, 1, NULL};
+OHAbility_WindowCloseRequested *
+OHAbility_WindowCloseRequested_Clone(const OHAbility_WindowCloseRequested *value) {
+    return oc_clone(&oc_WindowCloseRequested, value);
+}
+void OHAbility_WindowCloseRequested_Clear(OHAbility_WindowCloseRequested *value) {
+    oc_clear(&oc_WindowCloseRequested, value);
+}
+void OHAbility_WindowCloseRequested_Destroy(OHAbility_WindowCloseRequested *value) {
+    oc_destroy(&oc_WindowCloseRequested, value);
+}
+static const OC_Field fields_WindowCloseResponse[] = {
+    {"preventClose", offsetof(OHAbility_WindowCloseResponse, prevent_close), OC_REQUIRED, &oc_bool},
+};
+static const OC_Type oc_WindowCloseResponse = {OC_OBJECT, sizeof(OHAbility_WindowCloseResponse),
+                                               fields_WindowCloseResponse, 1, NULL};
+OHAbility_WindowCloseResponse *
+OHAbility_WindowCloseResponse_Clone(const OHAbility_WindowCloseResponse *value) {
+    return oc_clone(&oc_WindowCloseResponse, value);
+}
+void OHAbility_WindowCloseResponse_Clear(OHAbility_WindowCloseResponse *value) {
+    oc_clear(&oc_WindowCloseResponse, value);
+}
+void OHAbility_WindowCloseResponse_Destroy(OHAbility_WindowCloseResponse *value) {
+    oc_destroy(&oc_WindowCloseResponse, value);
 }
 typedef struct {
     OHAbility_AvoidAreaResponse_Completion fn;
@@ -1528,8 +1592,65 @@ napi_value OHAbility_Window_ShowPromptPromise(napi_env env,
                                               const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_ShowPrompt, &oc_WindowPromptRequest, request, options, 300000);
 }
+static int reply_MoveRequested(const OHAbility_WindowMoveResponse *response, void *context) {
+    return oc_reply(response, context);
+}
+static int reply_CloseRequested(const OHAbility_WindowCloseResponse *response, void *context) {
+    return oc_reply(response, context);
+}
 static OHAbility_Window_Handlers handlers;
 static void *handler_data;
+static int on_event(napi_env env, const char *event, const char *request_type, napi_value value,
+                    const char *response_type, napi_value *out, void *data) {
+    (void)data;
+    if (!strcmp(event, "move-requested")) {
+        if (!oc_named(request_type, response_type, "ohos.window.MoveRequested",
+                      "ohos.window.MoveResponse"))
+            return OH_ABILITY_ERROR_INVALID_ARG;
+        OHAbility_WindowMoveRequested request = {0};
+        int status = oc_decode(env, &oc_WindowMoveRequested, value, &request);
+        if (status)
+            return status;
+        OC_Reply reply = {
+            .env = env, .type = &oc_WindowMoveResponse, .status = OH_ABILITY_ERROR_BRIDGE};
+        bool dispatch = true;
+        if (dispatch && handlers.on_move_requested)
+            handlers.on_move_requested(&request, reply_MoveRequested, &reply, handler_data);
+        else {
+            OHAbility_WindowMoveResponse response = {0};
+            oc_reply(&response, &reply);
+        }
+        oc_clear(&oc_WindowMoveRequested, &request);
+        if (!reply.replied)
+            return OH_ABILITY_ERROR_BRIDGE;
+        *out = reply.value;
+        return reply.status;
+    }
+    if (!strcmp(event, "close-requested")) {
+        if (!oc_named(request_type, response_type, "ohos.window.CloseRequested",
+                      "ohos.window.CloseResponse"))
+            return OH_ABILITY_ERROR_INVALID_ARG;
+        OHAbility_WindowCloseRequested request = {0};
+        int status = oc_decode(env, &oc_WindowCloseRequested, value, &request);
+        if (status)
+            return status;
+        OC_Reply reply = {
+            .env = env, .type = &oc_WindowCloseResponse, .status = OH_ABILITY_ERROR_BRIDGE};
+        bool dispatch = true;
+        if (dispatch && handlers.on_close_requested)
+            handlers.on_close_requested(&request, reply_CloseRequested, &reply, handler_data);
+        else {
+            OHAbility_WindowCloseResponse response = {0};
+            oc_reply(&response, &reply);
+        }
+        oc_clear(&oc_WindowCloseRequested, &request);
+        if (!reply.replied)
+            return OH_ABILITY_ERROR_BRIDGE;
+        *out = reply.value;
+        return reply.status;
+    }
+    return OH_ABILITY_ERROR_NOT_FOUND;
+}
 static void lifecycle(const OHAbility_LifecycleEvent *event, void *data) {
     (void)data;
     if (handlers.on_lifecycle)
@@ -1539,7 +1660,7 @@ int OHAbility_Window_RegisterPlugin(const OHAbility_Window_Handlers *callbacks, 
     const OHAbility_Plugin plugin = {
         .execution = OH_ABILITY_PLUGIN_ASYNC,
         .required_contexts = OH_ABILITY_CONTEXT_UI,
-        .on_sync_event = NULL,
+        .on_sync_event = on_event,
         .on_lifecycle = lifecycle,
     };
     int status = OHAbility_RegisterPlugin("ohos.window", &plugin, NULL);

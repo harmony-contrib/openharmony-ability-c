@@ -4550,6 +4550,42 @@
             "rust_type": "bool"
           }
         ]
+      },
+      "WindowMoveRequested": {
+        "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "i64"
+          }
+        ]
+      },
+      "WindowMoveResponse": {
+        "fields": [
+          {
+            "name": "start_moving",
+            "js_name": "startMoving",
+            "rust_type": "bool"
+          }
+        ]
+      },
+      "WindowCloseRequested": {
+        "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "i64"
+          }
+        ]
+      },
+      "WindowCloseResponse": {
+        "fields": [
+          {
+            "name": "prevent_close",
+            "js_name": "preventClose",
+            "rust_type": "bool"
+          }
+        ]
       }
     },
     "type_names": {
@@ -4585,7 +4621,11 @@
       "WindowStateResponse": "ohos.window.StateResponse",
       "WindowTitleRequest": "ohos.window.TitleRequest",
       "WindowTopmostRequest": "ohos.window.TopmostRequest",
-      "WindowTouchableRequest": "ohos.window.TouchableRequest"
+      "WindowTouchableRequest": "ohos.window.TouchableRequest",
+      "WindowMoveRequested": "ohos.window.MoveRequested",
+      "WindowMoveResponse": "ohos.window.MoveResponse",
+      "WindowCloseRequested": "ohos.window.CloseRequested",
+      "WindowCloseResponse": "ohos.window.CloseResponse"
     },
     "calls": [
       {
@@ -5038,6 +5078,17 @@
         "timeout_ms": 300000
       }
     ],
-    "events": []
+    "events": [
+      {
+        "event": "move-requested",
+        "request": "WindowMoveRequested",
+        "response": "WindowMoveResponse"
+      },
+      {
+        "event": "close-requested",
+        "request": "WindowCloseRequested",
+        "response": "WindowCloseResponse"
+      }
+    ]
   }
 ]
