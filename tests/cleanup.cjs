@@ -1,4 +1,5 @@
 const addon = require(process.argv[2]);
+addon.registerCreateSubWindowTsfn(() => Promise.resolve(1));
 addon.init({
   bridgeInvoke: () => Promise.resolve('ok'),
   bridgeInvokeSync: () => 'ok',

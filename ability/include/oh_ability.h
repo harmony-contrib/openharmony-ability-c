@@ -137,8 +137,9 @@ void OHAbility_FreeEvent(OHAbility_Event *event);
 
 /** Main-thread integration hooks for externally driven renderers. Register
  * before init(). Hooks run outside the framework mutex and must not block on
- * main-thread work. before_render_detach releases graphics resources before
- * NodeContent is removed. session_disposed runs once after app join, render
+ * main-thread work. before_render_detach_window releases each window's graphics
+ * resources before NodeContent is removed; before_render_detach also runs for
+ * the main window. session_disposed runs once after app join, render
  * detach and snapshot cleanup; env is valid only within each callback; cleanup
  * hooks receive NULL during environment teardown and must then release only
  * native resources. The registration survives session recreation. */
@@ -150,6 +151,7 @@ typedef struct OHAbility_HostCallbacks {
      * normal queue delivery. Native input/frame callbacks continue to use the
      * queue. All hooks run outside locks. */
     bool (*main_thread_event)(napi_env env, const OHAbility_Event *event, void *userdata);
+    void (*before_render_detach_window)(napi_env env, uint32_t window_id, void *userdata);
 } OHAbility_HostCallbacks;
 int OHAbility_SetHostCallbacks(const OHAbility_HostCallbacks *callbacks, void *userdata);
 
@@ -175,11 +177,34 @@ char *OHAbility_CopyContinueSnapshot(void);
 
 /* Borrowed handle; valid only until render detach. Use on the UI thread. */
 ArkUI_NodeHandle OHAbility_GetMountedNode(void);
+ArkUI_NodeHandle OHAbility_GetMountedNodeFor(uint32_t window_id);
+
+typedef struct OHAbility_SubWindowOptions {
+    const char *name;
+    const char *native_module_name;
+    double width;
+    double height;
+    double x;
+    double y;
+    bool decorations;
+    bool transparent;
+    bool has_background_color;
+    uint32_t background_color;
+    bool show;
+    bool focus;
+    bool modal;
+    bool independent;
+} OHAbility_SubWindowOptions;
+
+/** Worker-thread only. Waits for the host's creation Promise; session disposal
+ * cancels the wait. Options are copied before dispatch. */
+int OHAbility_CreateSubWindow(const OHAbility_SubWindowOptions *options, uint32_t *out_window_id);
 
 /** Any thread. Returns a referenced window or NULL. Release with
  * OHAbility_ReleaseNativeWindow. A reference protects the object; stop
  * rendering when SURFACE_DESTROYED is delivered. */
 OHNativeWindow *OHAbility_AcquireNativeWindow(void);
+OHNativeWindow *OHAbility_AcquireNativeWindowFor(uint32_t window_id);
 void OHAbility_ReleaseNativeWindow(OHNativeWindow *window);
 
 /** Requests an XComponent frame rate range; applied to the current mount. */
@@ -196,6 +221,10 @@ int OHAbility_GetConfiguration(OHAbility_Configuration *out);
 void OHAbility_FreeConfiguration(OHAbility_Configuration *configuration);
 int OHAbility_GetContentRect(OHAbility_Rect *out);
 int OHAbility_GetWindowRect(OHAbility_Rect *out);
+/** Per-window variants: 0 delegates to the main-window accessor. Unknown
+ * sub-window IDs return NOT_FOUND (or NULL for handle accessors). */
+int OHAbility_GetContentRectFor(uint32_t window_id, OHAbility_Rect *out);
+int OHAbility_GetWindowRectFor(uint32_t window_id, OHAbility_Rect *out);
 bool OHAbility_GetAvoidArea(OHAbility_AvoidAreaType type, OHAbility_AvoidArea *out);
 
 /**

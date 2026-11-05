@@ -131,6 +131,79 @@ static void test_events(void) {
     assert(!strcmp(event.data.accessibility_action.argument, "argument"));
     OHAbility_FreeEvent(&event);
 }
+static void test_window_accessors(void) {
+    extern int oh_test_window_references;
+    int objects[6] = {0};
+    OHAbility_Rect rect;
+    assert(OHAbility_GetMountedNodeFor(0) == OHAbility_GetMountedNode());
+    assert(OHAbility_AcquireNativeWindowFor(0) == NULL);
+    assert(OHAbility_GetMountedNodeFor(77) == NULL);
+    assert(OHAbility_AcquireNativeWindowFor(77) == NULL);
+    assert(OHAbility_GetContentRectFor(77, &rect) == OH_ABILITY_ERROR_NOT_FOUND);
+    assert(OHAbility_GetWindowRectFor(77, &rect) == OH_ABILITY_ERROR_NOT_FOUND);
+    for (uint32_t id = 0; id < 2; ++id) {
+        assert(OHAbility_GetContentRectFor(id, NULL) == OH_ABILITY_ERROR_INVALID_ARG);
+        assert(OHAbility_GetWindowRectFor(id, NULL) == OH_ABILITY_ERROR_INVALID_ARG);
+    }
+    oh_state_lock();
+    g_oh_state.mounted_node = (void *)&objects[0];
+    g_oh_state.native_window = (void *)&objects[1];
+    g_oh_state.content_rect = (OHAbility_Rect){.left = 1, .top = 2, .width = 640, .height = 480};
+    g_oh_state.window_rect = (OHAbility_Rect){.left = 3, .top = 4, .width = 800, .height = 600};
+    OHAbility_WindowMount *mount = oh_window_mount_locked(77, true);
+    assert(mount);
+    mount->node = (void *)&objects[2];
+    mount->native_window = (void *)&objects[3];
+    mount->content_rect = (OHAbility_Rect){.left = 5, .top = 6, .width = 320, .height = 240};
+    mount->window_rect = (OHAbility_Rect){.left = 7, .top = 8, .width = 400, .height = 300};
+    mount = oh_window_mount_locked(88, true);
+    assert(mount);
+    mount->node = (void *)&objects[4];
+    mount->native_window = (void *)&objects[5];
+    mount->content_rect.width = 123;
+    mount->window_rect.width = 456;
+    oh_state_unlock();
+    const uint32_t ids[] = {0, 77, 88};
+    for (size_t i = 0; i < 3; ++i) {
+        assert(OHAbility_GetMountedNodeFor(ids[i]) == (void *)&objects[i * 2]);
+        OHNativeWindow *window = OHAbility_AcquireNativeWindowFor(ids[i]);
+        assert(window == (void *)&objects[i * 2 + 1]);
+        assert(oh_test_window_references == 1);
+        OHAbility_ReleaseNativeWindow(window);
+        assert(oh_test_window_references == 0);
+    }
+    assert(OHAbility_GetContentRectFor(0, &rect) == 0);
+    assert(rect.left == 1 && rect.top == 2 && rect.width == 640 && rect.height == 480);
+    assert(OHAbility_GetWindowRectFor(0, &rect) == 0);
+    assert(rect.left == 3 && rect.top == 4 && rect.width == 800 && rect.height == 600);
+    assert(OHAbility_GetContentRectFor(77, &rect) == 0);
+    assert(rect.left == 5 && rect.top == 6 && rect.width == 320 && rect.height == 240);
+    assert(OHAbility_GetWindowRectFor(77, &rect) == 0);
+    assert(rect.left == 7 && rect.top == 8 && rect.width == 400 && rect.height == 300);
+    assert(OHAbility_GetContentRectFor(88, &rect) == 0 && rect.width == 123);
+    assert(OHAbility_GetWindowRectFor(88, &rect) == 0 && rect.width == 456);
+    /* Removing a sub-window leaves main and sibling handles intact. */
+    oh_xc_dispose_window(77);
+    assert(OHAbility_GetMountedNodeFor(77) == NULL);
+    assert(OHAbility_AcquireNativeWindowFor(77) == NULL);
+    assert(OHAbility_GetWindowRectFor(77, &rect) == OH_ABILITY_ERROR_NOT_FOUND);
+    assert(OHAbility_GetMountedNodeFor(0) == (void *)&objects[0]);
+    assert(OHAbility_GetMountedNodeFor(88) == (void *)&objects[4]);
+    oh_xc_dispose();
+    assert(OHAbility_GetMountedNodeFor(0) == NULL);
+    assert(OHAbility_GetMountedNodeFor(88) == NULL);
+    oh_state_lock();
+    memset(&g_oh_state.content_rect, 0, sizeof(g_oh_state.content_rect));
+    memset(&g_oh_state.window_rect, 0, sizeof(g_oh_state.window_rect));
+    oh_state_unlock();
+    OHAbility_SubWindowOptions options = {0};
+    uint32_t id = 99;
+    assert(OHAbility_CreateSubWindow(NULL, &id) == OH_ABILITY_ERROR_INVALID_ARG);
+    assert(OHAbility_CreateSubWindow(&options, NULL) == OH_ABILITY_ERROR_INVALID_ARG);
+    assert(OHAbility_CreateSubWindow(&options, &id) == OH_ABILITY_ERROR_NOT_READY);
+    assert(id == 99);
+}
+
 static void *secret_worker(void *arg) {
     char account[32];
     snprintf(account, sizeof(account), "worker-%zu", (size_t)arg);
@@ -319,6 +392,7 @@ static void test_audio(void) {
 void oh_test_native(void) {
     assert(!OHAbility_GetMountedNode());
     test_events();
+    test_window_accessors();
     test_secrets();
     test_accessibility();
     test_audio();
@@ -328,6 +402,6 @@ void oh_test_native(void) {
     drag.uris_newline = "file:///one\nfile:///two";
     assert(OHAbility_StartDrag(&drag) == OH_ABILITY_ERROR_NOT_READY);
     assert(OHAbility_SetDropOperation(9) == OH_ABILITY_ERROR_INVALID_ARG);
-    fprintf(stderr, "C native: event ownership, concurrent secrets/tree snapshots, accessibility "
+    fprintf(stderr, "C native: event ownership, per-window accessors, concurrent secrets/tree snapshots, accessibility "
                     "queries/actions, PCM clipping/wrap/underrun passed\n");
 }

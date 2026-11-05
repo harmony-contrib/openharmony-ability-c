@@ -80,6 +80,10 @@ static void oh_env_cleanup(void *arg) {
     oh_state_unlock();
     oh_session_dispose();
     oh_state_lock();
+    if (g_oh_state.create_sub_window_ref != NULL) {
+        napi_delete_reference(g_oh_state.env, g_oh_state.create_sub_window_ref);
+        g_oh_state.create_sub_window_ref = NULL;
+    }
     g_oh_state.env = NULL;
     free(g_oh_state.continue_snapshot);
     g_oh_state.continue_snapshot = NULL;
@@ -129,6 +133,7 @@ static napi_value oh_napi_notify_window_status(napi_env env, napi_callback_info 
         napi_get_value_int32(env, args[1], &e.data.window_status.status) != napi_ok ||
         e.data.window_status.status < 0 || e.data.window_status.status > 4)
         return oh_module_undefined(env);
+    e.window_id = e.data.window_status.window_id;
     oh_event_post(&e);
     return oh_module_undefined(env);
 }
@@ -167,6 +172,10 @@ int OHAbility_RegisterModule(napi_env env, napi_value exports) {
         {"init", oh_napi_init},
         {"notifyWindowStatus", oh_napi_notify_window_status},
         {"render", oh_napi_render},
+        {"renderWindow", oh_napi_render_window},
+        {"notifyNativeWindowClose", oh_napi_notify_native_window_close},
+        {"notifyWindowClose", oh_napi_notify_window_close},
+        {"registerCreateSubWindowTsfn", oh_napi_register_create_sub_window_tsfn},
         {"disposeBridge", oh_napi_dispose_bridge},
         {"disposeRender", oh_napi_dispose_render},
         {"disposeAllRenders", oh_napi_dispose_all_renders},

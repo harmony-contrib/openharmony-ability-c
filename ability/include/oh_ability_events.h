@@ -297,6 +297,7 @@ typedef enum OHAbility_EventKind {
     OH_ABILITY_EVENT_DRAG_DROP,
     OH_ABILITY_EVENT_DRAG_END,
     OH_ABILITY_EVENT_ACCESSIBILITY_ACTION,
+    OH_ABILITY_EVENT_WINDOW_CLOSED,
 } OHAbility_EventKind;
 
 typedef struct OHAbility_Event {
@@ -402,6 +403,7 @@ typedef struct OHAbility_Event {
             const char *saved_state;
         } resume;
     } data;
+    uint32_t window_id; /* 0 = main window; positive IDs identify sub-windows. */
 } OHAbility_Event;
 
 #ifdef __cplusplus

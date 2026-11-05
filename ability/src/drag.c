@@ -187,9 +187,13 @@ void oh_drag_detach(ArkUI_NodeHandle node) {
             drag_api->unregisterNodeEvent(node, drag_types[i]);
         drag_api->removeNodeEventReceiver(node, drag_event);
     }
-    source_clear();
-    drop_enabled = false;
-    drop_operation = 0;
+    /* The public drag API targets the main window. Detaching a sub-window
+     * must not cancel its drag or reset its drop configuration. */
+    if (node == OHAbility_GetMountedNode()) {
+        source_clear();
+        drop_enabled = false;
+        drop_operation = 0;
+    }
 }
 #endif
 

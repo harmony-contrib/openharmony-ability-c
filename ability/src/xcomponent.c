@@ -4,7 +4,7 @@
  * mounting (so the initial OnSurfaceCreated cannot be missed), and converts
  * callbacks into app events.
  *
- * A module owns one active component. Bridge bindings belong to the Ability
+ * A module owns one main component and independently owned sub-window components. Bridge bindings belong to the Ability
  * session; render owners guard synchronous detach and never replace the session
  * transport.
  */
@@ -27,11 +27,46 @@ static ArkUI_NativeNodeAPI_1 *oh_node_api(void) {
     return api;
 }
 
-static int oh_is_current_mount(OH_NativeXComponent *component) {
+static int oh_find_mount_by_component(OH_NativeXComponent *component, uint32_t *out_window_id) {
+    int found = 0;
+    if (component == NULL)
+        return 0;
     oh_state_lock();
-    int current = g_oh_state.mounted_component == component;
+    if (g_oh_state.mounted_component == component) {
+        *out_window_id = 0;
+        found = 1;
+    } else {
+        for (size_t i = 0; i < OHABILITY_MAX_WINDOWS; ++i) {
+            if (g_oh_state.sub_mounts[i].in_use &&
+                g_oh_state.sub_mounts[i].component == component) {
+                *out_window_id = g_oh_state.sub_mounts[i].window_id;
+                found = 1;
+                break;
+            }
+        }
+    }
     oh_state_unlock();
-    return current;
+    return found;
+}
+
+/* These callbacks and render/dispose run on the UI thread. Keep surface state
+ * under the mutex for readers acquiring windows from renderer threads. */
+static void oh_update_surface(uint32_t window_id, OHNativeWindow *window,
+                              const OHAbility_Rect *rect) {
+    oh_state_lock();
+    if (window_id == 0) {
+        g_oh_state.native_window = window;
+        if (rect)
+            g_oh_state.content_rect = *rect;
+    } else {
+        OHAbility_WindowMount *mount = oh_window_mount_locked(window_id, false);
+        if (mount) {
+            mount->native_window = window;
+            if (rect)
+                mount->content_rect = *rect;
+        }
+    }
+    oh_state_unlock();
 }
 
 /* ------------------------------------------------------------------ */
@@ -39,7 +74,8 @@ static int oh_is_current_mount(OH_NativeXComponent *component) {
 /* ------------------------------------------------------------------ */
 
 static void oh_on_surface_created(OH_NativeXComponent *component, void *window) {
-    if (!oh_is_current_mount(component)) {
+    uint32_t window_id;
+    if (!oh_find_mount_by_component(component, &window_id)) {
         return;
     }
 
@@ -56,18 +92,17 @@ static void oh_on_surface_created(OH_NativeXComponent *component, void *window) 
         .height = (int32_t)height,
     };
 
-    oh_state_lock();
-    g_oh_state.native_window = (OHNativeWindow *)window;
-    g_oh_state.content_rect = rect;
-    oh_state_unlock();
+    oh_update_surface(window_id, (OHNativeWindow *)window, &rect);
 
     OHABILITY_LOG(LOG_INFO, "surface created: %dx%d at (%d,%d)", rect.width, rect.height, rect.left,
                   rect.top);
 
-    oh_app_maybe_start();
+    if (window_id == 0) {
+        oh_app_maybe_start();
 #ifdef OH_ABILITY_ENABLE_IME
-    oh_ime_attach();
+        oh_ime_attach();
 #endif
+    }
 
     OHAbility_Event event = {0};
     event.kind = OH_ABILITY_EVENT_SURFACE_CREATED;
@@ -75,11 +110,13 @@ static void oh_on_surface_created(OH_NativeXComponent *component, void *window) 
     event.data.surface.height = (uint32_t)rect.height;
     event.data.surface.offset_x = rect.left;
     event.data.surface.offset_y = rect.top;
+    event.window_id = window_id;
     oh_event_post(&event);
 }
 
 static void oh_on_surface_changed(OH_NativeXComponent *component, void *window) {
-    if (!oh_is_current_mount(component)) {
+    uint32_t window_id;
+    if (!oh_find_mount_by_component(component, &window_id)) {
         return;
     }
 
@@ -96,9 +133,7 @@ static void oh_on_surface_changed(OH_NativeXComponent *component, void *window) 
         .height = (int32_t)height,
     };
 
-    oh_state_lock();
-    g_oh_state.content_rect = rect;
-    oh_state_unlock();
+    oh_update_surface(window_id, (OHNativeWindow *)window, &rect);
 
     OHAbility_Event event = {0};
     event.kind = OH_ABILITY_EVENT_SURFACE_CHANGED;
@@ -106,26 +141,28 @@ static void oh_on_surface_changed(OH_NativeXComponent *component, void *window) 
     event.data.surface.height = (uint32_t)rect.height;
     event.data.surface.offset_x = rect.left;
     event.data.surface.offset_y = rect.top;
+    event.window_id = window_id;
     oh_event_post(&event);
 }
 
 static void oh_on_surface_destroyed(OH_NativeXComponent *component, void *window) {
     (void)window;
-    if (!oh_is_current_mount(component)) {
+    uint32_t window_id;
+    if (!oh_find_mount_by_component(component, &window_id)) {
         return;
     }
 
 #ifdef OH_ABILITY_ENABLE_IME
-    oh_ime_detach();
+    if (window_id == 0)
+        oh_ime_detach();
 #endif
 
-    oh_state_lock();
-    g_oh_state.native_window = NULL;
-    oh_state_unlock();
+    oh_update_surface(window_id, NULL, NULL);
 
     OHABILITY_LOG(LOG_INFO, "surface destroyed");
     OHAbility_Event event = {0};
     event.kind = OH_ABILITY_EVENT_SURFACE_DESTROYED;
+    event.window_id = window_id;
     oh_event_post(&event);
 }
 
@@ -134,7 +171,8 @@ static void oh_on_surface_destroyed(OH_NativeXComponent *component, void *window
 /* ------------------------------------------------------------------ */
 
 static void oh_on_touch_event(OH_NativeXComponent *component, void *window) {
-    if (!oh_is_current_mount(component)) {
+    uint32_t window_id;
+    if (!oh_find_mount_by_component(component, &window_id)) {
         return;
     }
 
@@ -181,12 +219,14 @@ static void oh_on_touch_event(OH_NativeXComponent *component, void *window) {
         out->points[0].force = touch.force;
         out->points[0].time_stamp = touch.timeStamp;
     }
+    event.window_id = window_id;
     oh_event_post(&event);
 }
 
 static void oh_on_key_event(OH_NativeXComponent *component, void *window) {
     (void)window;
-    if (!oh_is_current_mount(component)) {
+    uint32_t window_id;
+    if (!oh_find_mount_by_component(component, &window_id)) {
         return;
     }
 
@@ -205,11 +245,13 @@ static void oh_on_key_event(OH_NativeXComponent *component, void *window) {
     OH_NativeXComponent_GetKeyEventTimestamp(key, (int64_t *)&event.data.input_key.key.time_stamp);
     event.data.input_key.key.action = (OHAbility_KeyAction)action;
     event.data.input_key.key.code = (int32_t)code;
+    event.window_id = window_id;
     oh_event_post(&event);
 }
 
 static void oh_on_mouse_event(OH_NativeXComponent *component, void *window) {
-    if (!oh_is_current_mount(component)) {
+    uint32_t window_id;
+    if (!oh_find_mount_by_component(component, &window_id)) {
         return;
     }
 
@@ -228,22 +270,26 @@ static void oh_on_mouse_event(OH_NativeXComponent *component, void *window) {
     event.data.input_mouse.mouse.timestamp = mouse.timestamp;
     event.data.input_mouse.mouse.action = (OHAbility_MouseAction)mouse.action;
     event.data.input_mouse.mouse.button = (OHAbility_MouseButton)mouse.button;
+    event.window_id = window_id;
     oh_event_post(&event);
 }
 
 static void oh_on_hover_event(OH_NativeXComponent *component, bool is_hover) {
-    if (!oh_is_current_mount(component)) {
+    uint32_t window_id;
+    if (!oh_find_mount_by_component(component, &window_id)) {
         return;
     }
     OHAbility_Event event = {0};
     event.kind = OH_ABILITY_EVENT_INPUT_HOVER;
     event.data.input_hover.entered = is_hover;
+    event.window_id = window_id;
     oh_event_post(&event);
 }
 
 static void oh_on_axis_event(OH_NativeXComponent *component, ArkUI_UIInputEvent *input,
                              ArkUI_UIInputEvent_Type type) {
-    if (!oh_is_current_mount(component) || type != ARKUI_UIINPUTEVENT_TYPE_AXIS)
+    uint32_t window_id;
+    if (!oh_find_mount_by_component(component, &window_id) || type != ARKUI_UIINPUTEVENT_TYPE_AXIS)
         return;
     OHAbility_Event event = {.kind = OH_ABILITY_EVENT_INPUT_AXIS};
     event.data.input_axis.timestamp = OH_ArkUI_UIInputEvent_GetEventTime(input);
@@ -253,39 +299,47 @@ static void oh_on_axis_event(OH_NativeXComponent *component, ArkUI_UIInputEvent 
     event.data.input_axis.y = OH_ArkUI_PointerEvent_GetY(input);
     event.data.input_axis.vertical = OH_ArkUI_AxisEvent_GetVerticalAxisValue(input);
     event.data.input_axis.horizontal = OH_ArkUI_AxisEvent_GetHorizontalAxisValue(input);
+    event.window_id = window_id;
     oh_event_post(&event);
 }
 
 static void oh_on_component_focus(OH_NativeXComponent *component, void *window) {
     (void)window;
-    if (!oh_is_current_mount(component))
+    uint32_t window_id;
+    if (!oh_find_mount_by_component(component, &window_id))
         return;
 #ifdef OH_ABILITY_ENABLE_IME
+    oh_ime_set_window_id(window_id);
     oh_ime_set_focus(1);
 #endif
     OHAbility_Event event = {.kind = OH_ABILITY_EVENT_GAINED_FOCUS};
+    event.window_id = window_id;
     oh_event_post(&event);
 }
 static void oh_on_component_blur(OH_NativeXComponent *component, void *window) {
     (void)window;
-    if (!oh_is_current_mount(component))
+    uint32_t window_id;
+    if (!oh_find_mount_by_component(component, &window_id))
         return;
 #ifdef OH_ABILITY_ENABLE_IME
     oh_ime_set_focus(0);
 #endif
     OHAbility_Event event = {.kind = OH_ABILITY_EVENT_LOST_FOCUS};
+    event.window_id = window_id;
     oh_event_post(&event);
 }
 
 static void oh_on_frame_callback(OH_NativeXComponent *component, uint64_t timestamp,
                                  uint64_t target_timestamp) {
-    if (!oh_is_current_mount(component)) {
+    uint32_t window_id;
+    if (!oh_find_mount_by_component(component, &window_id)) {
         return;
     }
     OHAbility_Event event = {0};
     event.kind = OH_ABILITY_EVENT_WINDOW_REDRAW;
     event.data.window_redraw.interval.time_stamp = (int64_t)timestamp;
     event.data.window_redraw.interval.target_time_stamp = (int64_t)target_timestamp;
+    event.window_id = window_id;
     oh_event_post(&event);
 }
 
@@ -344,14 +398,20 @@ OH_NativeXComponent *oh_xc_current_component(void) {
 /* render export                                                       */
 /* ------------------------------------------------------------------ */
 
-napi_value oh_napi_render(napi_env env, napi_callback_info info) {
-    size_t argc = 2;
-    napi_value args[2] = {NULL, NULL};
+static napi_value oh_render_window(napi_env env, napi_callback_info info, bool per_window) {
+    size_t argc = 4;
+    napi_value args[4] = {NULL};
     napi_get_cb_info(env, info, &argc, args, NULL, NULL);
-    if (argc < 2) {
-        napi_throw_error(env, "oh_ability/argc", "render requires (slot, renderOwner)");
+    uint32_t window_id = 0, native_window_id = 0;
+    if (argc < (per_window ? 3u : 2u) ||
+        (per_window && napi_get_value_uint32(env, args[2], &window_id) != napi_ok)) {
+        napi_throw_error(env, "oh_ability/argc",
+                         "render requires slot, renderOwner and a valid windowId for renderWindow");
         return NULL;
     }
+    size_t native_id_arg = per_window ? 3 : 2;
+    if (argc > native_id_arg)
+        napi_get_value_uint32(env, args[native_id_arg], &native_window_id);
 
     napi_value slot = args[0];
     char *owner = oh_napi_get_string(env, args[1]);
@@ -364,7 +424,7 @@ napi_value oh_napi_render(napi_env env, napi_callback_info info) {
     oh_state_lock();
     int mounted = g_oh_state.mounted_node != NULL;
     oh_state_unlock();
-    if (mounted) {
+    if (window_id == 0 && mounted) {
         free(owner);
         napi_throw_error(env, "oh_ability/render", "module already has an active component");
         return NULL;
@@ -382,6 +442,20 @@ napi_value oh_napi_render(napi_env env, napi_callback_info info) {
         free(owner);
         napi_throw_error(env, "oh_ability/node", "failed to resolve the NodeContent slot");
         return NULL;
+    }
+
+    if (window_id > 0) {
+        oh_state_lock();
+        OHAbility_WindowMount *mount = oh_window_mount_locked(window_id, false);
+        bool remount = mount && mount->node;
+        oh_state_unlock();
+        if (remount)
+            oh_xc_dispose_window(window_id);
+        if (OHAbility_GetMountedNodeFor(window_id) != NULL) {
+            free(owner);
+            napi_throw_error(env, "oh_ability/render", "sub-window is being detached");
+            return NULL;
+        }
     }
 
     ArkUI_NodeHandle node = node_api->createNode(ARKUI_NODE_XCOMPONENT);
@@ -426,22 +500,40 @@ napi_value oh_napi_render(napi_env env, napi_callback_info info) {
     oh_xc_apply_frame_rate(component);
 
     oh_state_lock();
-    g_oh_state.mounted_component = component;
-    g_oh_state.mounted_node = node;
-    g_oh_state.mounted_slot = slot_handle;
-    g_oh_state.render_owner = owner;
-    g_oh_state.mount_generation++;
+    /* Reserve only after node creation succeeds. Failed creation must not
+     * consume a slot, and an earlier windowRectChange reservation stays intact. */
+    OHAbility_WindowMount *mount = oh_window_mount_locked(window_id, true);
+    if (window_id > 0 && mount == NULL) {
+        oh_state_unlock();
+        node_api->disposeNode(node);
+        free(owner);
+        napi_throw_error(env, "oh_ability/render", "sub-window mount capacity exceeded");
+        return NULL;
+    }
+    if (window_id == 0) {
+        g_oh_state.mounted_component = component;
+        g_oh_state.mounted_node = node;
+        g_oh_state.mounted_slot = slot_handle;
+        g_oh_state.render_owner = owner;
+        g_oh_state.mount_generation++;
+    } else {
+        mount->component = component;
+        mount->node = node;
+        mount->slot = slot_handle;
+        mount->render_owner = owner;
+        mount->native_window_id = native_window_id;
+    }
     oh_state_unlock();
 
 #ifdef __OHOS__
-    if (oh_drag_attach(node, node_api) || oh_accessibility_attach(node)) {
-        oh_xc_dispose();
+    if (oh_drag_attach(node, node_api) || (window_id == 0 && oh_accessibility_attach(node))) {
+        oh_xc_dispose_window(window_id);
         napi_throw_error(env, "oh_ability/node", "failed to attach native drag/accessibility");
         return NULL;
     }
 #endif
     if (OH_ArkUI_NodeContent_AddNode(slot_handle, node) != 0) {
-        oh_xc_dispose();
+        oh_xc_dispose_window(window_id);
         napi_throw_error(env, "oh_ability/node", "failed to mount the XComponent node");
         return NULL;
     }
@@ -452,39 +544,80 @@ napi_value oh_napi_render(napi_env env, napi_callback_info info) {
     return undefined;
 }
 
-/* Called synchronously while NodeContent is still alive. Stale owners cannot
- * unmount a new root. */
-void oh_xc_dispose(void) {
+napi_value oh_napi_render(napi_env env, napi_callback_info info) {
+    return oh_render_window(env, info, false);
+}
+
+napi_value oh_napi_render_window(napi_env env, napi_callback_info info) {
+    return oh_render_window(env, info, true);
+}
+
+/* Called synchronously while NodeContent is still alive. Preserve component
+ * identity through removal so SurfaceDestroyed carries the correct window ID. */
+void oh_xc_dispose_window(uint32_t window_id) {
+    static bool disposing[OHABILITY_MAX_WINDOWS + 1]; /* UI thread only */
     oh_state_lock();
-    ArkUI_NodeHandle node = g_oh_state.mounted_node;
-    ArkUI_NodeContentHandle slot = g_oh_state.mounted_slot;
+    OHAbility_WindowMount *mount = oh_window_mount_locked(window_id, false);
+    if (window_id > 0 && mount == NULL) {
+        oh_state_unlock();
+        return;
+    }
+    size_t index = mount ? (size_t)(mount - g_oh_state.sub_mounts) + 1 : 0;
+    if (disposing[index]) {
+        oh_state_unlock();
+        return;
+    }
+    disposing[index] = true;
+    ArkUI_NodeHandle node = mount ? mount->node : g_oh_state.mounted_node;
+    ArkUI_NodeContentHandle slot = mount ? mount->slot : g_oh_state.mounted_slot;
     OHAbility_HostCallbacks hooks = g_oh_state.host_callbacks;
     void *hooks_data = g_oh_state.host_callbacks_data;
     napi_env env = g_oh_state.env_closing ? NULL : g_oh_state.env;
     oh_state_unlock();
     if (node != NULL) {
-        if (hooks.before_render_detach != NULL)
+        if (hooks.before_render_detach_window != NULL)
+            hooks.before_render_detach_window(env, window_id, hooks_data);
+        if (window_id == 0 && hooks.before_render_detach != NULL)
             hooks.before_render_detach(env, hooks_data);
 #ifdef __OHOS__
         oh_drag_detach(node);
-        oh_accessibility_detach();
+        if (window_id == 0)
+            oh_accessibility_detach();
 #endif
-        /* SurfaceDestroyed must run while this component is still current. */
         if (slot != NULL)
             OH_ArkUI_NodeContent_RemoveNode(slot, node);
         oh_node_api()->disposeNode(node);
     }
 #ifdef OH_ABILITY_ENABLE_IME
-    oh_ime_detach();
+    if (window_id == 0)
+        oh_ime_detach();
 #endif
     oh_state_lock();
-    g_oh_state.mounted_node = NULL;
-    g_oh_state.mounted_slot = NULL;
-    g_oh_state.mounted_component = NULL;
-    g_oh_state.native_window = NULL;
-    free(g_oh_state.render_owner);
-    g_oh_state.render_owner = NULL;
+    if (mount) {
+        free(mount->render_owner);
+        memset(mount, 0, sizeof(*mount));
+    } else {
+        g_oh_state.mounted_node = NULL;
+        g_oh_state.mounted_slot = NULL;
+        g_oh_state.mounted_component = NULL;
+        g_oh_state.native_window = NULL;
+        free(g_oh_state.render_owner);
+        g_oh_state.render_owner = NULL;
+    }
+    disposing[index] = false;
     oh_state_unlock();
+}
+
+void oh_xc_dispose(void) {
+    for (size_t i = 0; i < OHABILITY_MAX_WINDOWS; ++i) {
+        oh_state_lock();
+        uint32_t window_id = g_oh_state.sub_mounts[i].in_use
+                                 ? g_oh_state.sub_mounts[i].window_id : 0;
+        oh_state_unlock();
+        if (window_id)
+            oh_xc_dispose_window(window_id);
+    }
+    oh_xc_dispose_window(0);
 }
 
 napi_value oh_napi_dispose_render(napi_env env, napi_callback_info info) {
@@ -492,13 +625,22 @@ napi_value oh_napi_dispose_render(napi_env env, napi_callback_info info) {
     napi_value arg = NULL;
     napi_get_cb_info(env, info, &argc, &arg, NULL, NULL);
     char *owner = argc ? oh_napi_get_string(env, arg) : NULL;
+    uint32_t windows[OHABILITY_MAX_WINDOWS + 1];
+    size_t count = 0;
     oh_state_lock();
-    int matches = owner != NULL && g_oh_state.render_owner != NULL &&
-                  strcmp(owner, g_oh_state.render_owner) == 0;
+    if (owner != NULL) {
+        if (g_oh_state.render_owner && strcmp(owner, g_oh_state.render_owner) == 0)
+            windows[count++] = 0;
+        for (size_t i = 0; i < OHABILITY_MAX_WINDOWS; ++i) {
+            OHAbility_WindowMount *mount = &g_oh_state.sub_mounts[i];
+            if (mount->in_use && mount->render_owner && strcmp(owner, mount->render_owner) == 0)
+                windows[count++] = mount->window_id;
+        }
+    }
     oh_state_unlock();
     free(owner);
-    if (matches)
-        oh_xc_dispose();
+    for (size_t i = 0; i < count; ++i)
+        oh_xc_dispose_window(windows[i]);
     napi_value value;
     napi_get_undefined(env, &value);
     return value;
