@@ -81,3 +81,10 @@ char *oh_napi_get_string(napi_env env, napi_value value) {
     }
     return buffer;
 }
+
+ArkUI_NodeHandle OHAbility_GetMountedNode(void) {
+    oh_state_lock();
+    ArkUI_NodeHandle node = g_oh_state.mounted_node;
+    oh_state_unlock();
+    return node;
+}

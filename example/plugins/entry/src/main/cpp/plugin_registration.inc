@@ -7,6 +7,9 @@
 #ifdef OH_EXAMPLE_APP_CONTROL
 #include <oh_ability_app_control.h>
 #endif
+#ifdef OH_EXAMPLE_AUDIO
+#include <oh_ability_audio_plugin.h>
+#endif
 #ifdef OH_EXAMPLE_AUTOSTART
 #include <oh_ability_autostart.h>
 #endif
@@ -78,6 +81,9 @@ static int register_plugins(void) {
 #endif
 #ifdef OH_EXAMPLE_APP_CONTROL
     if ((status = OHAbility_AppControl_RegisterPlugin(NULL, NULL)) != 0) return status;
+#endif
+#ifdef OH_EXAMPLE_AUDIO
+    if ((status = OHAbility_Audio_RegisterPlugin(NULL, NULL)) != 0) return status;
 #endif
 #ifdef OH_EXAMPLE_AUTOSTART
     if ((status = OHAbility_Autostart_RegisterPlugin(NULL, NULL)) != 0) return status;

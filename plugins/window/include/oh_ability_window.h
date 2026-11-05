@@ -18,6 +18,8 @@ typedef struct OHAbility_RawRect OHAbility_RawRect;
 typedef struct OHAbility_RealWindowIdResponse OHAbility_RealWindowIdResponse;
 typedef struct OHAbility_WindowAcknowledgement OHAbility_WindowAcknowledgement;
 typedef struct OHAbility_WindowBlurRequest OHAbility_WindowBlurRequest;
+typedef struct OHAbility_WindowCloseRequested OHAbility_WindowCloseRequested;
+typedef struct OHAbility_WindowCloseResponse OHAbility_WindowCloseResponse;
 typedef struct OHAbility_WindowColorRequest OHAbility_WindowColorRequest;
 typedef struct OHAbility_WindowCreateRequest OHAbility_WindowCreateRequest;
 typedef struct OHAbility_WindowCreateResponse OHAbility_WindowCreateResponse;
@@ -30,20 +32,20 @@ typedef struct OHAbility_WindowIdRequest OHAbility_WindowIdRequest;
 typedef struct OHAbility_WindowKeepScreenOnRequest OHAbility_WindowKeepScreenOnRequest;
 typedef struct OHAbility_WindowLimitsRequest OHAbility_WindowLimitsRequest;
 typedef struct OHAbility_WindowMoveRequest OHAbility_WindowMoveRequest;
+typedef struct OHAbility_WindowMoveRequested OHAbility_WindowMoveRequested;
+typedef struct OHAbility_WindowMoveResponse OHAbility_WindowMoveResponse;
 typedef struct OHAbility_WindowPromptAnchor OHAbility_WindowPromptAnchor;
+typedef struct OHAbility_WindowPromptAppearance OHAbility_WindowPromptAppearance;
 typedef struct OHAbility_WindowPromptRequest OHAbility_WindowPromptRequest;
 typedef struct OHAbility_WindowPromptResponse OHAbility_WindowPromptResponse;
 typedef struct OHAbility_WindowResizeRequest OHAbility_WindowResizeRequest;
 typedef struct OHAbility_WindowStackRequest OHAbility_WindowStackRequest;
 typedef struct OHAbility_WindowStackResponse OHAbility_WindowStackResponse;
 typedef struct OHAbility_WindowStateResponse OHAbility_WindowStateResponse;
+typedef struct OHAbility_WindowStatusBarRequest OHAbility_WindowStatusBarRequest;
 typedef struct OHAbility_WindowTitleRequest OHAbility_WindowTitleRequest;
 typedef struct OHAbility_WindowTopmostRequest OHAbility_WindowTopmostRequest;
 typedef struct OHAbility_WindowTouchableRequest OHAbility_WindowTouchableRequest;
-typedef struct OHAbility_WindowMoveRequested OHAbility_WindowMoveRequested;
-typedef struct OHAbility_WindowMoveResponse OHAbility_WindowMoveResponse;
-typedef struct OHAbility_WindowCloseRequested OHAbility_WindowCloseRequested;
-typedef struct OHAbility_WindowCloseResponse OHAbility_WindowCloseResponse;
 struct OHAbility_AvoidAreaRequest {
     int32_t area_type;
 };
@@ -166,6 +168,15 @@ struct OHAbility_WindowPromptAnchor {
     double x;
     double y;
 };
+struct OHAbility_WindowPromptAppearance {
+    uint32_t background;
+    uint32_t foreground;
+    uint32_t muted_foreground;
+    uint32_t primary;
+    uint32_t primary_foreground;
+    uint32_t border;
+    uint32_t focus;
+};
 struct OHAbility_WindowPromptResponse {
     uint32_t index;
 };
@@ -183,6 +194,14 @@ struct OHAbility_WindowStackResponse {
 };
 struct OHAbility_WindowStateResponse {
     bool value;
+};
+struct OHAbility_WindowStatusBarRequest {
+    int64_t window_id;
+    bool enabled;
+    bool light_content;
+    bool has_background;
+    uint32_t background;
+    bool animated;
 };
 struct OHAbility_WindowTitleRequest {
     int64_t window_id;
@@ -214,6 +233,8 @@ struct OHAbility_WindowPromptRequest {
     uint32_t cancel_index;
     bool has_anchor;
     OHAbility_WindowPromptAnchor anchor;
+    bool has_appearance;
+    OHAbility_WindowPromptAppearance appearance;
 };
 struct OHAbility_AvoidAreaResponse {
     OHAbility_RawAvoidArea area;
@@ -268,6 +289,14 @@ OHAbility_WindowBlurRequest *
 OHAbility_WindowBlurRequest_Clone(const OHAbility_WindowBlurRequest *value);
 void OHAbility_WindowBlurRequest_Clear(OHAbility_WindowBlurRequest *value);
 void OHAbility_WindowBlurRequest_Destroy(OHAbility_WindowBlurRequest *value);
+OHAbility_WindowCloseRequested *
+OHAbility_WindowCloseRequested_Clone(const OHAbility_WindowCloseRequested *value);
+void OHAbility_WindowCloseRequested_Clear(OHAbility_WindowCloseRequested *value);
+void OHAbility_WindowCloseRequested_Destroy(OHAbility_WindowCloseRequested *value);
+OHAbility_WindowCloseResponse *
+OHAbility_WindowCloseResponse_Clone(const OHAbility_WindowCloseResponse *value);
+void OHAbility_WindowCloseResponse_Clear(OHAbility_WindowCloseResponse *value);
+void OHAbility_WindowCloseResponse_Destroy(OHAbility_WindowCloseResponse *value);
 OHAbility_WindowColorRequest *
 OHAbility_WindowColorRequest_Clone(const OHAbility_WindowColorRequest *value);
 void OHAbility_WindowColorRequest_Clear(OHAbility_WindowColorRequest *value);
@@ -315,10 +344,22 @@ OHAbility_WindowMoveRequest *
 OHAbility_WindowMoveRequest_Clone(const OHAbility_WindowMoveRequest *value);
 void OHAbility_WindowMoveRequest_Clear(OHAbility_WindowMoveRequest *value);
 void OHAbility_WindowMoveRequest_Destroy(OHAbility_WindowMoveRequest *value);
+OHAbility_WindowMoveRequested *
+OHAbility_WindowMoveRequested_Clone(const OHAbility_WindowMoveRequested *value);
+void OHAbility_WindowMoveRequested_Clear(OHAbility_WindowMoveRequested *value);
+void OHAbility_WindowMoveRequested_Destroy(OHAbility_WindowMoveRequested *value);
+OHAbility_WindowMoveResponse *
+OHAbility_WindowMoveResponse_Clone(const OHAbility_WindowMoveResponse *value);
+void OHAbility_WindowMoveResponse_Clear(OHAbility_WindowMoveResponse *value);
+void OHAbility_WindowMoveResponse_Destroy(OHAbility_WindowMoveResponse *value);
 OHAbility_WindowPromptAnchor *
 OHAbility_WindowPromptAnchor_Clone(const OHAbility_WindowPromptAnchor *value);
 void OHAbility_WindowPromptAnchor_Clear(OHAbility_WindowPromptAnchor *value);
 void OHAbility_WindowPromptAnchor_Destroy(OHAbility_WindowPromptAnchor *value);
+OHAbility_WindowPromptAppearance *
+OHAbility_WindowPromptAppearance_Clone(const OHAbility_WindowPromptAppearance *value);
+void OHAbility_WindowPromptAppearance_Clear(OHAbility_WindowPromptAppearance *value);
+void OHAbility_WindowPromptAppearance_Destroy(OHAbility_WindowPromptAppearance *value);
 OHAbility_WindowPromptRequest *
 OHAbility_WindowPromptRequest_Clone(const OHAbility_WindowPromptRequest *value);
 void OHAbility_WindowPromptRequest_Clear(OHAbility_WindowPromptRequest *value);
@@ -343,6 +384,10 @@ OHAbility_WindowStateResponse *
 OHAbility_WindowStateResponse_Clone(const OHAbility_WindowStateResponse *value);
 void OHAbility_WindowStateResponse_Clear(OHAbility_WindowStateResponse *value);
 void OHAbility_WindowStateResponse_Destroy(OHAbility_WindowStateResponse *value);
+OHAbility_WindowStatusBarRequest *
+OHAbility_WindowStatusBarRequest_Clone(const OHAbility_WindowStatusBarRequest *value);
+void OHAbility_WindowStatusBarRequest_Clear(OHAbility_WindowStatusBarRequest *value);
+void OHAbility_WindowStatusBarRequest_Destroy(OHAbility_WindowStatusBarRequest *value);
 OHAbility_WindowTitleRequest *
 OHAbility_WindowTitleRequest_Clone(const OHAbility_WindowTitleRequest *value);
 void OHAbility_WindowTitleRequest_Clear(OHAbility_WindowTitleRequest *value);
@@ -355,22 +400,6 @@ OHAbility_WindowTouchableRequest *
 OHAbility_WindowTouchableRequest_Clone(const OHAbility_WindowTouchableRequest *value);
 void OHAbility_WindowTouchableRequest_Clear(OHAbility_WindowTouchableRequest *value);
 void OHAbility_WindowTouchableRequest_Destroy(OHAbility_WindowTouchableRequest *value);
-OHAbility_WindowMoveRequested *
-OHAbility_WindowMoveRequested_Clone(const OHAbility_WindowMoveRequested *value);
-void OHAbility_WindowMoveRequested_Clear(OHAbility_WindowMoveRequested *value);
-void OHAbility_WindowMoveRequested_Destroy(OHAbility_WindowMoveRequested *value);
-OHAbility_WindowMoveResponse *
-OHAbility_WindowMoveResponse_Clone(const OHAbility_WindowMoveResponse *value);
-void OHAbility_WindowMoveResponse_Clear(OHAbility_WindowMoveResponse *value);
-void OHAbility_WindowMoveResponse_Destroy(OHAbility_WindowMoveResponse *value);
-OHAbility_WindowCloseRequested *
-OHAbility_WindowCloseRequested_Clone(const OHAbility_WindowCloseRequested *value);
-void OHAbility_WindowCloseRequested_Clear(OHAbility_WindowCloseRequested *value);
-void OHAbility_WindowCloseRequested_Destroy(OHAbility_WindowCloseRequested *value);
-OHAbility_WindowCloseResponse *
-OHAbility_WindowCloseResponse_Clone(const OHAbility_WindowCloseResponse *value);
-void OHAbility_WindowCloseResponse_Clear(OHAbility_WindowCloseResponse *value);
-void OHAbility_WindowCloseResponse_Destroy(OHAbility_WindowCloseResponse *value);
 typedef void (*OHAbility_AvoidAreaResponse_Completion)(int status,
                                                        const OHAbility_AvoidAreaResponse *response,
                                                        const char *error, void *userdata);
@@ -573,6 +602,13 @@ int OHAbility_Window_SetLimits(const OHAbility_WindowLimitsRequest *request,
 napi_value OHAbility_Window_SetLimitsPromise(napi_env env,
                                              const OHAbility_WindowLimitsRequest *request,
                                              const OHAbility_CallOptions *options);
+int OHAbility_Window_SetStatusBar(const OHAbility_WindowStatusBarRequest *request,
+                                  const OHAbility_CallOptions *options,
+                                  OHAbility_WindowAcknowledgement_Completion completion,
+                                  void *userdata);
+napi_value OHAbility_Window_SetStatusBarPromise(napi_env env,
+                                                const OHAbility_WindowStatusBarRequest *request,
+                                                const OHAbility_CallOptions *options);
 int OHAbility_Window_SetTitle(const OHAbility_WindowTitleRequest *request,
                               const OHAbility_CallOptions *options,
                               OHAbility_WindowAcknowledgement_Completion completion,

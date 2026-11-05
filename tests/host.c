@@ -296,6 +296,8 @@ static napi_value test_app(napi_env env, napi_callback_info info) {
 
 __attribute__((visibility("default"))) napi_value napi_register_module_v1(napi_env env,
                                                                           napi_value exports) {
+    extern void oh_test_native(void);
+    oh_test_native();
     assert(OHAbility_RegisterModule(env, exports) == 0);
     const OHAbility_HostCallbacks hooks = {.session_disposed = session_disposed,
                                            .main_thread_event = immediate_host_event};

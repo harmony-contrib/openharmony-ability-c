@@ -39,10 +39,15 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <arkui/common_type.h>
 #include <napi/native_api.h>
 #include <native_window/external_window.h>
 
 #include "oh_ability_events.h"
+#include "oh_ability_drag.h"
+#include "oh_ability_accessibility_provider.h"
+#include "oh_ability_secrets.h"
+#include "oh_ability_audio.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -167,6 +172,9 @@ bool OHAbility_IsContinuationRestore(void);
 char *OHAbility_TakeContinuationData(void);
 int OHAbility_SetContinueSnapshot(const char *data);
 char *OHAbility_CopyContinueSnapshot(void);
+
+/* Borrowed handle; valid only until render detach. Use on the UI thread. */
+ArkUI_NodeHandle OHAbility_GetMountedNode(void);
 
 /** Any thread. Returns a referenced window or NULL. Release with
  * OHAbility_ReleaseNativeWindow. A reference protects the object; stop

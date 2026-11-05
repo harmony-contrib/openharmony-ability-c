@@ -17,9 +17,16 @@ typedef struct OHAbility_AccessibilityIsTouchExploreRequest
     OHAbility_AccessibilityIsTouchExploreRequest;
 typedef struct OHAbility_AccessibilityIsTouchExploreResponse
     OHAbility_AccessibilityIsTouchExploreResponse;
+typedef struct OHAbility_AccessibilityLiveAnnouncement OHAbility_AccessibilityLiveAnnouncement;
+typedef struct OHAbility_AccessibilityMotionRequest OHAbility_AccessibilityMotionRequest;
+typedef struct OHAbility_AccessibilityMotionState OHAbility_AccessibilityMotionState;
+typedef struct OHAbility_AccessibilitySendEventRequest OHAbility_AccessibilitySendEventRequest;
 typedef struct OHAbility_AccessibilityStateChangedEvent OHAbility_AccessibilityStateChangedEvent;
 typedef struct OHAbility_AccessibilitySubscribeRequest OHAbility_AccessibilitySubscribeRequest;
 typedef struct OHAbility_AccessibilitySubscribeResponse OHAbility_AccessibilitySubscribeResponse;
+typedef struct OHAbility_AccessibilitySubscriptions OHAbility_AccessibilitySubscriptions;
+typedef struct OHAbility_AccessibilitySubscriptionsRequest
+    OHAbility_AccessibilitySubscriptionsRequest;
 typedef struct OHAbility_AccessibilityUnsubscribeRequest OHAbility_AccessibilityUnsubscribeRequest;
 typedef struct OHAbility_AccessibilityUnsubscribeResponse
     OHAbility_AccessibilityUnsubscribeResponse;
@@ -44,6 +51,23 @@ struct OHAbility_AccessibilityIsTouchExploreRequest {
 struct OHAbility_AccessibilityIsTouchExploreResponse {
     bool enabled;
 };
+struct OHAbility_AccessibilityLiveAnnouncement {
+    const char *text;
+    bool assertive;
+};
+struct OHAbility_AccessibilityMotionRequest {
+    const char *id;
+};
+struct OHAbility_AccessibilityMotionState {
+    const char *id;
+    bool enabled;
+};
+struct OHAbility_AccessibilitySendEventRequest {
+    bool has_announcement;
+    const char *announcement;
+    bool has_element_id;
+    int32_t element_id;
+};
 struct OHAbility_AccessibilityStateChangedEvent {
     bool enabled;
 };
@@ -52,6 +76,13 @@ struct OHAbility_AccessibilitySubscribeRequest {
 };
 struct OHAbility_AccessibilitySubscribeResponse {
     bool accepted;
+};
+struct OHAbility_AccessibilitySubscriptions {
+    bool screen_reader;
+    OHAbility_StringList motion_ids;
+};
+struct OHAbility_AccessibilitySubscriptionsRequest {
+    uint8_t reserved; /* Empty named object: initialize to zero. */
 };
 struct OHAbility_AccessibilityUnsubscribeRequest {
     uint8_t reserved; /* Empty named object: initialize to zero. */
@@ -97,6 +128,24 @@ void OHAbility_AccessibilityIsTouchExploreResponse_Clear(
     OHAbility_AccessibilityIsTouchExploreResponse *value);
 void OHAbility_AccessibilityIsTouchExploreResponse_Destroy(
     OHAbility_AccessibilityIsTouchExploreResponse *value);
+OHAbility_AccessibilityLiveAnnouncement *
+OHAbility_AccessibilityLiveAnnouncement_Clone(const OHAbility_AccessibilityLiveAnnouncement *value);
+void OHAbility_AccessibilityLiveAnnouncement_Clear(OHAbility_AccessibilityLiveAnnouncement *value);
+void OHAbility_AccessibilityLiveAnnouncement_Destroy(
+    OHAbility_AccessibilityLiveAnnouncement *value);
+OHAbility_AccessibilityMotionRequest *
+OHAbility_AccessibilityMotionRequest_Clone(const OHAbility_AccessibilityMotionRequest *value);
+void OHAbility_AccessibilityMotionRequest_Clear(OHAbility_AccessibilityMotionRequest *value);
+void OHAbility_AccessibilityMotionRequest_Destroy(OHAbility_AccessibilityMotionRequest *value);
+OHAbility_AccessibilityMotionState *
+OHAbility_AccessibilityMotionState_Clone(const OHAbility_AccessibilityMotionState *value);
+void OHAbility_AccessibilityMotionState_Clear(OHAbility_AccessibilityMotionState *value);
+void OHAbility_AccessibilityMotionState_Destroy(OHAbility_AccessibilityMotionState *value);
+OHAbility_AccessibilitySendEventRequest *
+OHAbility_AccessibilitySendEventRequest_Clone(const OHAbility_AccessibilitySendEventRequest *value);
+void OHAbility_AccessibilitySendEventRequest_Clear(OHAbility_AccessibilitySendEventRequest *value);
+void OHAbility_AccessibilitySendEventRequest_Destroy(
+    OHAbility_AccessibilitySendEventRequest *value);
 OHAbility_AccessibilityStateChangedEvent *OHAbility_AccessibilityStateChangedEvent_Clone(
     const OHAbility_AccessibilityStateChangedEvent *value);
 void OHAbility_AccessibilityStateChangedEvent_Clear(
@@ -114,6 +163,16 @@ void OHAbility_AccessibilitySubscribeResponse_Clear(
     OHAbility_AccessibilitySubscribeResponse *value);
 void OHAbility_AccessibilitySubscribeResponse_Destroy(
     OHAbility_AccessibilitySubscribeResponse *value);
+OHAbility_AccessibilitySubscriptions *
+OHAbility_AccessibilitySubscriptions_Clone(const OHAbility_AccessibilitySubscriptions *value);
+void OHAbility_AccessibilitySubscriptions_Clear(OHAbility_AccessibilitySubscriptions *value);
+void OHAbility_AccessibilitySubscriptions_Destroy(OHAbility_AccessibilitySubscriptions *value);
+OHAbility_AccessibilitySubscriptionsRequest *OHAbility_AccessibilitySubscriptionsRequest_Clone(
+    const OHAbility_AccessibilitySubscriptionsRequest *value);
+void OHAbility_AccessibilitySubscriptionsRequest_Clear(
+    OHAbility_AccessibilitySubscriptionsRequest *value);
+void OHAbility_AccessibilitySubscriptionsRequest_Destroy(
+    OHAbility_AccessibilitySubscriptionsRequest *value);
 OHAbility_AccessibilityUnsubscribeRequest *OHAbility_AccessibilityUnsubscribeRequest_Clone(
     const OHAbility_AccessibilityUnsubscribeRequest *value);
 void OHAbility_AccessibilityUnsubscribeRequest_Clear(
@@ -126,6 +185,9 @@ void OHAbility_AccessibilityUnsubscribeResponse_Clear(
     OHAbility_AccessibilityUnsubscribeResponse *value);
 void OHAbility_AccessibilityUnsubscribeResponse_Destroy(
     OHAbility_AccessibilityUnsubscribeResponse *value);
+typedef void (*OHAbility_AccessibilityEventAcknowledgement_Completion)(
+    int status, const OHAbility_AccessibilityEventAcknowledgement *response, const char *error,
+    void *userdata);
 typedef void (*OHAbility_AccessibilityGetFontScaleResponse_Completion)(
     int status, const OHAbility_AccessibilityGetFontScaleResponse *response, const char *error,
     void *userdata);
@@ -141,6 +203,13 @@ typedef void (*OHAbility_AccessibilitySubscribeResponse_Completion)(
 typedef void (*OHAbility_AccessibilityUnsubscribeResponse_Completion)(
     int status, const OHAbility_AccessibilityUnsubscribeResponse *response, const char *error,
     void *userdata);
+int OHAbility_Accessibility_AnnounceLive(
+    const OHAbility_AccessibilityLiveAnnouncement *request, const OHAbility_CallOptions *options,
+    OHAbility_AccessibilityEventAcknowledgement_Completion completion, void *userdata);
+napi_value
+OHAbility_Accessibility_AnnounceLivePromise(napi_env env,
+                                            const OHAbility_AccessibilityLiveAnnouncement *request,
+                                            const OHAbility_CallOptions *options);
 int OHAbility_Accessibility_GetFontScale(
     const OHAbility_AccessibilityGetFontScaleRequest *request, const OHAbility_CallOptions *options,
     OHAbility_AccessibilityGetFontScaleResponse_Completion completion, void *userdata);
@@ -160,6 +229,25 @@ int OHAbility_Accessibility_IsTouchExploreEnabled(
 napi_value OHAbility_Accessibility_IsTouchExploreEnabledPromise(
     napi_env env, const OHAbility_AccessibilityIsTouchExploreRequest *request,
     const OHAbility_CallOptions *options);
+int OHAbility_Accessibility_ObserveReduceMotion(
+    const OHAbility_AccessibilityMotionRequest *request, const OHAbility_CallOptions *options,
+    OHAbility_AccessibilityEventAcknowledgement_Completion completion, void *userdata);
+napi_value OHAbility_Accessibility_ObserveReduceMotionPromise(
+    napi_env env, const OHAbility_AccessibilityMotionRequest *request,
+    const OHAbility_CallOptions *options);
+int OHAbility_Accessibility_SendEvent(
+    const OHAbility_AccessibilitySendEventRequest *request, const OHAbility_CallOptions *options,
+    OHAbility_AccessibilityEventAcknowledgement_Completion completion, void *userdata);
+napi_value
+OHAbility_Accessibility_SendEventPromise(napi_env env,
+                                         const OHAbility_AccessibilitySendEventRequest *request,
+                                         const OHAbility_CallOptions *options);
+int OHAbility_Accessibility_StopObservingReduceMotion(
+    const OHAbility_AccessibilityMotionRequest *request, const OHAbility_CallOptions *options,
+    OHAbility_AccessibilityEventAcknowledgement_Completion completion, void *userdata);
+napi_value OHAbility_Accessibility_StopObservingReduceMotionPromise(
+    napi_env env, const OHAbility_AccessibilityMotionRequest *request,
+    const OHAbility_CallOptions *options);
 int OHAbility_Accessibility_SubscribeStateChange(
     const OHAbility_AccessibilitySubscribeRequest *request, const OHAbility_CallOptions *options,
     OHAbility_AccessibilitySubscribeResponse_Completion completion, void *userdata);
@@ -177,11 +265,21 @@ napi_value OHAbility_Accessibility_UnsubscribeStateChangePromise(
  * NULL handlers use conservative defaults (downloads/new windows denied, navigation allowed). */
 typedef int (*OHAbility_Accessibility_AccessibilityStateChangedReply)(
     const OHAbility_AccessibilityEventAcknowledgement *response, void *reply_context);
+typedef int (*OHAbility_Accessibility_SubscriptionsReadyReply)(
+    const OHAbility_AccessibilitySubscriptions *response, void *reply_context);
+typedef int (*OHAbility_Accessibility_ReduceMotionChangedReply)(
+    const OHAbility_AccessibilityEventAcknowledgement *response, void *reply_context);
 typedef struct OHAbility_Accessibility_Handlers {
     void (*on_accessibility_state_changed)(
         const OHAbility_AccessibilityStateChangedEvent *request,
         OHAbility_Accessibility_AccessibilityStateChangedReply reply, void *reply_context,
         void *userdata);
+    void (*on_subscriptions_ready)(const OHAbility_AccessibilitySubscriptionsRequest *request,
+                                   OHAbility_Accessibility_SubscriptionsReadyReply reply,
+                                   void *reply_context, void *userdata);
+    void (*on_reduce_motion_changed)(const OHAbility_AccessibilityMotionState *request,
+                                     OHAbility_Accessibility_ReduceMotionChangedReply reply,
+                                     void *reply_context, void *userdata);
     void (*on_lifecycle)(const OHAbility_LifecycleEvent *event, void *userdata);
 } OHAbility_Accessibility_Handlers;
 int OHAbility_Accessibility_RegisterPlugin(const OHAbility_Accessibility_Handlers *handlers,

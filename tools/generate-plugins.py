@@ -9,6 +9,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+def header_name(name): return 'oh_ability_' + ('audio_plugin' if name == 'audio' else name.replace('-', '_')) + '.h'
+
 def pascal(s): return ''.join(x[:1].upper()+x[1:] for x in re.split(r'[-_]',s))
 def field_name(s): return s + '_' if s in {'type', 'class', 'namespace', 'template', 'operator', 'delete', 'new', 'default', 'switch', 'register'} else s
 def optional(t): return t[7:-1] if t.startswith('Option<') else None
@@ -20,14 +22,19 @@ BASE = {'bool':('bool','oc_bool'), 'u8':('uint8_t','oc_u8'), 'u16':('uint16_t','
         'Vec<String>':('OHAbility_StringList','oc_strings'), 'Vec<u8>':('OHAbility_ByteList','oc_bytes'),
         'Vec<i32>':('OHAbility_Int32List','oc_i32s'), 'Vec<i64>':('OHAbility_Int64List','oc_i64s')}
 EVENTS = {
-'accessibility':[('accessibility-state-changed','AccessibilityStateChangedEvent','AccessibilityEventAcknowledgement')],
-'clipboard':[('changed','ClipboardChangedEvent','bool')],
+'accessibility':[('accessibility-state-changed','AccessibilityStateChangedEvent','AccessibilityEventAcknowledgement'),
+('subscriptions-ready','AccessibilitySubscriptionsRequest','AccessibilitySubscriptions'),
+('reduce-motion-changed','AccessibilityMotionState','AccessibilityEventAcknowledgement')],
+'clipboard':[],
 'global-shortcut':[('on-shortcut-triggered','ShortcutTriggeredEvent','bool')],
 'menu':[('menu-click','MenuClickEvent','bool'),('menu-open','MenuOpenEvent','bool')],
 'window':[('move-requested','WindowMoveRequested','WindowMoveResponse'),('close-requested','WindowCloseRequested','WindowCloseResponse')],
 'statusbar':[('icon-click','StatusBarIconClickEvent','bool'),('menu-click','StatusBarMenuClickEvent','bool')],
 'system-state':[('state-changed','SystemStateChangedEvent','bool')],
 'webview':[(n,'WebviewEngineLifecycleEvent','WebviewEngineLifecycleResponse') for n in ['seal-engine-schemes','before-engine-init','engine-initialized']] + [
+('native-controller-attached','NativeWebviewControllerEvent','WebviewEventAcknowledgement'),
+('native-controller-removed','NativeWebviewControllerEvent','WebviewEventAcknowledgement'),
+('native-event','NativeWebviewEvent','WebviewEventAcknowledgement'),
 ('controller-attached','WebviewControllerEvent','WebviewEventAcknowledgement'),
 ('controller-removed','WebviewControllerEvent','WebviewEventAcknowledgement'),
 ('navigation-request','WebviewNavigationRequest','WebviewNavigationResponse'),
@@ -49,7 +56,12 @@ TIMEOUTS = {('account','login'):300000, ('permission','request'):60000,
             ('files','file-dialog'):300000, ('notification','show'):120000,
             ('window','show-prompt'):300000,
             **{('webview',action):60000 for action in ['web-page-snapshot','capture-webview','pick-color']}}
-WEB_REQUEST = {'create':('WebviewCreateRequest','WebviewCreateResponse'),
+WEB_REQUEST = {'create-native':('WebviewNativeCreateRequest','WebviewCreateResponse'),
+'configure-native':('NativeWebviewSettings','WebviewAcknowledgement'),
+'update-document-options':('WebviewDocumentOptionsRequest','WebviewAcknowledgement'),
+'can-go-back':('WebviewControllerRequest','WebviewBooleanResponse'),
+'can-go-forward':('WebviewControllerRequest','WebviewBooleanResponse'),
+'create':('WebviewCreateRequest','WebviewCreateResponse'),
 'set-cookie':('WebviewSetCookieRequest','WebviewAcknowledgement'),
 'print':('WebviewPrintRequest','WebviewAcknowledgement'),
 'create-pdf':('WebviewPrintRequest','WebviewPrintResponse'),
@@ -60,6 +72,17 @@ WEB_REQUEST = {'create':('WebviewCreateRequest','WebviewCreateResponse'),
 'evaluate-script':('WebviewScriptRequest','WebviewScriptResponse')}
 
 def normalize(plugin):
+    # app-control recently added names already exported by process. Keep the
+    # established process ABI and qualify only the new C object names.
+    if plugin['name'] == 'app-control':
+        renames = {'RestartRequest': 'AppControlRestartRequest', 'RestartResponse': 'AppControlRestartResponse'}
+        for old, new in renames.items():
+            if old in plugin['objects']:
+                plugin['objects'][new] = plugin['objects'].pop(old)
+                plugin['type_names'][new] = plugin['type_names'].pop(old)
+        for call in plugin['calls']:
+            call['types'] = [renames.get(t, t) for t in call['types']]
+
     # These synchronous ArkTS hooks do not appear in the Rust async-call AST.
     # Keep the reviewed reverse contracts alongside their generated C models.
     if plugin['name']=='window':
@@ -73,10 +96,24 @@ def normalize(plugin):
             if name in plugin['objects']: assert plugin['objects'][name]==model
             plugin['objects'][name]=model
             plugin['type_names'][name]='ohos.window.'+tag
-    routes = {}
+    native = json.loads((ROOT/'tools/c-native-contracts.json').read_text()).get(plugin['name'], {})
+    for section in ['objects', 'type_names']:
+        for name, value in native.get(section, {}).items():
+            assert name not in plugin[section] or plugin[section][name] == value
+            plugin[section][name] = value
+    routes = {r['action']: [r['request'], r['response']] for r in native.get('routes', [])}
+    if plugin['name'] == 'accessibility':
+        for action in ['observe-reduce-motion', 'stop-observing-reduce-motion']:
+            routes[action] = ['AccessibilityMotionRequest', 'AccessibilityEventAcknowledgement']
     for call in plugin['calls']:
         types=call['types']; action=call['action']; method=call['method']
-        if method in ['window_command','window_state']:
+        if plugin['name']=='accessibility' and action in ['send-event', 'announce-live']:
+            types = ['AccessibilitySendEventRequest' if action=='send-event' else 'AccessibilityLiveAnnouncement', 'AccessibilityEventAcknowledgement']
+        elif plugin['name']=='audio' and action=='update':
+            types = ['AudioUpdatePayload', 'AudioUpdateResponse']
+        elif plugin['name']=='window' and action=='set-status-bar':
+            types = ['WindowStatusBarRequest', 'WindowAcknowledgement']
+        elif method in ['window_command','window_state']:
             types=['WindowIdRequest','WindowAcknowledgement' if method=='window_command' else 'WindowStateResponse']
         elif method in ['acknowledge','string_value']:
             types=['WebviewControllerRequest','WebviewAcknowledgement' if method=='acknowledge' else 'WebviewStringResponse']
@@ -120,10 +157,10 @@ class Renderer:
             result+=ready;pending-=set(ready)
         return result
     def render(self):
-        include=f'oh_ability_{self.name.replace("-","_")}.h'
+        include=header_name(self.name)
         guard=include.upper().replace('.','_')
         h=[f'/* Generated by tools/generate-plugins.py; edit the reviewed contract source. */',f'#ifndef {guard}',f'#define {guard}', '#include <oh_ability_contract.h>', '#ifdef __cplusplus','extern "C" {','#endif']
-        if self.name in ['resource','deep-link','webview']: h.insert(4, f'#include <oh_ability_{self.name.replace("-","_")}_native.h>')
+        if self.name in ['resource','deep-link','webview','clipboard']: h.insert(4, f'#include <oh_ability_{self.name.replace("-","_")}_native.h>')
         c=[f'/* Generated named-contract facade. */',f'#include "{include}"','#include "contract_internal.h"','#include <stdlib.h>','#include <string.h>']
         if self.name=='webview': c.append('#include "native_internal.h"')
         for n in self.objects:h.append(f'typedef struct OHAbility_{n} OHAbility_{n};')
@@ -201,12 +238,14 @@ class Renderer:
                         f'        OC_Reply reply = {{ .env = env, .type = &{schema}, .status = OH_ABILITY_ERROR_BRIDGE }};',
                         *([f'        status = oc_webview_controller(event, &request); if (status < 0) {{ oc_clear(&oc_{req}, &request); return status; }}'] if self.name=='webview' and req=='WebviewControllerEvent' else []),
                         *([f'        OHAbility_WebviewEngineLifecycleResponse *native_response = NULL; status = oc_webview_engine(event, &request, &native_response); if (status) {{ oc_clear(&oc_{req}, &request); return status; }}'] if self.name=='webview' and req=='WebviewEngineLifecycleEvent' else []),
-                        *(['        bool dispatch = status == 0;'] if self.name=='webview' and req=='WebviewControllerEvent' else [f'        bool dispatch = oc_webview_is_current(request.id, request.native_tag);'] if self.name=='webview' and {'id','native_tag'} <= {f['name'] for f in self.objects[req]['fields']} else ['        bool dispatch = true;']),
+                        *(['        bool dispatch = status == 0;'] if self.name=='webview' and req=='WebviewControllerEvent' else [f'        bool dispatch = oc_webview_is_current(request.id, request.native_tag);'] if self.name=='webview' and not req.startswith('NativeWebview') and {'id','native_tag'} <= {f['name'] for f in self.objects[req]['fields']} else ['        bool dispatch = true;']),
                         f'        if (dispatch && handlers.on_{ev["event"].replace("-","_")}) handlers.on_{ev["event"].replace("-","_")}(&request, reply_{e}, &reply, handler_data);',
                         '        else {',f'            {ctype} response = {default};'])
                     if resp!='bool':
                         for f in self.objects[resp]['fields']:
-                            if f['name']=='accepted': c.append('            response.accepted = true;')
+                            if f['name']=='accepted':
+                                accepted = 'false' if self.name == 'accessibility' and ev['event'] == 'reduce-motion-changed' else 'true'
+                                c.append(f'            response.accepted = {accepted};')
                             elif f['rust_type']=='String': c.append(f'            response.{field_name(f["name"])} = "";')
                     if self.name=='webview' and req=='WebviewEngineLifecycleEvent':
                         c.append('            oc_reply(native_response, &reply);')
@@ -236,7 +275,7 @@ def api_reference(plugins):
     lines=['# C plugin route reference','','Generated contract inventory: named N-API objects match the paired Rust/ArkTS checkout.','']
     for p in plugins:
         if not p['id']: continue
-        lines += ['## '+p['name'],'',f"ID: `{p['id']}`. Execution: `{p['mode']}`. Header: `oh_ability_{p['name'].replace('-', '_')}.h`.",'','| Action | Native request | Native response | Default timeout |','|---|---|---|---|']
+        lines += ['## '+p['name'],'',f"ID: `{p['id']}`. Execution: `{p['mode']}`. Header: `{header_name(p['name'])}`.",'','| Action | Native request | Native response | Default timeout |','|---|---|---|---|']
         for r in p['routes']:
             timeout=f"{r['timeout_ms']//1000}s" if r['timeout_ms'] else 'host default'
             lines.append(f"| `{r['action']}` | `OHAbility_{r['request']}` | `OHAbility_{r['response']}` | {timeout} |")

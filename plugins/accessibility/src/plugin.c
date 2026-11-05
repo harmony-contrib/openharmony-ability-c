@@ -10,9 +10,15 @@ static const OC_Type oc_AccessibilityIsOpenRequest;
 static const OC_Type oc_AccessibilityIsOpenResponse;
 static const OC_Type oc_AccessibilityIsTouchExploreRequest;
 static const OC_Type oc_AccessibilityIsTouchExploreResponse;
+static const OC_Type oc_AccessibilityLiveAnnouncement;
+static const OC_Type oc_AccessibilityMotionRequest;
+static const OC_Type oc_AccessibilityMotionState;
+static const OC_Type oc_AccessibilitySendEventRequest;
 static const OC_Type oc_AccessibilityStateChangedEvent;
 static const OC_Type oc_AccessibilitySubscribeRequest;
 static const OC_Type oc_AccessibilitySubscribeResponse;
+static const OC_Type oc_AccessibilitySubscriptions;
+static const OC_Type oc_AccessibilitySubscriptionsRequest;
 static const OC_Type oc_AccessibilityUnsubscribeRequest;
 static const OC_Type oc_AccessibilityUnsubscribeResponse;
 static const OC_Field fields_AccessibilityEventAcknowledgement[] = {
@@ -128,6 +134,78 @@ void OHAbility_AccessibilityIsTouchExploreResponse_Destroy(
     OHAbility_AccessibilityIsTouchExploreResponse *value) {
     oc_destroy(&oc_AccessibilityIsTouchExploreResponse, value);
 }
+static const OC_Field fields_AccessibilityLiveAnnouncement[] = {
+    {"text", offsetof(OHAbility_AccessibilityLiveAnnouncement, text), OC_REQUIRED, &oc_string},
+    {"assertive", offsetof(OHAbility_AccessibilityLiveAnnouncement, assertive), OC_REQUIRED,
+     &oc_bool},
+};
+static const OC_Type oc_AccessibilityLiveAnnouncement = {
+    OC_OBJECT, sizeof(OHAbility_AccessibilityLiveAnnouncement),
+    fields_AccessibilityLiveAnnouncement, 2, NULL};
+OHAbility_AccessibilityLiveAnnouncement *OHAbility_AccessibilityLiveAnnouncement_Clone(
+    const OHAbility_AccessibilityLiveAnnouncement *value) {
+    return oc_clone(&oc_AccessibilityLiveAnnouncement, value);
+}
+void OHAbility_AccessibilityLiveAnnouncement_Clear(OHAbility_AccessibilityLiveAnnouncement *value) {
+    oc_clear(&oc_AccessibilityLiveAnnouncement, value);
+}
+void OHAbility_AccessibilityLiveAnnouncement_Destroy(
+    OHAbility_AccessibilityLiveAnnouncement *value) {
+    oc_destroy(&oc_AccessibilityLiveAnnouncement, value);
+}
+static const OC_Field fields_AccessibilityMotionRequest[] = {
+    {"id", offsetof(OHAbility_AccessibilityMotionRequest, id), OC_REQUIRED, &oc_string},
+};
+static const OC_Type oc_AccessibilityMotionRequest = {OC_OBJECT,
+                                                      sizeof(OHAbility_AccessibilityMotionRequest),
+                                                      fields_AccessibilityMotionRequest, 1, NULL};
+OHAbility_AccessibilityMotionRequest *
+OHAbility_AccessibilityMotionRequest_Clone(const OHAbility_AccessibilityMotionRequest *value) {
+    return oc_clone(&oc_AccessibilityMotionRequest, value);
+}
+void OHAbility_AccessibilityMotionRequest_Clear(OHAbility_AccessibilityMotionRequest *value) {
+    oc_clear(&oc_AccessibilityMotionRequest, value);
+}
+void OHAbility_AccessibilityMotionRequest_Destroy(OHAbility_AccessibilityMotionRequest *value) {
+    oc_destroy(&oc_AccessibilityMotionRequest, value);
+}
+static const OC_Field fields_AccessibilityMotionState[] = {
+    {"id", offsetof(OHAbility_AccessibilityMotionState, id), OC_REQUIRED, &oc_string},
+    {"enabled", offsetof(OHAbility_AccessibilityMotionState, enabled), OC_REQUIRED, &oc_bool},
+};
+static const OC_Type oc_AccessibilityMotionState = {OC_OBJECT,
+                                                    sizeof(OHAbility_AccessibilityMotionState),
+                                                    fields_AccessibilityMotionState, 2, NULL};
+OHAbility_AccessibilityMotionState *
+OHAbility_AccessibilityMotionState_Clone(const OHAbility_AccessibilityMotionState *value) {
+    return oc_clone(&oc_AccessibilityMotionState, value);
+}
+void OHAbility_AccessibilityMotionState_Clear(OHAbility_AccessibilityMotionState *value) {
+    oc_clear(&oc_AccessibilityMotionState, value);
+}
+void OHAbility_AccessibilityMotionState_Destroy(OHAbility_AccessibilityMotionState *value) {
+    oc_destroy(&oc_AccessibilityMotionState, value);
+}
+static const OC_Field fields_AccessibilitySendEventRequest[] = {
+    {"announcement", offsetof(OHAbility_AccessibilitySendEventRequest, announcement),
+     offsetof(OHAbility_AccessibilitySendEventRequest, has_announcement), &oc_string},
+    {"elementId", offsetof(OHAbility_AccessibilitySendEventRequest, element_id),
+     offsetof(OHAbility_AccessibilitySendEventRequest, has_element_id), &oc_i32},
+};
+static const OC_Type oc_AccessibilitySendEventRequest = {
+    OC_OBJECT, sizeof(OHAbility_AccessibilitySendEventRequest),
+    fields_AccessibilitySendEventRequest, 2, NULL};
+OHAbility_AccessibilitySendEventRequest *OHAbility_AccessibilitySendEventRequest_Clone(
+    const OHAbility_AccessibilitySendEventRequest *value) {
+    return oc_clone(&oc_AccessibilitySendEventRequest, value);
+}
+void OHAbility_AccessibilitySendEventRequest_Clear(OHAbility_AccessibilitySendEventRequest *value) {
+    oc_clear(&oc_AccessibilitySendEventRequest, value);
+}
+void OHAbility_AccessibilitySendEventRequest_Destroy(
+    OHAbility_AccessibilitySendEventRequest *value) {
+    oc_destroy(&oc_AccessibilitySendEventRequest, value);
+}
 static const OC_Field fields_AccessibilityStateChangedEvent[] = {
     {"enabled", offsetof(OHAbility_AccessibilityStateChangedEvent, enabled), OC_REQUIRED, &oc_bool},
 };
@@ -178,6 +256,39 @@ void OHAbility_AccessibilitySubscribeResponse_Destroy(
     OHAbility_AccessibilitySubscribeResponse *value) {
     oc_destroy(&oc_AccessibilitySubscribeResponse, value);
 }
+static const OC_Field fields_AccessibilitySubscriptions[] = {
+    {"screenReader", offsetof(OHAbility_AccessibilitySubscriptions, screen_reader), OC_REQUIRED,
+     &oc_bool},
+    {"motionIds", offsetof(OHAbility_AccessibilitySubscriptions, motion_ids), OC_REQUIRED,
+     &oc_strings},
+};
+static const OC_Type oc_AccessibilitySubscriptions = {OC_OBJECT,
+                                                      sizeof(OHAbility_AccessibilitySubscriptions),
+                                                      fields_AccessibilitySubscriptions, 2, NULL};
+OHAbility_AccessibilitySubscriptions *
+OHAbility_AccessibilitySubscriptions_Clone(const OHAbility_AccessibilitySubscriptions *value) {
+    return oc_clone(&oc_AccessibilitySubscriptions, value);
+}
+void OHAbility_AccessibilitySubscriptions_Clear(OHAbility_AccessibilitySubscriptions *value) {
+    oc_clear(&oc_AccessibilitySubscriptions, value);
+}
+void OHAbility_AccessibilitySubscriptions_Destroy(OHAbility_AccessibilitySubscriptions *value) {
+    oc_destroy(&oc_AccessibilitySubscriptions, value);
+}
+static const OC_Type oc_AccessibilitySubscriptionsRequest = {
+    OC_OBJECT, sizeof(OHAbility_AccessibilitySubscriptionsRequest), NULL, 0, NULL};
+OHAbility_AccessibilitySubscriptionsRequest *OHAbility_AccessibilitySubscriptionsRequest_Clone(
+    const OHAbility_AccessibilitySubscriptionsRequest *value) {
+    return oc_clone(&oc_AccessibilitySubscriptionsRequest, value);
+}
+void OHAbility_AccessibilitySubscriptionsRequest_Clear(
+    OHAbility_AccessibilitySubscriptionsRequest *value) {
+    oc_clear(&oc_AccessibilitySubscriptionsRequest, value);
+}
+void OHAbility_AccessibilitySubscriptionsRequest_Destroy(
+    OHAbility_AccessibilitySubscriptionsRequest *value) {
+    oc_destroy(&oc_AccessibilitySubscriptionsRequest, value);
+}
 static const OC_Type oc_AccessibilityUnsubscribeRequest = {
     OC_OBJECT, sizeof(OHAbility_AccessibilityUnsubscribeRequest), NULL, 0, NULL};
 OHAbility_AccessibilityUnsubscribeRequest *OHAbility_AccessibilityUnsubscribeRequest_Clone(
@@ -210,6 +321,16 @@ void OHAbility_AccessibilityUnsubscribeResponse_Clear(
 void OHAbility_AccessibilityUnsubscribeResponse_Destroy(
     OHAbility_AccessibilityUnsubscribeResponse *value) {
     oc_destroy(&oc_AccessibilityUnsubscribeResponse, value);
+}
+typedef struct {
+    OHAbility_AccessibilityEventAcknowledgement_Completion fn;
+    void *data;
+} Completion_AccessibilityEventAcknowledgement;
+static void completed_AccessibilityEventAcknowledgement(int status, const void *value,
+                                                        const char *error, void *data) {
+    Completion_AccessibilityEventAcknowledgement *ctx = data;
+    ctx->fn(status, value, error, ctx->data);
+    free(ctx);
 }
 typedef struct {
     OHAbility_AccessibilityGetFontScaleResponse_Completion fn;
@@ -260,6 +381,33 @@ static void completed_AccessibilityUnsubscribeResponse(int status, const void *v
     Completion_AccessibilityUnsubscribeResponse *ctx = data;
     ctx->fn(status, value, error, ctx->data);
     free(ctx);
+}
+static const OHAbility_BridgeMethod method_AnnounceLive = {
+    "ohos.accessibility", "announce-live", "ohos.accessibility.LiveAnnouncement",
+    "ohos.accessibility.EventAcknowledgement"};
+int OHAbility_Accessibility_AnnounceLive(
+    const OHAbility_AccessibilityLiveAnnouncement *request, const OHAbility_CallOptions *options,
+    OHAbility_AccessibilityEventAcknowledgement_Completion completion, void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_AccessibilityEventAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_AnnounceLive, &oc_AccessibilityLiveAnnouncement,
+                          &oc_AccessibilityEventAcknowledgement, request, options,
+                          completed_AccessibilityEventAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Accessibility_AnnounceLivePromise(napi_env env,
+                                            const OHAbility_AccessibilityLiveAnnouncement *request,
+                                            const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_AnnounceLive, &oc_AccessibilityLiveAnnouncement, request,
+                      options, 0);
 }
 static const OHAbility_BridgeMethod method_GetFontScale = {
     "ohos.accessibility", "get-font-scale", "ohos.accessibility.GetFontScaleRequest",
@@ -340,6 +488,85 @@ napi_value OHAbility_Accessibility_IsTouchExploreEnabledPromise(
     return oc_promise(env, &method_IsTouchExploreEnabled, &oc_AccessibilityIsTouchExploreRequest,
                       request, options, 0);
 }
+static const OHAbility_BridgeMethod method_ObserveReduceMotion = {
+    "ohos.accessibility", "observe-reduce-motion", "ohos.accessibility.MotionRequest",
+    "ohos.accessibility.EventAcknowledgement"};
+int OHAbility_Accessibility_ObserveReduceMotion(
+    const OHAbility_AccessibilityMotionRequest *request, const OHAbility_CallOptions *options,
+    OHAbility_AccessibilityEventAcknowledgement_Completion completion, void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_AccessibilityEventAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_ObserveReduceMotion, &oc_AccessibilityMotionRequest,
+                          &oc_AccessibilityEventAcknowledgement, request, options,
+                          completed_AccessibilityEventAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_Accessibility_ObserveReduceMotionPromise(
+    napi_env env, const OHAbility_AccessibilityMotionRequest *request,
+    const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_ObserveReduceMotion, &oc_AccessibilityMotionRequest, request,
+                      options, 0);
+}
+static const OHAbility_BridgeMethod method_SendEvent = {"ohos.accessibility", "send-event",
+                                                        "ohos.accessibility.SendEventRequest",
+                                                        "ohos.accessibility.EventAcknowledgement"};
+int OHAbility_Accessibility_SendEvent(
+    const OHAbility_AccessibilitySendEventRequest *request, const OHAbility_CallOptions *options,
+    OHAbility_AccessibilityEventAcknowledgement_Completion completion, void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_AccessibilityEventAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_SendEvent, &oc_AccessibilitySendEventRequest,
+                          &oc_AccessibilityEventAcknowledgement, request, options,
+                          completed_AccessibilityEventAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Accessibility_SendEventPromise(napi_env env,
+                                         const OHAbility_AccessibilitySendEventRequest *request,
+                                         const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_SendEvent, &oc_AccessibilitySendEventRequest, request, options,
+                      0);
+}
+static const OHAbility_BridgeMethod method_StopObservingReduceMotion = {
+    "ohos.accessibility", "stop-observing-reduce-motion", "ohos.accessibility.MotionRequest",
+    "ohos.accessibility.EventAcknowledgement"};
+int OHAbility_Accessibility_StopObservingReduceMotion(
+    const OHAbility_AccessibilityMotionRequest *request, const OHAbility_CallOptions *options,
+    OHAbility_AccessibilityEventAcknowledgement_Completion completion, void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_AccessibilityEventAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_StopObservingReduceMotion, &oc_AccessibilityMotionRequest,
+                          &oc_AccessibilityEventAcknowledgement, request, options,
+                          completed_AccessibilityEventAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_Accessibility_StopObservingReduceMotionPromise(
+    napi_env env, const OHAbility_AccessibilityMotionRequest *request,
+    const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_StopObservingReduceMotion, &oc_AccessibilityMotionRequest,
+                      request, options, 0);
+}
 static const OHAbility_BridgeMethod method_SubscribeStateChange = {
     "ohos.accessibility", "subscribe-state-change", "ohos.accessibility.SubscribeRequest",
     "ohos.accessibility.SubscribeResponse"};
@@ -397,6 +624,14 @@ reply_AccessibilityStateChanged(const OHAbility_AccessibilityEventAcknowledgemen
                                 void *context) {
     return oc_reply(response, context);
 }
+static int reply_SubscriptionsReady(const OHAbility_AccessibilitySubscriptions *response,
+                                    void *context) {
+    return oc_reply(response, context);
+}
+static int reply_ReduceMotionChanged(const OHAbility_AccessibilityEventAcknowledgement *response,
+                                     void *context) {
+    return oc_reply(response, context);
+}
 static OHAbility_Accessibility_Handlers handlers;
 static void *handler_data;
 static int on_event(napi_env env, const char *event, const char *request_type, napi_value value,
@@ -423,6 +658,56 @@ static int on_event(napi_env env, const char *event, const char *request_type, n
             oc_reply(&response, &reply);
         }
         oc_clear(&oc_AccessibilityStateChangedEvent, &request);
+        if (!reply.replied)
+            return OH_ABILITY_ERROR_BRIDGE;
+        *out = reply.value;
+        return reply.status;
+    }
+    if (!strcmp(event, "subscriptions-ready")) {
+        if (!oc_named(request_type, response_type, "ohos.accessibility.SubscriptionsRequest",
+                      "ohos.accessibility.Subscriptions"))
+            return OH_ABILITY_ERROR_INVALID_ARG;
+        OHAbility_AccessibilitySubscriptionsRequest request = {0};
+        int status = oc_decode(env, &oc_AccessibilitySubscriptionsRequest, value, &request);
+        if (status)
+            return status;
+        OC_Reply reply = {
+            .env = env, .type = &oc_AccessibilitySubscriptions, .status = OH_ABILITY_ERROR_BRIDGE};
+        bool dispatch = true;
+        if (dispatch && handlers.on_subscriptions_ready)
+            handlers.on_subscriptions_ready(&request, reply_SubscriptionsReady, &reply,
+                                            handler_data);
+        else {
+            OHAbility_AccessibilitySubscriptions response = {0};
+            oc_reply(&response, &reply);
+        }
+        oc_clear(&oc_AccessibilitySubscriptionsRequest, &request);
+        if (!reply.replied)
+            return OH_ABILITY_ERROR_BRIDGE;
+        *out = reply.value;
+        return reply.status;
+    }
+    if (!strcmp(event, "reduce-motion-changed")) {
+        if (!oc_named(request_type, response_type, "ohos.accessibility.MotionState",
+                      "ohos.accessibility.EventAcknowledgement"))
+            return OH_ABILITY_ERROR_INVALID_ARG;
+        OHAbility_AccessibilityMotionState request = {0};
+        int status = oc_decode(env, &oc_AccessibilityMotionState, value, &request);
+        if (status)
+            return status;
+        OC_Reply reply = {.env = env,
+                          .type = &oc_AccessibilityEventAcknowledgement,
+                          .status = OH_ABILITY_ERROR_BRIDGE};
+        bool dispatch = true;
+        if (dispatch && handlers.on_reduce_motion_changed)
+            handlers.on_reduce_motion_changed(&request, reply_ReduceMotionChanged, &reply,
+                                              handler_data);
+        else {
+            OHAbility_AccessibilityEventAcknowledgement response = {0};
+            response.accepted = false;
+            oc_reply(&response, &reply);
+        }
+        oc_clear(&oc_AccessibilityMotionState, &request);
         if (!reply.replied)
             return OH_ABILITY_ERROR_BRIDGE;
         *out = reply.value;

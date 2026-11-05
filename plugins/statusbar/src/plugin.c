@@ -5,18 +5,20 @@
 #include <string.h>
 static const OC_Type oc_StatusBarAboutMetadata;
 static const OC_Type oc_StatusBarAcknowledgement;
-static const OC_Type oc_StatusBarAddItemsRequest;
+static const OC_Type oc_StatusBarAddRequest;
 static const OC_Type oc_StatusBarIconClickEvent;
-static const OC_Type oc_StatusBarMenuActionData;
 static const OC_Type oc_StatusBarMenuClickEvent;
-static const OC_Type oc_StatusBarMenuItemData;
-static const OC_Type oc_StatusBarMenuOptionsData;
 static const OC_Type oc_StatusBarPredefinedRequest;
 static const OC_Type oc_StatusBarRemoveRequest;
-static const OC_Type oc_StatusBarSubMenuItemData;
 static const OC_Type oc_StatusBarUpdateIconRequest;
-static const OC_Type oc_StatusBarUpdateMenuItemsRequest;
+static const OC_Type oc_StatusBarUpdateMenuRequest;
 static const OC_Type oc_StatusBarUpdateTipsRequest;
+static const OC_Type oc_StatusBarAddItemsRequest;
+static const OC_Type oc_StatusBarMenuActionData;
+static const OC_Type oc_StatusBarMenuItemData;
+static const OC_Type oc_StatusBarMenuOptionsData;
+static const OC_Type oc_StatusBarSubMenuItemData;
+static const OC_Type oc_StatusBarUpdateMenuItemsRequest;
 static const OC_Type oc_list_VecStatusBarMenuItemData = {
     OC_LIST, sizeof(OHAbility_StatusBarMenuItemDataList), NULL, 0, &oc_StatusBarMenuItemData};
 static const OC_Type oc_list_VecVecStatusBarMenuItemData = {
@@ -70,6 +72,150 @@ void OHAbility_StatusBarAcknowledgement_Clear(OHAbility_StatusBarAcknowledgement
 void OHAbility_StatusBarAcknowledgement_Destroy(OHAbility_StatusBarAcknowledgement *value) {
     oc_destroy(&oc_StatusBarAcknowledgement, value);
 }
+static const OC_Field fields_StatusBarAddRequest[] = {
+    {"whiteIcon", offsetof(OHAbility_StatusBarAddRequest, white_icon),
+     offsetof(OHAbility_StatusBarAddRequest, has_white_icon), &oc_bytes},
+    {"blackIcon", offsetof(OHAbility_StatusBarAddRequest, black_icon),
+     offsetof(OHAbility_StatusBarAddRequest, has_black_icon), &oc_bytes},
+    {"iconSize", offsetof(OHAbility_StatusBarAddRequest, icon_size), OC_REQUIRED, &oc_u32},
+    {"abilityName", offsetof(OHAbility_StatusBarAddRequest, ability_name), OC_REQUIRED, &oc_string},
+    {"title", offsetof(OHAbility_StatusBarAddRequest, title), OC_REQUIRED, &oc_string},
+    {"height", offsetof(OHAbility_StatusBarAddRequest, height), OC_REQUIRED, &oc_u32},
+    {"moduleName", offsetof(OHAbility_StatusBarAddRequest, module_name),
+     offsetof(OHAbility_StatusBarAddRequest, has_module_name), &oc_string},
+    {"loadingStatus", offsetof(OHAbility_StatusBarAddRequest, loading_status),
+     offsetof(OHAbility_StatusBarAddRequest, has_loading_status), &oc_bool},
+    {"menuJson", offsetof(OHAbility_StatusBarAddRequest, menu_json),
+     offsetof(OHAbility_StatusBarAddRequest, has_menu_json), &oc_string},
+    {"hoverTips", offsetof(OHAbility_StatusBarAddRequest, hover_tips),
+     offsetof(OHAbility_StatusBarAddRequest, has_hover_tips), &oc_string},
+};
+static const OC_Type oc_StatusBarAddRequest = {OC_OBJECT, sizeof(OHAbility_StatusBarAddRequest),
+                                               fields_StatusBarAddRequest, 10, NULL};
+OHAbility_StatusBarAddRequest *
+OHAbility_StatusBarAddRequest_Clone(const OHAbility_StatusBarAddRequest *value) {
+    return oc_clone(&oc_StatusBarAddRequest, value);
+}
+void OHAbility_StatusBarAddRequest_Clear(OHAbility_StatusBarAddRequest *value) {
+    oc_clear(&oc_StatusBarAddRequest, value);
+}
+void OHAbility_StatusBarAddRequest_Destroy(OHAbility_StatusBarAddRequest *value) {
+    oc_destroy(&oc_StatusBarAddRequest, value);
+}
+static const OC_Field fields_StatusBarIconClickEvent[] = {
+    {"clickType", offsetof(OHAbility_StatusBarIconClickEvent, click_type), OC_REQUIRED, &oc_string},
+};
+static const OC_Type oc_StatusBarIconClickEvent = {
+    OC_OBJECT, sizeof(OHAbility_StatusBarIconClickEvent), fields_StatusBarIconClickEvent, 1, NULL};
+OHAbility_StatusBarIconClickEvent *
+OHAbility_StatusBarIconClickEvent_Clone(const OHAbility_StatusBarIconClickEvent *value) {
+    return oc_clone(&oc_StatusBarIconClickEvent, value);
+}
+void OHAbility_StatusBarIconClickEvent_Clear(OHAbility_StatusBarIconClickEvent *value) {
+    oc_clear(&oc_StatusBarIconClickEvent, value);
+}
+void OHAbility_StatusBarIconClickEvent_Destroy(OHAbility_StatusBarIconClickEvent *value) {
+    oc_destroy(&oc_StatusBarIconClickEvent, value);
+}
+static const OC_Field fields_StatusBarMenuClickEvent[] = {
+    {"menuCode", offsetof(OHAbility_StatusBarMenuClickEvent, menu_code), OC_REQUIRED, &oc_string},
+};
+static const OC_Type oc_StatusBarMenuClickEvent = {
+    OC_OBJECT, sizeof(OHAbility_StatusBarMenuClickEvent), fields_StatusBarMenuClickEvent, 1, NULL};
+OHAbility_StatusBarMenuClickEvent *
+OHAbility_StatusBarMenuClickEvent_Clone(const OHAbility_StatusBarMenuClickEvent *value) {
+    return oc_clone(&oc_StatusBarMenuClickEvent, value);
+}
+void OHAbility_StatusBarMenuClickEvent_Clear(OHAbility_StatusBarMenuClickEvent *value) {
+    oc_clear(&oc_StatusBarMenuClickEvent, value);
+}
+void OHAbility_StatusBarMenuClickEvent_Destroy(OHAbility_StatusBarMenuClickEvent *value) {
+    oc_destroy(&oc_StatusBarMenuClickEvent, value);
+}
+static const OC_Field fields_StatusBarPredefinedRequest[] = {
+    {"action", offsetof(OHAbility_StatusBarPredefinedRequest, action), OC_REQUIRED, &oc_string},
+    {"aboutMetadata", offsetof(OHAbility_StatusBarPredefinedRequest, about_metadata),
+     offsetof(OHAbility_StatusBarPredefinedRequest, has_about_metadata),
+     &oc_StatusBarAboutMetadata},
+};
+static const OC_Type oc_StatusBarPredefinedRequest = {OC_OBJECT,
+                                                      sizeof(OHAbility_StatusBarPredefinedRequest),
+                                                      fields_StatusBarPredefinedRequest, 2, NULL};
+OHAbility_StatusBarPredefinedRequest *
+OHAbility_StatusBarPredefinedRequest_Clone(const OHAbility_StatusBarPredefinedRequest *value) {
+    return oc_clone(&oc_StatusBarPredefinedRequest, value);
+}
+void OHAbility_StatusBarPredefinedRequest_Clear(OHAbility_StatusBarPredefinedRequest *value) {
+    oc_clear(&oc_StatusBarPredefinedRequest, value);
+}
+void OHAbility_StatusBarPredefinedRequest_Destroy(OHAbility_StatusBarPredefinedRequest *value) {
+    oc_destroy(&oc_StatusBarPredefinedRequest, value);
+}
+static const OC_Type oc_StatusBarRemoveRequest = {
+    OC_OBJECT, sizeof(OHAbility_StatusBarRemoveRequest), NULL, 0, NULL};
+OHAbility_StatusBarRemoveRequest *
+OHAbility_StatusBarRemoveRequest_Clone(const OHAbility_StatusBarRemoveRequest *value) {
+    return oc_clone(&oc_StatusBarRemoveRequest, value);
+}
+void OHAbility_StatusBarRemoveRequest_Clear(OHAbility_StatusBarRemoveRequest *value) {
+    oc_clear(&oc_StatusBarRemoveRequest, value);
+}
+void OHAbility_StatusBarRemoveRequest_Destroy(OHAbility_StatusBarRemoveRequest *value) {
+    oc_destroy(&oc_StatusBarRemoveRequest, value);
+}
+static const OC_Field fields_StatusBarUpdateIconRequest[] = {
+    {"whiteIcon", offsetof(OHAbility_StatusBarUpdateIconRequest, white_icon),
+     offsetof(OHAbility_StatusBarUpdateIconRequest, has_white_icon), &oc_bytes},
+    {"blackIcon", offsetof(OHAbility_StatusBarUpdateIconRequest, black_icon),
+     offsetof(OHAbility_StatusBarUpdateIconRequest, has_black_icon), &oc_bytes},
+    {"iconSize", offsetof(OHAbility_StatusBarUpdateIconRequest, icon_size), OC_REQUIRED, &oc_u32},
+};
+static const OC_Type oc_StatusBarUpdateIconRequest = {OC_OBJECT,
+                                                      sizeof(OHAbility_StatusBarUpdateIconRequest),
+                                                      fields_StatusBarUpdateIconRequest, 3, NULL};
+OHAbility_StatusBarUpdateIconRequest *
+OHAbility_StatusBarUpdateIconRequest_Clone(const OHAbility_StatusBarUpdateIconRequest *value) {
+    return oc_clone(&oc_StatusBarUpdateIconRequest, value);
+}
+void OHAbility_StatusBarUpdateIconRequest_Clear(OHAbility_StatusBarUpdateIconRequest *value) {
+    oc_clear(&oc_StatusBarUpdateIconRequest, value);
+}
+void OHAbility_StatusBarUpdateIconRequest_Destroy(OHAbility_StatusBarUpdateIconRequest *value) {
+    oc_destroy(&oc_StatusBarUpdateIconRequest, value);
+}
+static const OC_Field fields_StatusBarUpdateMenuRequest[] = {
+    {"menuJson", offsetof(OHAbility_StatusBarUpdateMenuRequest, menu_json), OC_REQUIRED,
+     &oc_string},
+};
+static const OC_Type oc_StatusBarUpdateMenuRequest = {OC_OBJECT,
+                                                      sizeof(OHAbility_StatusBarUpdateMenuRequest),
+                                                      fields_StatusBarUpdateMenuRequest, 1, NULL};
+OHAbility_StatusBarUpdateMenuRequest *
+OHAbility_StatusBarUpdateMenuRequest_Clone(const OHAbility_StatusBarUpdateMenuRequest *value) {
+    return oc_clone(&oc_StatusBarUpdateMenuRequest, value);
+}
+void OHAbility_StatusBarUpdateMenuRequest_Clear(OHAbility_StatusBarUpdateMenuRequest *value) {
+    oc_clear(&oc_StatusBarUpdateMenuRequest, value);
+}
+void OHAbility_StatusBarUpdateMenuRequest_Destroy(OHAbility_StatusBarUpdateMenuRequest *value) {
+    oc_destroy(&oc_StatusBarUpdateMenuRequest, value);
+}
+static const OC_Field fields_StatusBarUpdateTipsRequest[] = {
+    {"tips", offsetof(OHAbility_StatusBarUpdateTipsRequest, tips), OC_REQUIRED, &oc_string},
+};
+static const OC_Type oc_StatusBarUpdateTipsRequest = {OC_OBJECT,
+                                                      sizeof(OHAbility_StatusBarUpdateTipsRequest),
+                                                      fields_StatusBarUpdateTipsRequest, 1, NULL};
+OHAbility_StatusBarUpdateTipsRequest *
+OHAbility_StatusBarUpdateTipsRequest_Clone(const OHAbility_StatusBarUpdateTipsRequest *value) {
+    return oc_clone(&oc_StatusBarUpdateTipsRequest, value);
+}
+void OHAbility_StatusBarUpdateTipsRequest_Clear(OHAbility_StatusBarUpdateTipsRequest *value) {
+    oc_clear(&oc_StatusBarUpdateTipsRequest, value);
+}
+void OHAbility_StatusBarUpdateTipsRequest_Destroy(OHAbility_StatusBarUpdateTipsRequest *value) {
+    oc_destroy(&oc_StatusBarUpdateTipsRequest, value);
+}
 static const OC_Field fields_StatusBarAddItemsRequest[] = {
     {"whiteIcon", offsetof(OHAbility_StatusBarAddItemsRequest, white_icon),
      offsetof(OHAbility_StatusBarAddItemsRequest, has_white_icon), &oc_bytes},
@@ -103,21 +249,6 @@ void OHAbility_StatusBarAddItemsRequest_Clear(OHAbility_StatusBarAddItemsRequest
 void OHAbility_StatusBarAddItemsRequest_Destroy(OHAbility_StatusBarAddItemsRequest *value) {
     oc_destroy(&oc_StatusBarAddItemsRequest, value);
 }
-static const OC_Field fields_StatusBarIconClickEvent[] = {
-    {"clickType", offsetof(OHAbility_StatusBarIconClickEvent, click_type), OC_REQUIRED, &oc_string},
-};
-static const OC_Type oc_StatusBarIconClickEvent = {
-    OC_OBJECT, sizeof(OHAbility_StatusBarIconClickEvent), fields_StatusBarIconClickEvent, 1, NULL};
-OHAbility_StatusBarIconClickEvent *
-OHAbility_StatusBarIconClickEvent_Clone(const OHAbility_StatusBarIconClickEvent *value) {
-    return oc_clone(&oc_StatusBarIconClickEvent, value);
-}
-void OHAbility_StatusBarIconClickEvent_Clear(OHAbility_StatusBarIconClickEvent *value) {
-    oc_clear(&oc_StatusBarIconClickEvent, value);
-}
-void OHAbility_StatusBarIconClickEvent_Destroy(OHAbility_StatusBarIconClickEvent *value) {
-    oc_destroy(&oc_StatusBarIconClickEvent, value);
-}
 static const OC_Field fields_StatusBarMenuActionData[] = {
     {"abilityName", offsetof(OHAbility_StatusBarMenuActionData, ability_name), OC_REQUIRED,
      &oc_string},
@@ -139,21 +270,6 @@ void OHAbility_StatusBarMenuActionData_Clear(OHAbility_StatusBarMenuActionData *
 }
 void OHAbility_StatusBarMenuActionData_Destroy(OHAbility_StatusBarMenuActionData *value) {
     oc_destroy(&oc_StatusBarMenuActionData, value);
-}
-static const OC_Field fields_StatusBarMenuClickEvent[] = {
-    {"menuCode", offsetof(OHAbility_StatusBarMenuClickEvent, menu_code), OC_REQUIRED, &oc_string},
-};
-static const OC_Type oc_StatusBarMenuClickEvent = {
-    OC_OBJECT, sizeof(OHAbility_StatusBarMenuClickEvent), fields_StatusBarMenuClickEvent, 1, NULL};
-OHAbility_StatusBarMenuClickEvent *
-OHAbility_StatusBarMenuClickEvent_Clone(const OHAbility_StatusBarMenuClickEvent *value) {
-    return oc_clone(&oc_StatusBarMenuClickEvent, value);
-}
-void OHAbility_StatusBarMenuClickEvent_Clear(OHAbility_StatusBarMenuClickEvent *value) {
-    oc_clear(&oc_StatusBarMenuClickEvent, value);
-}
-void OHAbility_StatusBarMenuClickEvent_Destroy(OHAbility_StatusBarMenuClickEvent *value) {
-    oc_destroy(&oc_StatusBarMenuClickEvent, value);
 }
 static const OC_Field fields_StatusBarMenuItemData[] = {
     {"title", offsetof(OHAbility_StatusBarMenuItemData, title), OC_REQUIRED, &oc_string},
@@ -201,37 +317,6 @@ void OHAbility_StatusBarMenuOptionsData_Clear(OHAbility_StatusBarMenuOptionsData
 void OHAbility_StatusBarMenuOptionsData_Destroy(OHAbility_StatusBarMenuOptionsData *value) {
     oc_destroy(&oc_StatusBarMenuOptionsData, value);
 }
-static const OC_Field fields_StatusBarPredefinedRequest[] = {
-    {"action", offsetof(OHAbility_StatusBarPredefinedRequest, action), OC_REQUIRED, &oc_string},
-    {"aboutMetadata", offsetof(OHAbility_StatusBarPredefinedRequest, about_metadata),
-     offsetof(OHAbility_StatusBarPredefinedRequest, has_about_metadata),
-     &oc_StatusBarAboutMetadata},
-};
-static const OC_Type oc_StatusBarPredefinedRequest = {OC_OBJECT,
-                                                      sizeof(OHAbility_StatusBarPredefinedRequest),
-                                                      fields_StatusBarPredefinedRequest, 2, NULL};
-OHAbility_StatusBarPredefinedRequest *
-OHAbility_StatusBarPredefinedRequest_Clone(const OHAbility_StatusBarPredefinedRequest *value) {
-    return oc_clone(&oc_StatusBarPredefinedRequest, value);
-}
-void OHAbility_StatusBarPredefinedRequest_Clear(OHAbility_StatusBarPredefinedRequest *value) {
-    oc_clear(&oc_StatusBarPredefinedRequest, value);
-}
-void OHAbility_StatusBarPredefinedRequest_Destroy(OHAbility_StatusBarPredefinedRequest *value) {
-    oc_destroy(&oc_StatusBarPredefinedRequest, value);
-}
-static const OC_Type oc_StatusBarRemoveRequest = {
-    OC_OBJECT, sizeof(OHAbility_StatusBarRemoveRequest), NULL, 0, NULL};
-OHAbility_StatusBarRemoveRequest *
-OHAbility_StatusBarRemoveRequest_Clone(const OHAbility_StatusBarRemoveRequest *value) {
-    return oc_clone(&oc_StatusBarRemoveRequest, value);
-}
-void OHAbility_StatusBarRemoveRequest_Clear(OHAbility_StatusBarRemoveRequest *value) {
-    oc_clear(&oc_StatusBarRemoveRequest, value);
-}
-void OHAbility_StatusBarRemoveRequest_Destroy(OHAbility_StatusBarRemoveRequest *value) {
-    oc_destroy(&oc_StatusBarRemoveRequest, value);
-}
 static const OC_Field fields_StatusBarSubMenuItemData[] = {
     {"subTitle", offsetof(OHAbility_StatusBarSubMenuItemData, sub_title), OC_REQUIRED, &oc_string},
     {"menuCode", offsetof(OHAbility_StatusBarSubMenuItemData, menu_code),
@@ -254,26 +339,6 @@ void OHAbility_StatusBarSubMenuItemData_Clear(OHAbility_StatusBarSubMenuItemData
 void OHAbility_StatusBarSubMenuItemData_Destroy(OHAbility_StatusBarSubMenuItemData *value) {
     oc_destroy(&oc_StatusBarSubMenuItemData, value);
 }
-static const OC_Field fields_StatusBarUpdateIconRequest[] = {
-    {"whiteIcon", offsetof(OHAbility_StatusBarUpdateIconRequest, white_icon),
-     offsetof(OHAbility_StatusBarUpdateIconRequest, has_white_icon), &oc_bytes},
-    {"blackIcon", offsetof(OHAbility_StatusBarUpdateIconRequest, black_icon),
-     offsetof(OHAbility_StatusBarUpdateIconRequest, has_black_icon), &oc_bytes},
-    {"iconSize", offsetof(OHAbility_StatusBarUpdateIconRequest, icon_size), OC_REQUIRED, &oc_u32},
-};
-static const OC_Type oc_StatusBarUpdateIconRequest = {OC_OBJECT,
-                                                      sizeof(OHAbility_StatusBarUpdateIconRequest),
-                                                      fields_StatusBarUpdateIconRequest, 3, NULL};
-OHAbility_StatusBarUpdateIconRequest *
-OHAbility_StatusBarUpdateIconRequest_Clone(const OHAbility_StatusBarUpdateIconRequest *value) {
-    return oc_clone(&oc_StatusBarUpdateIconRequest, value);
-}
-void OHAbility_StatusBarUpdateIconRequest_Clear(OHAbility_StatusBarUpdateIconRequest *value) {
-    oc_clear(&oc_StatusBarUpdateIconRequest, value);
-}
-void OHAbility_StatusBarUpdateIconRequest_Destroy(OHAbility_StatusBarUpdateIconRequest *value) {
-    oc_destroy(&oc_StatusBarUpdateIconRequest, value);
-}
 static const OC_Field fields_StatusBarUpdateMenuItemsRequest[] = {
     {"menuGroups", offsetof(OHAbility_StatusBarUpdateMenuItemsRequest, menu_groups), OC_REQUIRED,
      &oc_list_VecVecStatusBarMenuItemData},
@@ -293,22 +358,6 @@ void OHAbility_StatusBarUpdateMenuItemsRequest_Destroy(
     OHAbility_StatusBarUpdateMenuItemsRequest *value) {
     oc_destroy(&oc_StatusBarUpdateMenuItemsRequest, value);
 }
-static const OC_Field fields_StatusBarUpdateTipsRequest[] = {
-    {"tips", offsetof(OHAbility_StatusBarUpdateTipsRequest, tips), OC_REQUIRED, &oc_string},
-};
-static const OC_Type oc_StatusBarUpdateTipsRequest = {OC_OBJECT,
-                                                      sizeof(OHAbility_StatusBarUpdateTipsRequest),
-                                                      fields_StatusBarUpdateTipsRequest, 1, NULL};
-OHAbility_StatusBarUpdateTipsRequest *
-OHAbility_StatusBarUpdateTipsRequest_Clone(const OHAbility_StatusBarUpdateTipsRequest *value) {
-    return oc_clone(&oc_StatusBarUpdateTipsRequest, value);
-}
-void OHAbility_StatusBarUpdateTipsRequest_Clear(OHAbility_StatusBarUpdateTipsRequest *value) {
-    oc_clear(&oc_StatusBarUpdateTipsRequest, value);
-}
-void OHAbility_StatusBarUpdateTipsRequest_Destroy(OHAbility_StatusBarUpdateTipsRequest *value) {
-    oc_destroy(&oc_StatusBarUpdateTipsRequest, value);
-}
 typedef struct {
     OHAbility_StatusBarAcknowledgement_Completion fn;
     void *data;
@@ -318,6 +367,30 @@ static void completed_StatusBarAcknowledgement(int status, const void *value, co
     Completion_StatusBarAcknowledgement *ctx = data;
     ctx->fn(status, value, error, ctx->data);
     free(ctx);
+}
+static const OHAbility_BridgeMethod method_Add = {
+    "ohos.statusbar", "add", "ohos.statusbar.AddRequest", "ohos.statusbar.Acknowledgement"};
+int OHAbility_Statusbar_Add(const OHAbility_StatusBarAddRequest *request,
+                            const OHAbility_CallOptions *options,
+                            OHAbility_StatusBarAcknowledgement_Completion completion,
+                            void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_StatusBarAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_Add, &oc_StatusBarAddRequest, &oc_StatusBarAcknowledgement,
+                          request, options, completed_StatusBarAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_Statusbar_AddPromise(napi_env env,
+                                          const OHAbility_StatusBarAddRequest *request,
+                                          const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_Add, &oc_StatusBarAddRequest, request, options, 0);
 }
 static const OHAbility_BridgeMethod method_AddItems = {"ohos.statusbar", "add-items",
                                                        "ohos.statusbar.AddItemsRequest",
@@ -423,6 +496,33 @@ OHAbility_Statusbar_UpdateIconPromise(napi_env env,
                                       const OHAbility_StatusBarUpdateIconRequest *request,
                                       const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_UpdateIcon, &oc_StatusBarUpdateIconRequest, request, options, 0);
+}
+static const OHAbility_BridgeMethod method_UpdateMenu = {"ohos.statusbar", "update-menu",
+                                                         "ohos.statusbar.UpdateMenuRequest",
+                                                         "ohos.statusbar.Acknowledgement"};
+int OHAbility_Statusbar_UpdateMenu(const OHAbility_StatusBarUpdateMenuRequest *request,
+                                   const OHAbility_CallOptions *options,
+                                   OHAbility_StatusBarAcknowledgement_Completion completion,
+                                   void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_StatusBarAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_UpdateMenu, &oc_StatusBarUpdateMenuRequest, &oc_StatusBarAcknowledgement,
+                 request, options, completed_StatusBarAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Statusbar_UpdateMenuPromise(napi_env env,
+                                      const OHAbility_StatusBarUpdateMenuRequest *request,
+                                      const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_UpdateMenu, &oc_StatusBarUpdateMenuRequest, request, options, 0);
 }
 static const OHAbility_BridgeMethod method_UpdateMenuItems = {
     "ohos.statusbar", "update-menu-items", "ohos.statusbar.UpdateMenuItemsRequest",

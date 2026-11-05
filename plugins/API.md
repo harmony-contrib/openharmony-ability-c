@@ -8,15 +8,21 @@ ID: `ohos.accessibility`. Execution: `AsyncBridge`. Header: `oh_ability_accessib
 
 | Action | Native request | Native response | Default timeout |
 |---|---|---|---|
+| `announce-live` | `OHAbility_AccessibilityLiveAnnouncement` | `OHAbility_AccessibilityEventAcknowledgement` | host default |
 | `get-font-scale` | `OHAbility_AccessibilityGetFontScaleRequest` | `OHAbility_AccessibilityGetFontScaleResponse` | host default |
 | `is-open-accessibility` | `OHAbility_AccessibilityIsOpenRequest` | `OHAbility_AccessibilityIsOpenResponse` | host default |
 | `is-touch-explore-enabled` | `OHAbility_AccessibilityIsTouchExploreRequest` | `OHAbility_AccessibilityIsTouchExploreResponse` | host default |
+| `observe-reduce-motion` | `OHAbility_AccessibilityMotionRequest` | `OHAbility_AccessibilityEventAcknowledgement` | host default |
+| `send-event` | `OHAbility_AccessibilitySendEventRequest` | `OHAbility_AccessibilityEventAcknowledgement` | host default |
+| `stop-observing-reduce-motion` | `OHAbility_AccessibilityMotionRequest` | `OHAbility_AccessibilityEventAcknowledgement` | host default |
 | `subscribe-state-change` | `OHAbility_AccessibilitySubscribeRequest` | `OHAbility_AccessibilitySubscribeResponse` | host default |
 | `unsubscribe-state-change` | `OHAbility_AccessibilityUnsubscribeRequest` | `OHAbility_AccessibilityUnsubscribeResponse` | host default |
 
 | Reverse event | Native request | Native response |
 |---|---|---|
 | `accessibility-state-changed` | `OHAbility_AccessibilityStateChangedEvent` | `OHAbility_AccessibilityEventAcknowledgement` |
+| `subscriptions-ready` | `OHAbility_AccessibilitySubscriptionsRequest` | `OHAbility_AccessibilitySubscriptions` |
+| `reduce-motion-changed` | `OHAbility_AccessibilityMotionState` | `OHAbility_AccessibilityEventAcknowledgement` |
 
 ## account
 
@@ -35,9 +41,18 @@ ID: `ohos.app-control`. Execution: `MainThreadSyncBridge`. Header: `oh_ability_a
 | Action | Native request | Native response | Default timeout |
 |---|---|---|---|
 | `hide-ability` | `OHAbility_HideAbilityRequest` | `OHAbility_HideAbilityResponse` | host default |
+| `restart` | `OHAbility_AppControlRestartRequest` | `OHAbility_AppControlRestartResponse` | host default |
 | `set-color-mode` | `OHAbility_SetColorModeRequest` | `OHAbility_SetColorModeResponse` | host default |
 | `show-ability` | `OHAbility_ShowAbilityRequest` | `OHAbility_ShowAbilityResponse` | host default |
 | `terminate` | `OHAbility_TerminateRequest` | `OHAbility_TerminateResponse` | host default |
+
+## audio
+
+ID: `ohos.audio`. Execution: `AsyncBridge`. Header: `oh_ability_audio_plugin.h`.
+
+| Action | Native request | Native response | Default timeout |
+|---|---|---|---|
+| `update` | `OHAbility_AudioUpdatePayload` | `OHAbility_AudioUpdateResponse` | host default |
 
 ## autostart
 
@@ -55,20 +70,6 @@ ID: `ohos.clipboard`. Execution: `AsyncBridge`. Header: `oh_ability_clipboard.h`
 
 | Action | Native request | Native response | Default timeout |
 |---|---|---|---|
-| `clear` | `OHAbility_ClipboardClearRequest` | `OHAbility_ClipboardClearResponse` | host default |
-| `read-content` | `OHAbility_ClipboardReadTextRequest` | `OHAbility_ClipboardReadContentResponse` | host default |
-| `read-records` | `OHAbility_ClipboardReadTextRequest` | `OHAbility_ClipboardReadRecordsResponse` | host default |
-| `read-text` | `OHAbility_ClipboardReadTextRequest` | `OHAbility_ClipboardReadTextResponse` | host default |
-| `write-encoded-image` | `OHAbility_ClipboardWriteEncodedImageRequest` | `OHAbility_ClipboardWriteImageResponse` | host default |
-| `write-html` | `OHAbility_ClipboardWriteHtmlRequest` | `OHAbility_ClipboardWriteHtmlResponse` | host default |
-| `write-image` | `OHAbility_ClipboardWriteImageRequest` | `OHAbility_ClipboardWriteImageResponse` | host default |
-| `write-records` | `OHAbility_ClipboardWriteRecordsRequest` | `OHAbility_ClipboardWriteTextResponse` | host default |
-| `write-text` | `OHAbility_ClipboardWriteTextRequest` | `OHAbility_ClipboardWriteTextResponse` | host default |
-| `write-uris` | `OHAbility_ClipboardWriteUrisRequest` | `OHAbility_ClipboardWriteTextResponse` | host default |
-
-| Reverse event | Native request | Native response |
-|---|---|---|
-| `changed` | `OHAbility_ClipboardChangedEvent` | `bool` |
 
 ## deep-link
 
@@ -119,7 +120,11 @@ ID: `ohos.menu`. Execution: `AsyncBridge`. Header: `oh_ability_menu.h`.
 | Action | Native request | Native response | Default timeout |
 |---|---|---|---|
 | `execute-predefined` | `OHAbility_MenuPredefinedRequest` | `OHAbility_MenuAcknowledgement` | host default |
+| `popup` | `OHAbility_MenuPopupRequest` | `OHAbility_MenuAcknowledgement` | host default |
+| `popup-commands` | `OHAbility_MenuPopupCommandsRequest` | `OHAbility_MenuAcknowledgement` | host default |
 | `popup-items` | `OHAbility_MenuPopupItemsRequest` | `OHAbility_MenuAcknowledgement` | host default |
+| `popup-menubar` | `OHAbility_MenuPopupMenubarRequest` | `OHAbility_MenuAcknowledgement` | host default |
+| `set-menubar` | `OHAbility_MenuSetMenubarRequest` | `OHAbility_MenuAcknowledgement` | host default |
 | `set-menubar-items` | `OHAbility_MenuSetMenubarItemsRequest` | `OHAbility_MenuAcknowledgement` | host default |
 | `set-menubar-visible` | `OHAbility_MenuSetVisibleRequest` | `OHAbility_MenuAcknowledgement` | host default |
 
@@ -168,10 +173,12 @@ ID: `ohos.statusbar`. Execution: `AsyncBridge`. Header: `oh_ability_statusbar.h`
 
 | Action | Native request | Native response | Default timeout |
 |---|---|---|---|
+| `add` | `OHAbility_StatusBarAddRequest` | `OHAbility_StatusBarAcknowledgement` | host default |
 | `add-items` | `OHAbility_StatusBarAddItemsRequest` | `OHAbility_StatusBarAcknowledgement` | host default |
 | `execute-predefined` | `OHAbility_StatusBarPredefinedRequest` | `OHAbility_StatusBarAcknowledgement` | host default |
 | `remove` | `OHAbility_StatusBarRemoveRequest` | `OHAbility_StatusBarAcknowledgement` | host default |
 | `update-icon` | `OHAbility_StatusBarUpdateIconRequest` | `OHAbility_StatusBarAcknowledgement` | host default |
+| `update-menu` | `OHAbility_StatusBarUpdateMenuRequest` | `OHAbility_StatusBarAcknowledgement` | host default |
 | `update-menu-items` | `OHAbility_StatusBarUpdateMenuItemsRequest` | `OHAbility_StatusBarAcknowledgement` | host default |
 | `update-tips` | `OHAbility_StatusBarUpdateTipsRequest` | `OHAbility_StatusBarAcknowledgement` | host default |
 
@@ -221,14 +228,20 @@ ID: `ohos.webview`. Execution: `AsyncBridge`. Header: `oh_ability_webview.h`.
 
 | Action | Native request | Native response | Default timeout |
 |---|---|---|---|
+| `can-go-back` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewBooleanResponse` | host default |
+| `can-go-forward` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewBooleanResponse` | host default |
 | `capture-webview` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewCaptureResponse` | 60s |
 | `clear-all-browsing-data` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
+| `configure-native` | `OHAbility_NativeWebviewSettings` | `OHAbility_WebviewAcknowledgement` | host default |
 | `cookies-with-url` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewStringResponse` | host default |
 | `create` | `OHAbility_WebviewCreateRequest` | `OHAbility_WebviewCreateResponse` | host default |
+| `create-native` | `OHAbility_WebviewNativeCreateRequest` | `OHAbility_WebviewCreateResponse` | host default |
 | `create-pdf` | `OHAbility_WebviewPrintRequest` | `OHAbility_WebviewPrintResponse` | host default |
 | `evaluate-script` | `OHAbility_WebviewScriptRequest` | `OHAbility_WebviewScriptResponse` | host default |
 | `focus` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `get-url` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewStringResponse` | host default |
+| `go-back` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
+| `go-forward` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `load-html` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `load-url` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `pick-color` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewPickColorResponse` | 60s |
@@ -243,6 +256,8 @@ ID: `ohos.webview`. Execution: `AsyncBridge`. Header: `oh_ability_webview.h`.
 | `set-visible` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `set-web-debugging-access` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `set-zoom` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
+| `stop-loading` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
+| `update-document-options` | `OHAbility_WebviewDocumentOptionsRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `web-page-snapshot` | `OHAbility_WebviewSnapshotRequest` | `OHAbility_WebviewSnapshotResponse` | 60s |
 
 | Reverse event | Native request | Native response |
@@ -250,6 +265,9 @@ ID: `ohos.webview`. Execution: `AsyncBridge`. Header: `oh_ability_webview.h`.
 | `seal-engine-schemes` | `OHAbility_WebviewEngineLifecycleEvent` | `OHAbility_WebviewEngineLifecycleResponse` |
 | `before-engine-init` | `OHAbility_WebviewEngineLifecycleEvent` | `OHAbility_WebviewEngineLifecycleResponse` |
 | `engine-initialized` | `OHAbility_WebviewEngineLifecycleEvent` | `OHAbility_WebviewEngineLifecycleResponse` |
+| `native-controller-attached` | `OHAbility_NativeWebviewControllerEvent` | `OHAbility_WebviewEventAcknowledgement` |
+| `native-controller-removed` | `OHAbility_NativeWebviewControllerEvent` | `OHAbility_WebviewEventAcknowledgement` |
+| `native-event` | `OHAbility_NativeWebviewEvent` | `OHAbility_WebviewEventAcknowledgement` |
 | `controller-attached` | `OHAbility_WebviewControllerEvent` | `OHAbility_WebviewEventAcknowledgement` |
 | `controller-removed` | `OHAbility_WebviewControllerEvent` | `OHAbility_WebviewEventAcknowledgement` |
 | `navigation-request` | `OHAbility_WebviewNavigationRequest` | `OHAbility_WebviewNavigationResponse` |
@@ -300,6 +318,7 @@ ID: `ohos.window`. Execution: `AsyncBridge`. Header: `oh_ability_window.h`.
 | `set-ime-position` | `OHAbility_ImePositionRequest` | `OHAbility_ImePositionResponse` | host default |
 | `set-keep-screen-on` | `OHAbility_WindowKeepScreenOnRequest` | `OHAbility_WindowAcknowledgement` | host default |
 | `set-limits` | `OHAbility_WindowLimitsRequest` | `OHAbility_WindowAcknowledgement` | host default |
+| `set-status-bar` | `OHAbility_WindowStatusBarRequest` | `OHAbility_WindowAcknowledgement` | host default |
 | `set-title` | `OHAbility_WindowTitleRequest` | `OHAbility_WindowAcknowledgement` | host default |
 | `set-topmost` | `OHAbility_WindowTopmostRequest` | `OHAbility_WindowAcknowledgement` | host default |
 | `set-touchable` | `OHAbility_WindowTouchableRequest` | `OHAbility_WindowAcknowledgement` | host default |

@@ -26,6 +26,8 @@ struct OHAbility_FileDialogOptions {
     bool has_suggested_name;
     const char *suggested_name;
     OHAbility_FileDialogFilterList filters;
+    bool has_parent_window_id;
+    int64_t parent_window_id;
 };
 struct OHAbility_FileDialogResponse {
     OHAbility_StringList files;

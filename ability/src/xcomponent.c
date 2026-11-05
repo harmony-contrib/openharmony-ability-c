@@ -433,6 +433,13 @@ napi_value oh_napi_render(napi_env env, napi_callback_info info) {
     g_oh_state.mount_generation++;
     oh_state_unlock();
 
+#ifdef __OHOS__
+    if (oh_drag_attach(node, node_api) || oh_accessibility_attach(node)) {
+        oh_xc_dispose();
+        napi_throw_error(env, "oh_ability/node", "failed to attach native drag/accessibility");
+        return NULL;
+    }
+#endif
     if (OH_ArkUI_NodeContent_AddNode(slot_handle, node) != 0) {
         oh_xc_dispose();
         napi_throw_error(env, "oh_ability/node", "failed to mount the XComponent node");
@@ -458,6 +465,10 @@ void oh_xc_dispose(void) {
     if (node != NULL) {
         if (hooks.before_render_detach != NULL)
             hooks.before_render_detach(env, hooks_data);
+#ifdef __OHOS__
+        oh_drag_detach(node);
+        oh_accessibility_detach();
+#endif
         /* SurfaceDestroyed must run while this component is still current. */
         if (slot != NULL)
             OH_ArkUI_NodeContent_RemoveNode(slot, node);
@@ -500,3 +511,10 @@ napi_value oh_napi_dispose_all_renders(napi_env env, napi_callback_info info) {
     napi_get_undefined(env, &value);
     return value;
 }
+
+#ifdef __OHOS__
+int oh_xc_accessibility_provider(ArkUI_AccessibilityProvider **provider) {
+    OH_NativeXComponent *component = oh_xc_current_component();
+    return component ? OH_NativeXComponent_GetNativeAccessibilityProvider(component, provider) : -1;
+}
+#endif

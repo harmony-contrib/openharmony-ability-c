@@ -167,6 +167,14 @@ int oh_bridge_validate_env(napi_env env);
 
 void oh_session_dispose(void);
 void oh_xc_dispose(void);
+#ifdef __OHOS__
+int oh_drag_attach(ArkUI_NodeHandle node, ArkUI_NativeNodeAPI_1 *api);
+void oh_drag_detach(ArkUI_NodeHandle node);
+typedef struct ArkUI_AccessibilityProvider ArkUI_AccessibilityProvider;
+int oh_xc_accessibility_provider(ArkUI_AccessibilityProvider **provider);
+int oh_accessibility_attach(ArkUI_NodeHandle node);
+void oh_accessibility_detach(void);
+#endif
 napi_value oh_napi_dispose_bridge(napi_env env, napi_callback_info info);
 napi_value oh_napi_dispose_render(napi_env env, napi_callback_info info);
 napi_value oh_napi_dispose_all_renders(napi_env env, napi_callback_info info);

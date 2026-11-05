@@ -1,0 +1,248 @@
+{
+  "menu": {
+    "objects": {
+      "MenuPopupItemsRequest": {
+        "fields": [
+          {
+            "name": "items",
+            "js_name": "items",
+            "rust_type": "Vec<MenuItemData>"
+          },
+          {
+            "name": "x",
+            "js_name": "x",
+            "rust_type": "Option<f64>"
+          },
+          {
+            "name": "y",
+            "js_name": "y",
+            "rust_type": "Option<f64>"
+          },
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "MenuSetMenubarItemsRequest": {
+        "fields": [
+          {
+            "name": "items",
+            "js_name": "items",
+            "rust_type": "Vec<MenuItemData>"
+          },
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "String"
+          }
+        ]
+      }
+    },
+    "type_names": {
+      "MenuPopupItemsRequest": "ohos.menu.PopupItemsRequest",
+      "MenuSetMenubarItemsRequest": "ohos.menu.SetMenubarItemsRequest"
+    },
+    "routes": [
+      {
+        "action": "popup-items",
+        "request": "MenuPopupItemsRequest",
+        "response": "MenuAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "set-menubar-items",
+        "request": "MenuSetMenubarItemsRequest",
+        "response": "MenuAcknowledgement",
+        "timeout_ms": 0
+      }
+    ]
+  },
+  "statusbar": {
+    "objects": {
+      "StatusBarAddItemsRequest": {
+        "fields": [
+          {
+            "name": "white_icon",
+            "js_name": "whiteIcon",
+            "rust_type": "Option<Vec<u8>>"
+          },
+          {
+            "name": "black_icon",
+            "js_name": "blackIcon",
+            "rust_type": "Option<Vec<u8>>"
+          },
+          {
+            "name": "icon_size",
+            "js_name": "iconSize",
+            "rust_type": "u32"
+          },
+          {
+            "name": "ability_name",
+            "js_name": "abilityName",
+            "rust_type": "String"
+          },
+          {
+            "name": "title",
+            "js_name": "title",
+            "rust_type": "String"
+          },
+          {
+            "name": "height",
+            "js_name": "height",
+            "rust_type": "u32"
+          },
+          {
+            "name": "module_name",
+            "js_name": "moduleName",
+            "rust_type": "Option<String>"
+          },
+          {
+            "name": "loading_status",
+            "js_name": "loadingStatus",
+            "rust_type": "Option<bool>"
+          },
+          {
+            "name": "menu_groups",
+            "js_name": "menuGroups",
+            "rust_type": "Option<Vec<Vec<StatusBarMenuItemData>>>"
+          },
+          {
+            "name": "hover_tips",
+            "js_name": "hoverTips",
+            "rust_type": "Option<String>"
+          }
+        ]
+      },
+      "StatusBarMenuActionData": {
+        "fields": [
+          {
+            "name": "ability_name",
+            "js_name": "abilityName",
+            "rust_type": "String"
+          },
+          {
+            "name": "module_name",
+            "js_name": "moduleName",
+            "rust_type": "Option<String>"
+          },
+          {
+            "name": "menu_code",
+            "js_name": "menuCode",
+            "rust_type": "Option<String>"
+          },
+          {
+            "name": "notify_only",
+            "js_name": "notifyOnly",
+            "rust_type": "Option<bool>"
+          }
+        ]
+      },
+      "StatusBarMenuItemData": {
+        "fields": [
+          {
+            "name": "title",
+            "js_name": "title",
+            "rust_type": "String"
+          },
+          {
+            "name": "menu_code",
+            "js_name": "menuCode",
+            "rust_type": "Option<String>"
+          },
+          {
+            "name": "sub_menu",
+            "js_name": "subMenu",
+            "rust_type": "Option<Vec<StatusBarSubMenuItemData>>"
+          },
+          {
+            "name": "menu_action",
+            "js_name": "menuAction",
+            "rust_type": "Option<StatusBarMenuActionData>"
+          },
+          {
+            "name": "options",
+            "js_name": "options",
+            "rust_type": "Option<StatusBarMenuOptionsData>"
+          }
+        ]
+      },
+      "StatusBarMenuOptionsData": {
+        "fields": [
+          {
+            "name": "selected",
+            "js_name": "selected",
+            "rust_type": "Option<bool>"
+          },
+          {
+            "name": "icon_rgba",
+            "js_name": "iconRgba",
+            "rust_type": "Option<Vec<u8>>"
+          },
+          {
+            "name": "icon_width",
+            "js_name": "iconWidth",
+            "rust_type": "Option<u32>"
+          },
+          {
+            "name": "icon_height",
+            "js_name": "iconHeight",
+            "rust_type": "Option<u32>"
+          }
+        ]
+      },
+      "StatusBarSubMenuItemData": {
+        "fields": [
+          {
+            "name": "sub_title",
+            "js_name": "subTitle",
+            "rust_type": "String"
+          },
+          {
+            "name": "menu_code",
+            "js_name": "menuCode",
+            "rust_type": "Option<String>"
+          },
+          {
+            "name": "menu_action",
+            "js_name": "menuAction",
+            "rust_type": "StatusBarMenuActionData"
+          },
+          {
+            "name": "options",
+            "js_name": "options",
+            "rust_type": "Option<StatusBarMenuOptionsData>"
+          }
+        ]
+      },
+      "StatusBarUpdateMenuItemsRequest": {
+        "fields": [
+          {
+            "name": "menu_groups",
+            "js_name": "menuGroups",
+            "rust_type": "Vec<Vec<StatusBarMenuItemData>>"
+          }
+        ]
+      }
+    },
+    "type_names": {
+      "StatusBarAddItemsRequest": "ohos.statusbar.AddItemsRequest",
+      "StatusBarUpdateMenuItemsRequest": "ohos.statusbar.UpdateMenuItemsRequest"
+    },
+    "routes": [
+      {
+        "action": "add-items",
+        "request": "StatusBarAddItemsRequest",
+        "response": "StatusBarAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "update-menu-items",
+        "request": "StatusBarUpdateMenuItemsRequest",
+        "response": "StatusBarAcknowledgement",
+        "timeout_ms": 0
+      }
+    ]
+  }
+}

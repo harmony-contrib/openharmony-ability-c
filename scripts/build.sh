@@ -66,7 +66,7 @@ SOURCE_DIR="$PROJECT_DIR"
 if [[ "$EXAMPLE" == sdl3-ohos || "$EXAMPLE" == plugins ]]; then SOURCE_DIR="$PROJECT_DIR/example/$EXAMPLE/entry/src/main/cpp"; fi
 "$CMAKE" -S "$SOURCE_DIR" -B "$BUILD_DIR" -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="$SDK_NATIVE/build/cmake/ohos.toolchain.cmake" \
-  -DOHOS_ARCH="$ARCH" -DCMAKE_BUILD_TYPE=Debug "${EXAMPLE_OPTIONS[@]}" "${CMAKE_OPTIONS[@]}"
+  -DOHOS_ARCH="$ARCH" -DCMAKE_BUILD_TYPE=Debug ${EXAMPLE_OPTIONS[@]+"${EXAMPLE_OPTIONS[@]}"} "${CMAKE_OPTIONS[@]}"
 "$CMAKE" --build "$BUILD_DIR" --parallel
 LIBRARY="$BUILD_DIR/example/$EXAMPLE/lib$MODULE.so"
 if [[ "$EXAMPLE" == sdl3-ohos || "$EXAMPLE" == plugins ]]; then LIBRARY="$BUILD_DIR/lib$MODULE.so"; fi

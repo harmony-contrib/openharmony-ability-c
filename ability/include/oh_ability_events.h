@@ -291,11 +291,28 @@ typedef enum OHAbility_EventKind {
     OH_ABILITY_EVENT_SURFACE_POSITION_CHANGED,
     OH_ABILITY_EVENT_BACK_PRESS,
     OH_ABILITY_EVENT_WINDOW_STATUS_CHANGE,
+    OH_ABILITY_EVENT_DRAG_ENTER,
+    OH_ABILITY_EVENT_DRAG_MOVE,
+    OH_ABILITY_EVENT_DRAG_LEAVE,
+    OH_ABILITY_EVENT_DRAG_DROP,
+    OH_ABILITY_EVENT_DRAG_END,
+    OH_ABILITY_EVENT_ACCESSIBILITY_ACTION,
 } OHAbility_EventKind;
 
 typedef struct OHAbility_Event {
     OHAbility_EventKind kind;
     union {
+        struct {
+            float x, y; /* window coordinates in px, as reported by ArkUI */
+            const char *text;
+            const char *uris_newline;
+            int32_t operation, result;
+        } drag;
+        struct {
+            int64_t node_id;
+            int32_t action;
+            const char *argument;
+        } accessibility_action;
         struct {
             uint32_t window_id;
             int32_t status;

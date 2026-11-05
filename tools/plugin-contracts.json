@@ -52,6 +52,57 @@
           }
         ]
       },
+      "AccessibilityLiveAnnouncement": {
+        "fields": [
+          {
+            "name": "text",
+            "js_name": "text",
+            "rust_type": "String"
+          },
+          {
+            "name": "assertive",
+            "js_name": "assertive",
+            "rust_type": "bool"
+          }
+        ]
+      },
+      "AccessibilityMotionRequest": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "AccessibilityMotionState": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          },
+          {
+            "name": "enabled",
+            "js_name": "enabled",
+            "rust_type": "bool"
+          }
+        ]
+      },
+      "AccessibilitySendEventRequest": {
+        "fields": [
+          {
+            "name": "announcement",
+            "js_name": "announcement",
+            "rust_type": "Option<String>"
+          },
+          {
+            "name": "element_id",
+            "js_name": "elementId",
+            "rust_type": "Option<i32>"
+          }
+        ]
+      },
       "AccessibilityStateChangedEvent": {
         "fields": [
           {
@@ -72,6 +123,23 @@
             "rust_type": "bool"
           }
         ]
+      },
+      "AccessibilitySubscriptions": {
+        "fields": [
+          {
+            "name": "screen_reader",
+            "js_name": "screenReader",
+            "rust_type": "bool"
+          },
+          {
+            "name": "motion_ids",
+            "js_name": "motionIds",
+            "rust_type": "Vec<String>"
+          }
+        ]
+      },
+      "AccessibilitySubscriptionsRequest": {
+        "fields": []
       },
       "AccessibilityUnsubscribeRequest": {
         "fields": []
@@ -94,13 +162,29 @@
       "AccessibilityIsOpenResponse": "ohos.accessibility.IsOpenAccessibilityResponse",
       "AccessibilityIsTouchExploreRequest": "ohos.accessibility.IsTouchExploreRequest",
       "AccessibilityIsTouchExploreResponse": "ohos.accessibility.IsTouchExploreResponse",
+      "AccessibilityLiveAnnouncement": "ohos.accessibility.LiveAnnouncement",
+      "AccessibilityMotionRequest": "ohos.accessibility.MotionRequest",
+      "AccessibilityMotionState": "ohos.accessibility.MotionState",
+      "AccessibilitySendEventRequest": "ohos.accessibility.SendEventRequest",
       "AccessibilityStateChangedEvent": "ohos.accessibility.StateChangedEvent",
       "AccessibilitySubscribeRequest": "ohos.accessibility.SubscribeRequest",
       "AccessibilitySubscribeResponse": "ohos.accessibility.SubscribeResponse",
+      "AccessibilitySubscriptions": "ohos.accessibility.Subscriptions",
+      "AccessibilitySubscriptionsRequest": "ohos.accessibility.SubscriptionsRequest",
       "AccessibilityUnsubscribeRequest": "ohos.accessibility.UnsubscribeRequest",
       "AccessibilityUnsubscribeResponse": "ohos.accessibility.UnsubscribeResponse"
     },
     "calls": [
+      {
+        "method": "call",
+        "action": "send-event",
+        "types": []
+      },
+      {
+        "method": "call",
+        "action": "announce-live",
+        "types": []
+      },
       {
         "method": "call",
         "action": "get-font-scale",
@@ -144,6 +228,12 @@
     ],
     "routes": [
       {
+        "action": "announce-live",
+        "request": "AccessibilityLiveAnnouncement",
+        "response": "AccessibilityEventAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
         "action": "get-font-scale",
         "request": "AccessibilityGetFontScaleRequest",
         "response": "AccessibilityGetFontScaleResponse",
@@ -159,6 +249,24 @@
         "action": "is-touch-explore-enabled",
         "request": "AccessibilityIsTouchExploreRequest",
         "response": "AccessibilityIsTouchExploreResponse",
+        "timeout_ms": 0
+      },
+      {
+        "action": "observe-reduce-motion",
+        "request": "AccessibilityMotionRequest",
+        "response": "AccessibilityEventAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "send-event",
+        "request": "AccessibilitySendEventRequest",
+        "response": "AccessibilityEventAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "stop-observing-reduce-motion",
+        "request": "AccessibilityMotionRequest",
+        "response": "AccessibilityEventAcknowledgement",
         "timeout_ms": 0
       },
       {
@@ -178,6 +286,16 @@
       {
         "event": "accessibility-state-changed",
         "request": "AccessibilityStateChangedEvent",
+        "response": "AccessibilityEventAcknowledgement"
+      },
+      {
+        "event": "subscriptions-ready",
+        "request": "AccessibilitySubscriptionsRequest",
+        "response": "AccessibilitySubscriptions"
+      },
+      {
+        "event": "reduce-motion-changed",
+        "request": "AccessibilityMotionState",
         "response": "AccessibilityEventAcknowledgement"
       }
     ]
@@ -366,6 +484,18 @@
             "rust_type": "bool"
           }
         ]
+      },
+      "AppControlRestartRequest": {
+        "fields": []
+      },
+      "AppControlRestartResponse": {
+        "fields": [
+          {
+            "name": "accepted",
+            "js_name": "accepted",
+            "rust_type": "bool"
+          }
+        ]
       }
     },
     "type_names": {
@@ -376,9 +506,20 @@
       "ShowAbilityRequest": "ohos.app_control.ShowAbilityRequest",
       "ShowAbilityResponse": "ohos.app_control.ShowAbilityResponse",
       "TerminateRequest": "ohos.app_control.TerminateRequest",
-      "TerminateResponse": "ohos.app_control.TerminateResponse"
+      "TerminateResponse": "ohos.app_control.TerminateResponse",
+      "AppControlRestartRequest": "ohos.app_control.RestartRequest",
+      "AppControlRestartResponse": "ohos.app_control.RestartResponse"
     },
     "calls": [
+      {
+        "method": "call_sync",
+        "action": "restart",
+        "types": [
+          "AppControlBridgePlugin",
+          "AppControlRestartRequest",
+          "AppControlRestartResponse"
+        ]
+      },
       {
         "method": "call_sync",
         "action": "terminate",
@@ -424,6 +565,12 @@
         "timeout_ms": 0
       },
       {
+        "action": "restart",
+        "request": "AppControlRestartRequest",
+        "response": "AppControlRestartResponse",
+        "timeout_ms": 0
+      },
+      {
         "action": "set-color-mode",
         "request": "SetColorModeRequest",
         "response": "SetColorModeResponse",
@@ -439,6 +586,93 @@
         "action": "terminate",
         "request": "TerminateRequest",
         "response": "TerminateResponse",
+        "timeout_ms": 0
+      }
+    ],
+    "events": []
+  },
+  {
+    "name": "audio",
+    "id": "ohos.audio",
+    "mode": "AsyncBridge",
+    "requires": [
+      "Ability"
+    ],
+    "objects": {
+      "AudioUpdatePayload": {
+        "fields": [
+          {
+            "name": "player",
+            "js_name": "player",
+            "rust_type": "String"
+          },
+          {
+            "name": "source_fd",
+            "js_name": "sourceFd",
+            "rust_type": "Option<i32>"
+          },
+          {
+            "name": "replace",
+            "js_name": "replace",
+            "rust_type": "bool"
+          },
+          {
+            "name": "release",
+            "js_name": "release",
+            "rust_type": "bool"
+          },
+          {
+            "name": "play",
+            "js_name": "play",
+            "rust_type": "bool"
+          },
+          {
+            "name": "volume",
+            "js_name": "volume",
+            "rust_type": "f64"
+          },
+          {
+            "name": "report_errors",
+            "js_name": "reportErrors",
+            "rust_type": "bool"
+          },
+          {
+            "name": "label",
+            "js_name": "label",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "AudioUpdateResponse": {
+        "fields": [
+          {
+            "name": "accepted",
+            "js_name": "accepted",
+            "rust_type": "bool"
+          }
+        ]
+      }
+    },
+    "type_names": {
+      "AudioUpdatePayload": "ohos.audio.UpdateRequest",
+      "AudioUpdateResponse": "ohos.audio.UpdateResponse"
+    },
+    "calls": [
+      {
+        "method": "call_async",
+        "action": "update",
+        "types": [
+          "AudioBridgePlugin",
+          "_",
+          "_"
+        ]
+      }
+    ],
+    "routes": [
+      {
+        "action": "update",
+        "request": "AudioUpdatePayload",
+        "response": "AudioUpdateResponse",
         "timeout_ms": 0
       }
     ],
@@ -543,18 +777,17 @@
       "Ability"
     ],
     "objects": {
-      "ClipboardChangedEvent": {
-        "fields": []
-      },
-      "ClipboardClearRequest": {
-        "fields": []
-      },
-      "ClipboardClearResponse": {
+      "ClipboardMimeContent": {
         "fields": [
           {
-            "name": "accepted",
-            "js_name": "accepted",
-            "rust_type": "bool"
+            "name": "mime",
+            "js_name": "mime",
+            "rust_type": "String"
+          },
+          {
+            "name": "data",
+            "js_name": "data",
+            "rust_type": "Vec<u8>"
           }
         ]
       },
@@ -577,24 +810,17 @@
           }
         ]
       },
-      "ClipboardReadRecordsResponse": {
+      "ClipboardReadMimeResponse": {
         "fields": [
           {
-            "name": "records",
-            "js_name": "records",
-            "rust_type": "Vec<ClipboardRecord>"
-          }
-        ]
-      },
-      "ClipboardReadTextRequest": {
-        "fields": []
-      },
-      "ClipboardReadTextResponse": {
-        "fields": [
+            "name": "contents",
+            "js_name": "contents",
+            "rust_type": "Vec<ClipboardMimeContent>"
+          },
           {
-            "name": "text",
-            "js_name": "text",
-            "rust_type": "Option<String>"
+            "name": "available",
+            "js_name": "available",
+            "rust_type": "Vec<String>"
           }
         ]
       },
@@ -621,269 +847,17 @@
             "rust_type": "Option<String>"
           }
         ]
-      },
-      "ClipboardWriteEncodedImageRequest": {
-        "fields": [
-          {
-            "name": "bytes",
-            "js_name": "bytes",
-            "rust_type": "Vec<u8>"
-          }
-        ]
-      },
-      "ClipboardWriteHtmlRequest": {
-        "fields": [
-          {
-            "name": "html",
-            "js_name": "html",
-            "rust_type": "String"
-          }
-        ]
-      },
-      "ClipboardWriteHtmlResponse": {
-        "fields": [
-          {
-            "name": "accepted",
-            "js_name": "accepted",
-            "rust_type": "bool"
-          }
-        ]
-      },
-      "ClipboardWriteImageRequest": {
-        "fields": [
-          {
-            "name": "rgba",
-            "js_name": "rgba",
-            "rust_type": "Vec<u8>"
-          },
-          {
-            "name": "width",
-            "js_name": "width",
-            "rust_type": "u32"
-          },
-          {
-            "name": "height",
-            "js_name": "height",
-            "rust_type": "u32"
-          }
-        ]
-      },
-      "ClipboardWriteImageResponse": {
-        "fields": [
-          {
-            "name": "accepted",
-            "js_name": "accepted",
-            "rust_type": "bool"
-          }
-        ]
-      },
-      "ClipboardWriteRecordsRequest": {
-        "fields": [
-          {
-            "name": "records",
-            "js_name": "records",
-            "rust_type": "Vec<ClipboardRecord>"
-          }
-        ]
-      },
-      "ClipboardWriteTextRequest": {
-        "fields": [
-          {
-            "name": "text",
-            "js_name": "text",
-            "rust_type": "String"
-          }
-        ]
-      },
-      "ClipboardWriteTextResponse": {
-        "fields": [
-          {
-            "name": "accepted",
-            "js_name": "accepted",
-            "rust_type": "bool"
-          }
-        ]
-      },
-      "ClipboardWriteUrisRequest": {
-        "fields": [
-          {
-            "name": "uris",
-            "js_name": "uris",
-            "rust_type": "Vec<String>"
-          }
-        ]
       }
     },
     "type_names": {
-      "ClipboardChangedEvent": "ohos.clipboard.ChangedEvent",
-      "ClipboardClearRequest": "ohos.clipboard.ClearRequest",
-      "ClipboardClearResponse": "ohos.clipboard.ClearResponse",
+      "ClipboardMimeContent": "ohos.clipboard.MimeContent",
       "ClipboardReadContentResponse": "ohos.clipboard.ReadContentResponse",
-      "ClipboardReadRecordsResponse": "ohos.clipboard.ReadRecordsResponse",
-      "ClipboardReadTextRequest": "ohos.clipboard.ReadTextRequest",
-      "ClipboardReadTextResponse": "ohos.clipboard.ReadTextResponse",
-      "ClipboardRecord": "ohos.clipboard.Record",
-      "ClipboardWriteEncodedImageRequest": "ohos.clipboard.WriteEncodedImageRequest",
-      "ClipboardWriteHtmlRequest": "ohos.clipboard.WriteHtmlRequest",
-      "ClipboardWriteHtmlResponse": "ohos.clipboard.WriteHtmlResponse",
-      "ClipboardWriteImageRequest": "ohos.clipboard.WriteImageRequest",
-      "ClipboardWriteImageResponse": "ohos.clipboard.WriteImageResponse",
-      "ClipboardWriteRecordsRequest": "ohos.clipboard.WriteRecordsRequest",
-      "ClipboardWriteTextRequest": "ohos.clipboard.WriteTextRequest",
-      "ClipboardWriteTextResponse": "ohos.clipboard.WriteTextResponse",
-      "ClipboardWriteUrisRequest": "ohos.clipboard.WriteUrisRequest"
+      "ClipboardReadMimeResponse": "ohos.clipboard.ReadMimeResponse",
+      "ClipboardRecord": "ohos.clipboard.Record"
     },
-    "calls": [
-      {
-        "method": "call",
-        "action": "read-records",
-        "types": [
-          "ClipboardReadTextRequest",
-          "ClipboardReadRecordsResponse"
-        ]
-      },
-      {
-        "method": "call",
-        "action": "write-records",
-        "types": [
-          "ClipboardWriteRecordsRequest",
-          "ClipboardWriteTextResponse"
-        ]
-      },
-      {
-        "method": "call",
-        "action": "read-text",
-        "types": [
-          "ClipboardReadTextRequest",
-          "ClipboardReadTextResponse"
-        ]
-      },
-      {
-        "method": "call",
-        "action": "read-content",
-        "types": [
-          "ClipboardReadTextRequest",
-          "ClipboardReadContentResponse"
-        ]
-      },
-      {
-        "method": "call",
-        "action": "write-encoded-image",
-        "types": [
-          "ClipboardWriteEncodedImageRequest",
-          "ClipboardWriteImageResponse"
-        ]
-      },
-      {
-        "method": "call",
-        "action": "write-uris",
-        "types": [
-          "ClipboardWriteUrisRequest",
-          "ClipboardWriteTextResponse"
-        ]
-      },
-      {
-        "method": "call",
-        "action": "write-text",
-        "types": [
-          "ClipboardWriteTextRequest",
-          "ClipboardWriteTextResponse"
-        ]
-      },
-      {
-        "method": "call",
-        "action": "write-image",
-        "types": [
-          "ClipboardWriteImageRequest",
-          "ClipboardWriteImageResponse"
-        ]
-      },
-      {
-        "method": "call",
-        "action": "write-html",
-        "types": [
-          "ClipboardWriteHtmlRequest",
-          "ClipboardWriteHtmlResponse"
-        ]
-      },
-      {
-        "method": "call",
-        "action": "clear",
-        "types": [
-          "ClipboardClearRequest",
-          "ClipboardClearResponse"
-        ]
-      }
-    ],
-    "routes": [
-      {
-        "action": "clear",
-        "request": "ClipboardClearRequest",
-        "response": "ClipboardClearResponse",
-        "timeout_ms": 0
-      },
-      {
-        "action": "read-content",
-        "request": "ClipboardReadTextRequest",
-        "response": "ClipboardReadContentResponse",
-        "timeout_ms": 0
-      },
-      {
-        "action": "read-records",
-        "request": "ClipboardReadTextRequest",
-        "response": "ClipboardReadRecordsResponse",
-        "timeout_ms": 0
-      },
-      {
-        "action": "read-text",
-        "request": "ClipboardReadTextRequest",
-        "response": "ClipboardReadTextResponse",
-        "timeout_ms": 0
-      },
-      {
-        "action": "write-encoded-image",
-        "request": "ClipboardWriteEncodedImageRequest",
-        "response": "ClipboardWriteImageResponse",
-        "timeout_ms": 0
-      },
-      {
-        "action": "write-html",
-        "request": "ClipboardWriteHtmlRequest",
-        "response": "ClipboardWriteHtmlResponse",
-        "timeout_ms": 0
-      },
-      {
-        "action": "write-image",
-        "request": "ClipboardWriteImageRequest",
-        "response": "ClipboardWriteImageResponse",
-        "timeout_ms": 0
-      },
-      {
-        "action": "write-records",
-        "request": "ClipboardWriteRecordsRequest",
-        "response": "ClipboardWriteTextResponse",
-        "timeout_ms": 0
-      },
-      {
-        "action": "write-text",
-        "request": "ClipboardWriteTextRequest",
-        "response": "ClipboardWriteTextResponse",
-        "timeout_ms": 0
-      },
-      {
-        "action": "write-uris",
-        "request": "ClipboardWriteUrisRequest",
-        "response": "ClipboardWriteTextResponse",
-        "timeout_ms": 0
-      }
-    ],
-    "events": [
-      {
-        "event": "changed",
-        "request": "ClipboardChangedEvent",
-        "response": "bool"
-      }
-    ]
+    "calls": [],
+    "routes": [],
+    "events": []
   },
   {
     "name": "continuation",
@@ -1129,6 +1103,11 @@
             "name": "filters",
             "js_name": "filters",
             "rust_type": "Vec<FileDialogFilter>"
+          },
+          {
+            "name": "parent_window_id",
+            "js_name": "parentWindowId",
+            "rust_type": "Option<i64>"
           }
         ]
       },
@@ -1372,6 +1351,25 @@
           }
         ]
       },
+      "MenuCommandItem": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          },
+          {
+            "name": "text",
+            "js_name": "text",
+            "rust_type": "String"
+          },
+          {
+            "name": "enabled",
+            "js_name": "enabled",
+            "rust_type": "bool"
+          }
+        ]
+      },
       "MenuItemData": {
         "fields": [
           {
@@ -1398,6 +1396,11 @@
             "name": "accelerator",
             "js_name": "accelerator",
             "rust_type": "Option<String>"
+          },
+          {
+            "name": "accelerator_display_only",
+            "js_name": "acceleratorDisplayOnly",
+            "rust_type": "Option<bool>"
           },
           {
             "name": "predefined_type",
@@ -1440,12 +1443,70 @@
           }
         ]
       },
-      "MenuPopupItemsRequest": {
+      "MenuPopupCommandsRequest": {
         "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "String"
+          },
           {
             "name": "items",
             "js_name": "items",
-            "rust_type": "Vec<MenuItemData>"
+            "rust_type": "Vec<MenuCommandItem>"
+          },
+          {
+            "name": "x",
+            "js_name": "x",
+            "rust_type": "f64"
+          },
+          {
+            "name": "y",
+            "js_name": "y",
+            "rust_type": "f64"
+          },
+          {
+            "name": "restore_focus_id",
+            "js_name": "restoreFocusId",
+            "rust_type": "Option<String>"
+          }
+        ]
+      },
+      "MenuPopupMenubarRequest": {
+        "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "String"
+          },
+          {
+            "name": "menu_name",
+            "js_name": "menuName",
+            "rust_type": "Option<String>"
+          },
+          {
+            "name": "x",
+            "js_name": "x",
+            "rust_type": "f64"
+          },
+          {
+            "name": "y",
+            "js_name": "y",
+            "rust_type": "f64"
+          },
+          {
+            "name": "restore_focus_id",
+            "js_name": "restoreFocusId",
+            "rust_type": "Option<String>"
+          }
+        ]
+      },
+      "MenuPopupRequest": {
+        "fields": [
+          {
+            "name": "json_data",
+            "js_name": "jsonData",
+            "rust_type": "String"
           },
           {
             "name": "x",
@@ -1478,12 +1539,12 @@
           }
         ]
       },
-      "MenuSetMenubarItemsRequest": {
+      "MenuSetMenubarRequest": {
         "fields": [
           {
-            "name": "items",
-            "js_name": "items",
-            "rust_type": "Vec<MenuItemData>"
+            "name": "json_data",
+            "js_name": "jsonData",
+            "rust_type": "String"
           },
           {
             "name": "window_id",
@@ -1505,31 +1566,90 @@
             "rust_type": "String"
           }
         ]
+      },
+      "MenuPopupItemsRequest": {
+        "fields": [
+          {
+            "name": "items",
+            "js_name": "items",
+            "rust_type": "Vec<MenuItemData>"
+          },
+          {
+            "name": "x",
+            "js_name": "x",
+            "rust_type": "Option<f64>"
+          },
+          {
+            "name": "y",
+            "js_name": "y",
+            "rust_type": "Option<f64>"
+          },
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "MenuSetMenubarItemsRequest": {
+        "fields": [
+          {
+            "name": "items",
+            "js_name": "items",
+            "rust_type": "Vec<MenuItemData>"
+          },
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "String"
+          }
+        ]
       }
     },
     "type_names": {
       "MenuAcknowledgement": "ohos.menu.Acknowledgement",
       "MenuClickEvent": "ohos.menu.MenuClickEvent",
+      "MenuCommandItem": "ohos.menu.CommandItem",
       "MenuOpenEvent": "ohos.menu.MenuOpenEvent",
-      "MenuPopupItemsRequest": "ohos.menu.PopupItemsRequest",
+      "MenuPopupCommandsRequest": "ohos.menu.PopupCommandsRequest",
+      "MenuPopupMenubarRequest": "ohos.menu.PopupMenubarRequest",
+      "MenuPopupRequest": "ohos.menu.PopupRequest",
       "MenuPredefinedRequest": "ohos.menu.PredefinedRequest",
-      "MenuSetMenubarItemsRequest": "ohos.menu.SetMenubarItemsRequest",
-      "MenuSetVisibleRequest": "ohos.menu.SetVisibleRequest"
+      "MenuSetMenubarRequest": "ohos.menu.SetMenubarRequest",
+      "MenuSetVisibleRequest": "ohos.menu.SetVisibleRequest",
+      "MenuPopupItemsRequest": "ohos.menu.PopupItemsRequest",
+      "MenuSetMenubarItemsRequest": "ohos.menu.SetMenubarItemsRequest"
     },
     "calls": [
       {
         "method": "call",
-        "action": "set-menubar-items",
+        "action": "set-menubar",
         "types": [
-          "MenuSetMenubarItemsRequest",
+          "MenuSetMenubarRequest",
           "MenuAcknowledgement"
         ]
       },
       {
         "method": "call",
-        "action": "popup-items",
+        "action": "popup",
         "types": [
-          "MenuPopupItemsRequest",
+          "MenuPopupRequest",
+          "MenuAcknowledgement"
+        ]
+      },
+      {
+        "method": "call",
+        "action": "popup-commands",
+        "types": [
+          "MenuPopupCommandsRequest",
+          "MenuAcknowledgement"
+        ]
+      },
+      {
+        "method": "call",
+        "action": "popup-menubar",
+        "types": [
+          "MenuPopupMenubarRequest",
           "MenuAcknowledgement"
         ]
       },
@@ -1558,8 +1678,32 @@
         "timeout_ms": 0
       },
       {
+        "action": "popup",
+        "request": "MenuPopupRequest",
+        "response": "MenuAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "popup-commands",
+        "request": "MenuPopupCommandsRequest",
+        "response": "MenuAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
         "action": "popup-items",
         "request": "MenuPopupItemsRequest",
+        "response": "MenuAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "popup-menubar",
+        "request": "MenuPopupMenubarRequest",
+        "response": "MenuAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "set-menubar",
+        "request": "MenuSetMenubarRequest",
         "response": "MenuAcknowledgement",
         "timeout_ms": 0
       },
@@ -1888,6 +2032,132 @@
           }
         ]
       },
+      "StatusBarAddRequest": {
+        "fields": [
+          {
+            "name": "white_icon",
+            "js_name": "whiteIcon",
+            "rust_type": "Option<Vec<u8>>"
+          },
+          {
+            "name": "black_icon",
+            "js_name": "blackIcon",
+            "rust_type": "Option<Vec<u8>>"
+          },
+          {
+            "name": "icon_size",
+            "js_name": "iconSize",
+            "rust_type": "u32"
+          },
+          {
+            "name": "ability_name",
+            "js_name": "abilityName",
+            "rust_type": "String"
+          },
+          {
+            "name": "title",
+            "js_name": "title",
+            "rust_type": "String"
+          },
+          {
+            "name": "height",
+            "js_name": "height",
+            "rust_type": "u32"
+          },
+          {
+            "name": "module_name",
+            "js_name": "moduleName",
+            "rust_type": "Option<String>"
+          },
+          {
+            "name": "loading_status",
+            "js_name": "loadingStatus",
+            "rust_type": "Option<bool>"
+          },
+          {
+            "name": "menu_json",
+            "js_name": "menuJson",
+            "rust_type": "Option<String>"
+          },
+          {
+            "name": "hover_tips",
+            "js_name": "hoverTips",
+            "rust_type": "Option<String>"
+          }
+        ]
+      },
+      "StatusBarIconClickEvent": {
+        "fields": [
+          {
+            "name": "click_type",
+            "js_name": "clickType",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "StatusBarMenuClickEvent": {
+        "fields": [
+          {
+            "name": "menu_code",
+            "js_name": "menuCode",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "StatusBarPredefinedRequest": {
+        "fields": [
+          {
+            "name": "action",
+            "js_name": "action",
+            "rust_type": "String"
+          },
+          {
+            "name": "about_metadata",
+            "js_name": "aboutMetadata",
+            "rust_type": "Option<StatusBarAboutMetadata>"
+          }
+        ]
+      },
+      "StatusBarRemoveRequest": {
+        "fields": []
+      },
+      "StatusBarUpdateIconRequest": {
+        "fields": [
+          {
+            "name": "white_icon",
+            "js_name": "whiteIcon",
+            "rust_type": "Option<Vec<u8>>"
+          },
+          {
+            "name": "black_icon",
+            "js_name": "blackIcon",
+            "rust_type": "Option<Vec<u8>>"
+          },
+          {
+            "name": "icon_size",
+            "js_name": "iconSize",
+            "rust_type": "u32"
+          }
+        ]
+      },
+      "StatusBarUpdateMenuRequest": {
+        "fields": [
+          {
+            "name": "menu_json",
+            "js_name": "menuJson",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "StatusBarUpdateTipsRequest": {
+        "fields": [
+          {
+            "name": "tips",
+            "js_name": "tips",
+            "rust_type": "String"
+          }
+        ]
+      },
       "StatusBarAddItemsRequest": {
         "fields": [
           {
@@ -1942,15 +2212,6 @@
           }
         ]
       },
-      "StatusBarIconClickEvent": {
-        "fields": [
-          {
-            "name": "click_type",
-            "js_name": "clickType",
-            "rust_type": "String"
-          }
-        ]
-      },
       "StatusBarMenuActionData": {
         "fields": [
           {
@@ -1972,15 +2233,6 @@
             "name": "notify_only",
             "js_name": "notifyOnly",
             "rust_type": "Option<bool>"
-          }
-        ]
-      },
-      "StatusBarMenuClickEvent": {
-        "fields": [
-          {
-            "name": "menu_code",
-            "js_name": "menuCode",
-            "rust_type": "String"
           }
         ]
       },
@@ -2037,23 +2289,6 @@
           }
         ]
       },
-      "StatusBarPredefinedRequest": {
-        "fields": [
-          {
-            "name": "action",
-            "js_name": "action",
-            "rust_type": "String"
-          },
-          {
-            "name": "about_metadata",
-            "js_name": "aboutMetadata",
-            "rust_type": "Option<StatusBarAboutMetadata>"
-          }
-        ]
-      },
-      "StatusBarRemoveRequest": {
-        "fields": []
-      },
       "StatusBarSubMenuItemData": {
         "fields": [
           {
@@ -2078,25 +2313,6 @@
           }
         ]
       },
-      "StatusBarUpdateIconRequest": {
-        "fields": [
-          {
-            "name": "white_icon",
-            "js_name": "whiteIcon",
-            "rust_type": "Option<Vec<u8>>"
-          },
-          {
-            "name": "black_icon",
-            "js_name": "blackIcon",
-            "rust_type": "Option<Vec<u8>>"
-          },
-          {
-            "name": "icon_size",
-            "js_name": "iconSize",
-            "rust_type": "u32"
-          }
-        ]
-      },
       "StatusBarUpdateMenuItemsRequest": {
         "fields": [
           {
@@ -2105,34 +2321,27 @@
             "rust_type": "Vec<Vec<StatusBarMenuItemData>>"
           }
         ]
-      },
-      "StatusBarUpdateTipsRequest": {
-        "fields": [
-          {
-            "name": "tips",
-            "js_name": "tips",
-            "rust_type": "String"
-          }
-        ]
       }
     },
     "type_names": {
       "StatusBarAcknowledgement": "ohos.statusbar.Acknowledgement",
-      "StatusBarAddItemsRequest": "ohos.statusbar.AddItemsRequest",
+      "StatusBarAddRequest": "ohos.statusbar.AddRequest",
       "StatusBarIconClickEvent": "ohos.statusbar.IconClickEvent",
       "StatusBarMenuClickEvent": "ohos.statusbar.MenuClickEvent",
       "StatusBarPredefinedRequest": "ohos.statusbar.PredefinedRequest",
       "StatusBarRemoveRequest": "ohos.statusbar.RemoveRequest",
       "StatusBarUpdateIconRequest": "ohos.statusbar.UpdateIconRequest",
-      "StatusBarUpdateMenuItemsRequest": "ohos.statusbar.UpdateMenuItemsRequest",
-      "StatusBarUpdateTipsRequest": "ohos.statusbar.UpdateTipsRequest"
+      "StatusBarUpdateMenuRequest": "ohos.statusbar.UpdateMenuRequest",
+      "StatusBarUpdateTipsRequest": "ohos.statusbar.UpdateTipsRequest",
+      "StatusBarAddItemsRequest": "ohos.statusbar.AddItemsRequest",
+      "StatusBarUpdateMenuItemsRequest": "ohos.statusbar.UpdateMenuItemsRequest"
     },
     "calls": [
       {
         "method": "call",
-        "action": "add-items",
+        "action": "add",
         "types": [
-          "StatusBarAddItemsRequest",
+          "StatusBarAddRequest",
           "StatusBarAcknowledgement"
         ]
       },
@@ -2154,9 +2363,9 @@
       },
       {
         "method": "call",
-        "action": "update-menu-items",
+        "action": "update-menu",
         "types": [
-          "StatusBarUpdateMenuItemsRequest",
+          "StatusBarUpdateMenuRequest",
           "StatusBarAcknowledgement"
         ]
       },
@@ -2179,6 +2388,12 @@
     ],
     "routes": [
       {
+        "action": "add",
+        "request": "StatusBarAddRequest",
+        "response": "StatusBarAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
         "action": "add-items",
         "request": "StatusBarAddItemsRequest",
         "response": "StatusBarAcknowledgement",
@@ -2199,6 +2414,12 @@
       {
         "action": "update-icon",
         "request": "StatusBarUpdateIconRequest",
+        "response": "StatusBarAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "update-menu",
+        "request": "StatusBarUpdateMenuRequest",
         "response": "StatusBarAcknowledgement",
         "timeout_ms": 0
       },
@@ -2281,6 +2502,11 @@
             "name": "density_pixels",
             "js_name": "densityPixels",
             "rust_type": "f64"
+          },
+          {
+            "name": "refresh_rate",
+            "js_name": "refreshRate",
+            "rust_type": "Option<f64>"
           },
           {
             "name": "available_area",
@@ -2688,11 +2914,117 @@
       "UiContext"
     ],
     "objects": {
+      "NativeWebviewControllerEvent": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          },
+          {
+            "name": "target_id",
+            "js_name": "targetId",
+            "rust_type": "u32"
+          },
+          {
+            "name": "native_tag",
+            "js_name": "nativeTag",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "NativeWebviewEvent": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          },
+          {
+            "name": "target_id",
+            "js_name": "targetId",
+            "rust_type": "u32"
+          },
+          {
+            "name": "phase",
+            "js_name": "phase",
+            "rust_type": "String"
+          },
+          {
+            "name": "url",
+            "js_name": "url",
+            "rust_type": "String"
+          },
+          {
+            "name": "title",
+            "js_name": "title",
+            "rust_type": "String"
+          },
+          {
+            "name": "loading",
+            "js_name": "loading",
+            "rust_type": "bool"
+          },
+          {
+            "name": "can_go_back",
+            "js_name": "canGoBack",
+            "rust_type": "bool"
+          },
+          {
+            "name": "can_go_forward",
+            "js_name": "canGoForward",
+            "rust_type": "bool"
+          },
+          {
+            "name": "message",
+            "js_name": "message",
+            "rust_type": "Option<String>"
+          },
+          {
+            "name": "code",
+            "js_name": "code",
+            "rust_type": "Option<i32>"
+          }
+        ]
+      },
+      "NativeWebviewSettings": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          },
+          {
+            "name": "scroll_enabled",
+            "js_name": "scrollEnabled",
+            "rust_type": "bool"
+          },
+          {
+            "name": "injected_javascript",
+            "js_name": "injectedJavascript",
+            "rust_type": "Option<String>"
+          },
+          {
+            "name": "html_base_url",
+            "js_name": "htmlBaseUrl",
+            "rust_type": "Option<String>"
+          }
+        ]
+      },
       "WebviewAcknowledgement": {
         "fields": [
           {
             "name": "accepted",
             "js_name": "accepted",
+            "rust_type": "bool"
+          }
+        ]
+      },
+      "WebviewBooleanResponse": {
+        "fields": [
+          {
+            "name": "value",
+            "js_name": "value",
             "rust_type": "bool"
           }
         ]
@@ -2941,6 +3273,25 @@
           }
         ]
       },
+      "WebviewDocumentOptionsRequest": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          },
+          {
+            "name": "javascript_enabled",
+            "js_name": "javascriptEnabled",
+            "rust_type": "Option<bool>"
+          },
+          {
+            "name": "initialization_scripts",
+            "js_name": "initializationScripts",
+            "rust_type": "Option<Vec<WebviewInitializationScript>>"
+          }
+        ]
+      },
       "WebviewDownloadEndEvent": {
         "fields": [
           {
@@ -3152,6 +3503,25 @@
             "name": "script_rules",
             "js_name": "scriptRules",
             "rust_type": "Vec<String>"
+          }
+        ]
+      },
+      "WebviewNativeCreateRequest": {
+        "fields": [
+          {
+            "name": "target_id",
+            "js_name": "targetId",
+            "rust_type": "u32"
+          },
+          {
+            "name": "webview",
+            "js_name": "webview",
+            "rust_type": "WebviewCreateRequest"
+          },
+          {
+            "name": "settings",
+            "js_name": "settings",
+            "rust_type": "NativeWebviewSettings"
           }
         ]
       },
@@ -3536,12 +3906,17 @@
       }
     },
     "type_names": {
+      "NativeWebviewControllerEvent": "ohos.webview.NativeControllerEvent",
+      "NativeWebviewEvent": "ohos.webview.NativeEvent",
+      "NativeWebviewSettings": "ohos.webview.NativeSettings",
       "WebviewAcknowledgement": "ohos.webview.Acknowledgement",
+      "WebviewBooleanResponse": "ohos.webview.BooleanResponse",
       "WebviewCaptureResponse": "ohos.webview.CaptureResponse",
       "WebviewControllerEvent": "ohos.webview.ControllerEvent",
       "WebviewControllerRequest": "ohos.webview.ControllerRequest",
       "WebviewCreateRequest": "ohos.webview.CreateRequest",
       "WebviewCreateResponse": "ohos.webview.CreateResponse",
+      "WebviewDocumentOptionsRequest": "ohos.webview.DocumentOptionsRequest",
       "WebviewDownloadEndEvent": "ohos.webview.DownloadEndEvent",
       "WebviewDownloadStartRequest": "ohos.webview.DownloadStartRequest",
       "WebviewDownloadStartResponse": "ohos.webview.DownloadStartResponse",
@@ -3552,6 +3927,7 @@
       "WebviewEventAcknowledgement": "ohos.webview.EventAcknowledgement",
       "WebviewHttpsInterceptRequest": "ohos.webview.HttpsInterceptRequest",
       "WebviewHttpsInterceptResponse": "ohos.webview.HttpsInterceptResponse",
+      "WebviewNativeCreateRequest": "ohos.webview.NativeCreateRequest",
       "WebviewNavigationRequest": "ohos.webview.NavigationRequest",
       "WebviewNavigationResponse": "ohos.webview.NavigationResponse",
       "WebviewNewWindowRequest": "ohos.webview.NewWindowRequest",
@@ -3573,6 +3949,11 @@
       "WebviewUserAgentRequest": "ohos.webview.UserAgentRequest"
     },
     "calls": [
+      {
+        "method": "call",
+        "action": "create-native",
+        "types": []
+      },
       {
         "method": "call",
         "action": "create",
@@ -3723,14 +4104,73 @@
       },
       {
         "method": "call",
+        "action": "update-document-options",
+        "types": [
+          "_",
+          "WebviewAcknowledgement"
+        ]
+      },
+      {
+        "method": "call",
         "action": "evaluate-script",
         "types": [
           "_",
           "WebviewScriptResponse"
         ]
+      },
+      {
+        "method": "call",
+        "action": "configure-native",
+        "types": [
+          "_",
+          "WebviewAcknowledgement"
+        ]
+      },
+      {
+        "method": "acknowledge",
+        "action": "go-back",
+        "types": []
+      },
+      {
+        "method": "acknowledge",
+        "action": "go-forward",
+        "types": []
+      },
+      {
+        "method": "call",
+        "action": "can-go-back",
+        "types": [
+          "_",
+          "WebviewBooleanResponse"
+        ]
+      },
+      {
+        "method": "call",
+        "action": "can-go-forward",
+        "types": [
+          "_",
+          "WebviewBooleanResponse"
+        ]
+      },
+      {
+        "method": "acknowledge",
+        "action": "stop-loading",
+        "types": []
       }
     ],
     "routes": [
+      {
+        "action": "can-go-back",
+        "request": "WebviewControllerRequest",
+        "response": "WebviewBooleanResponse",
+        "timeout_ms": 0
+      },
+      {
+        "action": "can-go-forward",
+        "request": "WebviewControllerRequest",
+        "response": "WebviewBooleanResponse",
+        "timeout_ms": 0
+      },
       {
         "action": "capture-webview",
         "request": "WebviewControllerRequest",
@@ -3744,6 +4184,12 @@
         "timeout_ms": 0
       },
       {
+        "action": "configure-native",
+        "request": "NativeWebviewSettings",
+        "response": "WebviewAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
         "action": "cookies-with-url",
         "request": "WebviewControllerRequest",
         "response": "WebviewStringResponse",
@@ -3752,6 +4198,12 @@
       {
         "action": "create",
         "request": "WebviewCreateRequest",
+        "response": "WebviewCreateResponse",
+        "timeout_ms": 0
+      },
+      {
+        "action": "create-native",
+        "request": "WebviewNativeCreateRequest",
         "response": "WebviewCreateResponse",
         "timeout_ms": 0
       },
@@ -3777,6 +4229,18 @@
         "action": "get-url",
         "request": "WebviewControllerRequest",
         "response": "WebviewStringResponse",
+        "timeout_ms": 0
+      },
+      {
+        "action": "go-back",
+        "request": "WebviewControllerRequest",
+        "response": "WebviewAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "go-forward",
+        "request": "WebviewControllerRequest",
+        "response": "WebviewAcknowledgement",
         "timeout_ms": 0
       },
       {
@@ -3864,6 +4328,18 @@
         "timeout_ms": 0
       },
       {
+        "action": "stop-loading",
+        "request": "WebviewControllerRequest",
+        "response": "WebviewAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "update-document-options",
+        "request": "WebviewDocumentOptionsRequest",
+        "response": "WebviewAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
         "action": "web-page-snapshot",
         "request": "WebviewSnapshotRequest",
         "response": "WebviewSnapshotResponse",
@@ -3885,6 +4361,21 @@
         "event": "engine-initialized",
         "request": "WebviewEngineLifecycleEvent",
         "response": "WebviewEngineLifecycleResponse"
+      },
+      {
+        "event": "native-controller-attached",
+        "request": "NativeWebviewControllerEvent",
+        "response": "WebviewEventAcknowledgement"
+      },
+      {
+        "event": "native-controller-removed",
+        "request": "NativeWebviewControllerEvent",
+        "response": "WebviewEventAcknowledgement"
+      },
+      {
+        "event": "native-event",
+        "request": "NativeWebviewEvent",
+        "response": "WebviewEventAcknowledgement"
       },
       {
         "event": "controller-attached",
@@ -4183,6 +4674,24 @@
           }
         ]
       },
+      "WindowCloseRequested": {
+        "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "i64"
+          }
+        ]
+      },
+      "WindowCloseResponse": {
+        "fields": [
+          {
+            "name": "prevent_close",
+            "js_name": "preventClose",
+            "rust_type": "bool"
+          }
+        ]
+      },
       "WindowColorRequest": {
         "fields": [
           {
@@ -4396,6 +4905,24 @@
           }
         ]
       },
+      "WindowMoveRequested": {
+        "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "i64"
+          }
+        ]
+      },
+      "WindowMoveResponse": {
+        "fields": [
+          {
+            "name": "start_moving",
+            "js_name": "startMoving",
+            "rust_type": "bool"
+          }
+        ]
+      },
       "WindowPromptAnchor": {
         "fields": [
           {
@@ -4407,6 +4934,45 @@
             "name": "y",
             "js_name": "y",
             "rust_type": "f64"
+          }
+        ]
+      },
+      "WindowPromptAppearance": {
+        "fields": [
+          {
+            "name": "background",
+            "js_name": "background",
+            "rust_type": "u32"
+          },
+          {
+            "name": "foreground",
+            "js_name": "foreground",
+            "rust_type": "u32"
+          },
+          {
+            "name": "muted_foreground",
+            "js_name": "mutedForeground",
+            "rust_type": "u32"
+          },
+          {
+            "name": "primary",
+            "js_name": "primary",
+            "rust_type": "u32"
+          },
+          {
+            "name": "primary_foreground",
+            "js_name": "primaryForeground",
+            "rust_type": "u32"
+          },
+          {
+            "name": "border",
+            "js_name": "border",
+            "rust_type": "u32"
+          },
+          {
+            "name": "focus",
+            "js_name": "focus",
+            "rust_type": "u32"
           }
         ]
       },
@@ -4446,6 +5012,11 @@
             "name": "anchor",
             "js_name": "anchor",
             "rust_type": "Option<WindowPromptAnchor>"
+          },
+          {
+            "name": "appearance",
+            "js_name": "appearance",
+            "rust_type": "Option<WindowPromptAppearance>"
           }
         ]
       },
@@ -4509,6 +5080,35 @@
           }
         ]
       },
+      "WindowStatusBarRequest": {
+        "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "i64"
+          },
+          {
+            "name": "enabled",
+            "js_name": "enabled",
+            "rust_type": "bool"
+          },
+          {
+            "name": "light_content",
+            "js_name": "lightContent",
+            "rust_type": "bool"
+          },
+          {
+            "name": "background",
+            "js_name": "background",
+            "rust_type": "Option<u32>"
+          },
+          {
+            "name": "animated",
+            "js_name": "animated",
+            "rust_type": "bool"
+          }
+        ]
+      },
       "WindowTitleRequest": {
         "fields": [
           {
@@ -4550,42 +5150,6 @@
             "rust_type": "bool"
           }
         ]
-      },
-      "WindowMoveRequested": {
-        "fields": [
-          {
-            "name": "window_id",
-            "js_name": "windowId",
-            "rust_type": "i64"
-          }
-        ]
-      },
-      "WindowMoveResponse": {
-        "fields": [
-          {
-            "name": "start_moving",
-            "js_name": "startMoving",
-            "rust_type": "bool"
-          }
-        ]
-      },
-      "WindowCloseRequested": {
-        "fields": [
-          {
-            "name": "window_id",
-            "js_name": "windowId",
-            "rust_type": "i64"
-          }
-        ]
-      },
-      "WindowCloseResponse": {
-        "fields": [
-          {
-            "name": "prevent_close",
-            "js_name": "preventClose",
-            "rust_type": "bool"
-          }
-        ]
       }
     },
     "type_names": {
@@ -4600,6 +5164,8 @@
       "RealWindowIdResponse": "ohos.window.RealWindowIdResponse",
       "WindowAcknowledgement": "ohos.window.Acknowledgement",
       "WindowBlurRequest": "ohos.window.BlurRequest",
+      "WindowCloseRequested": "ohos.window.CloseRequested",
+      "WindowCloseResponse": "ohos.window.CloseResponse",
       "WindowColorRequest": "ohos.window.ColorRequest",
       "WindowCreateRequest": "ohos.window.CreateRequest",
       "WindowCreateResponse": "ohos.window.CreateResponse",
@@ -4612,20 +5178,20 @@
       "WindowKeepScreenOnRequest": "ohos.window.KeepScreenOnRequest",
       "WindowLimitsRequest": "ohos.window.LimitsRequest",
       "WindowMoveRequest": "ohos.window.MoveRequest",
+      "WindowMoveRequested": "ohos.window.MoveRequested",
+      "WindowMoveResponse": "ohos.window.MoveResponse",
       "WindowPromptAnchor": "ohos.window.PromptAnchor",
+      "WindowPromptAppearance": "ohos.window.PromptAppearance",
       "WindowPromptRequest": "ohos.window.PromptRequest",
       "WindowPromptResponse": "ohos.window.PromptResponse",
       "WindowResizeRequest": "ohos.window.ResizeRequest",
       "WindowStackRequest": "ohos.window.StackRequest",
       "WindowStackResponse": "ohos.window.StackResponse",
       "WindowStateResponse": "ohos.window.StateResponse",
+      "WindowStatusBarRequest": "ohos.window.StatusBarRequest",
       "WindowTitleRequest": "ohos.window.TitleRequest",
       "WindowTopmostRequest": "ohos.window.TopmostRequest",
-      "WindowTouchableRequest": "ohos.window.TouchableRequest",
-      "WindowMoveRequested": "ohos.window.MoveRequested",
-      "WindowMoveResponse": "ohos.window.MoveResponse",
-      "WindowCloseRequested": "ohos.window.CloseRequested",
-      "WindowCloseResponse": "ohos.window.CloseResponse"
+      "WindowTouchableRequest": "ohos.window.TouchableRequest"
     },
     "calls": [
       {
@@ -4840,6 +5406,14 @@
       },
       {
         "method": "call",
+        "action": "set-cursor-visible",
+        "types": [
+          "CursorVisibleRequest",
+          "WindowAcknowledgement"
+        ]
+      },
+      {
+        "method": "call",
         "action": "set-decoration-flags",
         "types": [
           "DecorationFlagsRequest",
@@ -4869,6 +5443,14 @@
         "types": [
           "WindowStackRequest",
           "WindowStackResponse"
+        ]
+      },
+      {
+        "method": "call",
+        "action": "set-status-bar",
+        "types": [
+          "_",
+          "WindowAcknowledgement"
         ]
       }
     ],
@@ -5038,6 +5620,12 @@
       {
         "action": "set-limits",
         "request": "WindowLimitsRequest",
+        "response": "WindowAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "set-status-bar",
+        "request": "WindowStatusBarRequest",
         "response": "WindowAcknowledgement",
         "timeout_ms": 0
       },

@@ -17,6 +17,23 @@
 static int event_copy_strings(const OHAbility_Event *src, OHAbility_Event *dst) {
     *dst = *src;
     switch (src->kind) {
+    case OH_ABILITY_EVENT_DRAG_ENTER:
+    case OH_ABILITY_EVENT_DRAG_MOVE:
+    case OH_ABILITY_EVENT_DRAG_LEAVE:
+    case OH_ABILITY_EVENT_DRAG_DROP:
+    case OH_ABILITY_EVENT_DRAG_END:
+        dst->data.drag.text = oh_strdup(src->data.drag.text);
+        dst->data.drag.uris_newline = oh_strdup(src->data.drag.uris_newline);
+        if (!dst->data.drag.text || !dst->data.drag.uris_newline) {
+            oh_event_free_strings(dst);
+            return OH_ABILITY_ERROR_BRIDGE;
+        }
+        break;
+    case OH_ABILITY_EVENT_ACCESSIBILITY_ACTION:
+        dst->data.accessibility_action.argument = oh_strdup(src->data.accessibility_action.argument);
+        if (!dst->data.accessibility_action.argument) return OH_ABILITY_ERROR_BRIDGE;
+        break;
+
     case OH_ABILITY_EVENT_CREATE_WITH_WANT:
     case OH_ABILITY_EVENT_NEW_WANT:
         dst->data.want.uri = oh_strdup(src->data.want.uri);
@@ -61,6 +78,20 @@ static int event_copy_strings(const OHAbility_Event *src, OHAbility_Event *dst) 
 
 void oh_event_free_strings(OHAbility_Event *event) {
     switch (event->kind) {
+    case OH_ABILITY_EVENT_DRAG_ENTER:
+    case OH_ABILITY_EVENT_DRAG_MOVE:
+    case OH_ABILITY_EVENT_DRAG_LEAVE:
+    case OH_ABILITY_EVENT_DRAG_DROP:
+    case OH_ABILITY_EVENT_DRAG_END:
+        free((char *)event->data.drag.text);
+        free((char *)event->data.drag.uris_newline);
+        event->data.drag.text = event->data.drag.uris_newline = NULL;
+        break;
+    case OH_ABILITY_EVENT_ACCESSIBILITY_ACTION:
+        free((char *)event->data.accessibility_action.argument);
+        event->data.accessibility_action.argument = NULL;
+        break;
+
     case OH_ABILITY_EVENT_CREATE_WITH_WANT:
     case OH_ABILITY_EVENT_NEW_WANT:
         free((char *)event->data.want.uri);

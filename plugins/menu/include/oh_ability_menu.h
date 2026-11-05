@@ -8,16 +8,25 @@ extern "C" {
 typedef struct OHAbility_AboutMetadataData OHAbility_AboutMetadataData;
 typedef struct OHAbility_MenuAcknowledgement OHAbility_MenuAcknowledgement;
 typedef struct OHAbility_MenuClickEvent OHAbility_MenuClickEvent;
+typedef struct OHAbility_MenuCommandItem OHAbility_MenuCommandItem;
 typedef struct OHAbility_MenuItemData OHAbility_MenuItemData;
 typedef struct OHAbility_MenuOpenEvent OHAbility_MenuOpenEvent;
-typedef struct OHAbility_MenuPopupItemsRequest OHAbility_MenuPopupItemsRequest;
+typedef struct OHAbility_MenuPopupCommandsRequest OHAbility_MenuPopupCommandsRequest;
+typedef struct OHAbility_MenuPopupMenubarRequest OHAbility_MenuPopupMenubarRequest;
+typedef struct OHAbility_MenuPopupRequest OHAbility_MenuPopupRequest;
 typedef struct OHAbility_MenuPredefinedRequest OHAbility_MenuPredefinedRequest;
-typedef struct OHAbility_MenuSetMenubarItemsRequest OHAbility_MenuSetMenubarItemsRequest;
+typedef struct OHAbility_MenuSetMenubarRequest OHAbility_MenuSetMenubarRequest;
 typedef struct OHAbility_MenuSetVisibleRequest OHAbility_MenuSetVisibleRequest;
+typedef struct OHAbility_MenuPopupItemsRequest OHAbility_MenuPopupItemsRequest;
+typedef struct OHAbility_MenuSetMenubarItemsRequest OHAbility_MenuSetMenubarItemsRequest;
 typedef struct {
     const OHAbility_MenuItemData *data;
     size_t length;
 } OHAbility_MenuItemDataList;
+typedef struct {
+    const OHAbility_MenuCommandItem *data;
+    size_t length;
+} OHAbility_MenuCommandItemList;
 struct OHAbility_AboutMetadataData {
     bool has_name;
     const char *name;
@@ -44,11 +53,41 @@ struct OHAbility_MenuClickEvent {
     bool has_window_id;
     const char *window_id;
 };
+struct OHAbility_MenuCommandItem {
+    const char *id;
+    const char *text;
+    bool enabled;
+};
 struct OHAbility_MenuOpenEvent {
     const char *window_id;
 };
+struct OHAbility_MenuPopupCommandsRequest {
+    const char *window_id;
+    OHAbility_MenuCommandItemList items;
+    double x;
+    double y;
+    bool has_restore_focus_id;
+    const char *restore_focus_id;
+};
 struct OHAbility_MenuPopupItemsRequest {
     OHAbility_MenuItemDataList items;
+    bool has_x;
+    double x;
+    bool has_y;
+    double y;
+    const char *window_id;
+};
+struct OHAbility_MenuPopupMenubarRequest {
+    const char *window_id;
+    bool has_menu_name;
+    const char *menu_name;
+    double x;
+    double y;
+    bool has_restore_focus_id;
+    const char *restore_focus_id;
+};
+struct OHAbility_MenuPopupRequest {
+    const char *json_data;
     bool has_x;
     double x;
     bool has_y;
@@ -64,6 +103,10 @@ struct OHAbility_MenuSetMenubarItemsRequest {
     OHAbility_MenuItemDataList items;
     const char *window_id;
 };
+struct OHAbility_MenuSetMenubarRequest {
+    const char *json_data;
+    const char *window_id;
+};
 struct OHAbility_MenuSetVisibleRequest {
     bool visible;
     const char *window_id;
@@ -77,6 +120,8 @@ struct OHAbility_MenuItemData {
     bool enabled;
     bool has_accelerator;
     const char *accelerator;
+    bool has_accelerator_display_only;
+    bool accelerator_display_only;
     bool has_predefined_type;
     const char *predefined_type;
     bool has_checked;
@@ -101,28 +146,47 @@ void OHAbility_MenuAcknowledgement_Destroy(OHAbility_MenuAcknowledgement *value)
 OHAbility_MenuClickEvent *OHAbility_MenuClickEvent_Clone(const OHAbility_MenuClickEvent *value);
 void OHAbility_MenuClickEvent_Clear(OHAbility_MenuClickEvent *value);
 void OHAbility_MenuClickEvent_Destroy(OHAbility_MenuClickEvent *value);
+OHAbility_MenuCommandItem *OHAbility_MenuCommandItem_Clone(const OHAbility_MenuCommandItem *value);
+void OHAbility_MenuCommandItem_Clear(OHAbility_MenuCommandItem *value);
+void OHAbility_MenuCommandItem_Destroy(OHAbility_MenuCommandItem *value);
 OHAbility_MenuItemData *OHAbility_MenuItemData_Clone(const OHAbility_MenuItemData *value);
 void OHAbility_MenuItemData_Clear(OHAbility_MenuItemData *value);
 void OHAbility_MenuItemData_Destroy(OHAbility_MenuItemData *value);
 OHAbility_MenuOpenEvent *OHAbility_MenuOpenEvent_Clone(const OHAbility_MenuOpenEvent *value);
 void OHAbility_MenuOpenEvent_Clear(OHAbility_MenuOpenEvent *value);
 void OHAbility_MenuOpenEvent_Destroy(OHAbility_MenuOpenEvent *value);
-OHAbility_MenuPopupItemsRequest *
-OHAbility_MenuPopupItemsRequest_Clone(const OHAbility_MenuPopupItemsRequest *value);
-void OHAbility_MenuPopupItemsRequest_Clear(OHAbility_MenuPopupItemsRequest *value);
-void OHAbility_MenuPopupItemsRequest_Destroy(OHAbility_MenuPopupItemsRequest *value);
+OHAbility_MenuPopupCommandsRequest *
+OHAbility_MenuPopupCommandsRequest_Clone(const OHAbility_MenuPopupCommandsRequest *value);
+void OHAbility_MenuPopupCommandsRequest_Clear(OHAbility_MenuPopupCommandsRequest *value);
+void OHAbility_MenuPopupCommandsRequest_Destroy(OHAbility_MenuPopupCommandsRequest *value);
+OHAbility_MenuPopupMenubarRequest *
+OHAbility_MenuPopupMenubarRequest_Clone(const OHAbility_MenuPopupMenubarRequest *value);
+void OHAbility_MenuPopupMenubarRequest_Clear(OHAbility_MenuPopupMenubarRequest *value);
+void OHAbility_MenuPopupMenubarRequest_Destroy(OHAbility_MenuPopupMenubarRequest *value);
+OHAbility_MenuPopupRequest *
+OHAbility_MenuPopupRequest_Clone(const OHAbility_MenuPopupRequest *value);
+void OHAbility_MenuPopupRequest_Clear(OHAbility_MenuPopupRequest *value);
+void OHAbility_MenuPopupRequest_Destroy(OHAbility_MenuPopupRequest *value);
 OHAbility_MenuPredefinedRequest *
 OHAbility_MenuPredefinedRequest_Clone(const OHAbility_MenuPredefinedRequest *value);
 void OHAbility_MenuPredefinedRequest_Clear(OHAbility_MenuPredefinedRequest *value);
 void OHAbility_MenuPredefinedRequest_Destroy(OHAbility_MenuPredefinedRequest *value);
-OHAbility_MenuSetMenubarItemsRequest *
-OHAbility_MenuSetMenubarItemsRequest_Clone(const OHAbility_MenuSetMenubarItemsRequest *value);
-void OHAbility_MenuSetMenubarItemsRequest_Clear(OHAbility_MenuSetMenubarItemsRequest *value);
-void OHAbility_MenuSetMenubarItemsRequest_Destroy(OHAbility_MenuSetMenubarItemsRequest *value);
+OHAbility_MenuSetMenubarRequest *
+OHAbility_MenuSetMenubarRequest_Clone(const OHAbility_MenuSetMenubarRequest *value);
+void OHAbility_MenuSetMenubarRequest_Clear(OHAbility_MenuSetMenubarRequest *value);
+void OHAbility_MenuSetMenubarRequest_Destroy(OHAbility_MenuSetMenubarRequest *value);
 OHAbility_MenuSetVisibleRequest *
 OHAbility_MenuSetVisibleRequest_Clone(const OHAbility_MenuSetVisibleRequest *value);
 void OHAbility_MenuSetVisibleRequest_Clear(OHAbility_MenuSetVisibleRequest *value);
 void OHAbility_MenuSetVisibleRequest_Destroy(OHAbility_MenuSetVisibleRequest *value);
+OHAbility_MenuPopupItemsRequest *
+OHAbility_MenuPopupItemsRequest_Clone(const OHAbility_MenuPopupItemsRequest *value);
+void OHAbility_MenuPopupItemsRequest_Clear(OHAbility_MenuPopupItemsRequest *value);
+void OHAbility_MenuPopupItemsRequest_Destroy(OHAbility_MenuPopupItemsRequest *value);
+OHAbility_MenuSetMenubarItemsRequest *
+OHAbility_MenuSetMenubarItemsRequest_Clone(const OHAbility_MenuSetMenubarItemsRequest *value);
+void OHAbility_MenuSetMenubarItemsRequest_Clear(OHAbility_MenuSetMenubarItemsRequest *value);
+void OHAbility_MenuSetMenubarItemsRequest_Destroy(OHAbility_MenuSetMenubarItemsRequest *value);
 typedef void (*OHAbility_MenuAcknowledgement_Completion)(
     int status, const OHAbility_MenuAcknowledgement *response, const char *error, void *userdata);
 int OHAbility_Menu_ExecutePredefined(const OHAbility_MenuPredefinedRequest *request,
@@ -132,11 +196,36 @@ int OHAbility_Menu_ExecutePredefined(const OHAbility_MenuPredefinedRequest *requ
 napi_value OHAbility_Menu_ExecutePredefinedPromise(napi_env env,
                                                    const OHAbility_MenuPredefinedRequest *request,
                                                    const OHAbility_CallOptions *options);
+int OHAbility_Menu_Popup(const OHAbility_MenuPopupRequest *request,
+                         const OHAbility_CallOptions *options,
+                         OHAbility_MenuAcknowledgement_Completion completion, void *userdata);
+napi_value OHAbility_Menu_PopupPromise(napi_env env, const OHAbility_MenuPopupRequest *request,
+                                       const OHAbility_CallOptions *options);
+int OHAbility_Menu_PopupCommands(const OHAbility_MenuPopupCommandsRequest *request,
+                                 const OHAbility_CallOptions *options,
+                                 OHAbility_MenuAcknowledgement_Completion completion,
+                                 void *userdata);
+napi_value OHAbility_Menu_PopupCommandsPromise(napi_env env,
+                                               const OHAbility_MenuPopupCommandsRequest *request,
+                                               const OHAbility_CallOptions *options);
 int OHAbility_Menu_PopupItems(const OHAbility_MenuPopupItemsRequest *request,
                               const OHAbility_CallOptions *options,
                               OHAbility_MenuAcknowledgement_Completion completion, void *userdata);
 napi_value OHAbility_Menu_PopupItemsPromise(napi_env env,
                                             const OHAbility_MenuPopupItemsRequest *request,
+                                            const OHAbility_CallOptions *options);
+int OHAbility_Menu_PopupMenubar(const OHAbility_MenuPopupMenubarRequest *request,
+                                const OHAbility_CallOptions *options,
+                                OHAbility_MenuAcknowledgement_Completion completion,
+                                void *userdata);
+napi_value OHAbility_Menu_PopupMenubarPromise(napi_env env,
+                                              const OHAbility_MenuPopupMenubarRequest *request,
+                                              const OHAbility_CallOptions *options);
+int OHAbility_Menu_SetMenubar(const OHAbility_MenuSetMenubarRequest *request,
+                              const OHAbility_CallOptions *options,
+                              OHAbility_MenuAcknowledgement_Completion completion, void *userdata);
+napi_value OHAbility_Menu_SetMenubarPromise(napi_env env,
+                                            const OHAbility_MenuSetMenubarRequest *request,
                                             const OHAbility_CallOptions *options);
 int OHAbility_Menu_SetMenubarItems(const OHAbility_MenuSetMenubarItemsRequest *request,
                                    const OHAbility_CallOptions *options,
