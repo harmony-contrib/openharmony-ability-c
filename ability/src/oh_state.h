@@ -158,6 +158,7 @@ extern OHAbility_State g_oh_state;
 
 void oh_state_lock(void);
 void oh_state_unlock(void);
+bool oh_find_mount_by_node(ArkUI_NodeHandle node, uint32_t *out_window_id);
 /* Caller holds the state lock. Reserve preserves an existing rectangle-only slot. */
 OHAbility_WindowMount *oh_window_mount_locked(uint32_t window_id, bool reserve);
 

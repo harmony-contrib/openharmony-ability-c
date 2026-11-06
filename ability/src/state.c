@@ -89,6 +89,28 @@ ArkUI_NodeHandle OHAbility_GetMountedNode(void) {
     return node;
 }
 
+bool oh_find_mount_by_node(ArkUI_NodeHandle node, uint32_t *out_window_id) {
+    if (!node || !out_window_id)
+        return false;
+    bool found = false;
+    oh_state_lock();
+    if (node == g_oh_state.mounted_node) {
+        *out_window_id = 0;
+        found = true;
+    } else {
+        for (size_t i = 0; i < OHABILITY_MAX_WINDOWS; ++i) {
+            OHAbility_WindowMount *mount = &g_oh_state.sub_mounts[i];
+            if (mount->in_use && mount->node == node) {
+                *out_window_id = mount->window_id;
+                found = true;
+                break;
+            }
+        }
+    }
+    oh_state_unlock();
+    return found;
+}
+
 OHAbility_WindowMount *oh_window_mount_locked(uint32_t window_id, bool reserve) {
     if (window_id == 0)
         return NULL;

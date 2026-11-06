@@ -23,6 +23,8 @@ static struct {
 static pthread_mutex_t drag_lock = PTHREAD_MUTEX_INITIALIZER;
 static uintptr_t drag_generation;
 static ArkUI_NodeHandle source_node;
+static uint32_t source_window_id;
+static const char *drop_types[] = {"general.plain-text", "general.file-uri"};
 
 static int drag_node(ArkUI_NodeHandle *node) {
     oh_state_lock();
@@ -38,6 +40,7 @@ static void source_clear(void) {
     pthread_mutex_lock(&drag_lock);
     ++drag_generation;
     source_node = NULL;
+    source_window_id = 0;
     pthread_mutex_unlock(&drag_lock);
     if (source.action) {
         OH_ArkUI_DragAction_UnregisterStatusListener(source.action);
@@ -103,10 +106,10 @@ static void drag_payload(ArkUI_DragEvent *drag, OHAbility_Event *event) {
     event->data.drag.uris_newline = uris;
 }
 
-static void post_drag(ArkUI_DragEvent *drag, OHAbility_EventKind kind) {
+static void post_drag(ArkUI_DragEvent *drag, OHAbility_EventKind kind, uint32_t window_id) {
     if (!drag)
         return;
-    OHAbility_Event event = {.kind = kind};
+    OHAbility_Event event = {.kind = kind, .window_id = window_id};
     event.data.drag.x = OH_ArkUI_DragEvent_GetTouchPointXToWindow(drag);
     event.data.drag.y = OH_ArkUI_DragEvent_GetTouchPointYToWindow(drag);
     ArkUI_DropOperation operation = ARKUI_DROP_OPERATION_COPY;
@@ -126,7 +129,8 @@ static void post_drag(ArkUI_DragEvent *drag, OHAbility_EventKind kind) {
 }
 
 static void drag_event(ArkUI_NodeEvent *event) {
-    if (OH_ArkUI_NodeEvent_GetNodeHandle(event) != OHAbility_GetMountedNode())
+    uint32_t window_id;
+    if (!oh_find_mount_by_node(OH_ArkUI_NodeEvent_GetNodeHandle(event), &window_id))
         return;
     ArkUI_NodeEventType type = OH_ArkUI_NodeEvent_GetEventType(event);
     ArkUI_DragEvent *drag = OH_ArkUI_NodeEvent_GetDragEvent(event);
@@ -137,10 +141,10 @@ static void drag_event(ArkUI_NodeEvent *event) {
             continue;
         if (type == NODE_ON_DRAG_END) {
             if (!source.action)
-                post_drag(drag, OH_ABILITY_EVENT_DRAG_END);
+                post_drag(drag, OH_ABILITY_EVENT_DRAG_END, window_id);
         } else if (drop_enabled) {
             OH_ArkUI_DragEvent_SetSuggestedDropOperation(drag, (ArkUI_DropOperation)drop_operation);
-            post_drag(drag, (OHAbility_EventKind)(OH_ABILITY_EVENT_DRAG_ENTER + i));
+            post_drag(drag, (OHAbility_EventKind)(OH_ABILITY_EVENT_DRAG_ENTER + i), window_id);
         }
         return;
     }
@@ -152,13 +156,14 @@ static void drag_status(ArkUI_DragAndDropInfo *info, void *generation) {
     pthread_mutex_lock(&drag_lock);
     bool current = (uintptr_t)generation == drag_generation && !source.finished;
     ArkUI_NodeHandle node = source_node;
+    uint32_t window_id = source_window_id;
     if (current)
         source.finished = true;
     pthread_mutex_unlock(&drag_lock);
     /* A retired listener cannot complete a later drag, even if ArkUI reuses
      * the mounted node's address. No caller-owned memory reaches this callback. */
-    if (current && node && node == OHAbility_GetMountedNode())
-        post_drag(OH_ArkUI_DragAndDropInfo_GetDragEvent(info), OH_ABILITY_EVENT_DRAG_END);
+    if (current && node && node == OHAbility_GetMountedNodeFor(window_id))
+        post_drag(OH_ArkUI_DragAndDropInfo_GetDragEvent(info), OH_ABILITY_EVENT_DRAG_END, window_id);
 }
 
 int oh_drag_attach(ArkUI_NodeHandle node, ArkUI_NativeNodeAPI_1 *api) {
@@ -174,7 +179,8 @@ int oh_drag_attach(ArkUI_NodeHandle node, ArkUI_NativeNodeAPI_1 *api) {
             return OH_ABILITY_ERROR_BRIDGE;
         }
     }
-    rc = OH_ArkUI_DisallowNodeAnyDropDataTypes(node);
+    rc = drop_enabled ? OH_ArkUI_SetNodeAllowedDropDataTypes(node, drop_types, 2)
+                      : OH_ArkUI_DisallowNodeAnyDropDataTypes(node);
     if (rc) {
         oh_drag_detach(node);
         return OH_ABILITY_ERROR_BRIDGE;
@@ -187,10 +193,9 @@ void oh_drag_detach(ArkUI_NodeHandle node) {
             drag_api->unregisterNodeEvent(node, drag_types[i]);
         drag_api->removeNodeEventReceiver(node, drag_event);
     }
-    /* The public drag API targets the main window. Detaching a sub-window
-     * must not cancel its drag or reset its drop configuration. */
-    if (node == OHAbility_GetMountedNode()) {
+    if (node == source_node)
         source_clear();
+    if (node == OHAbility_GetMountedNode()) {
         drop_enabled = false;
         drop_operation = 0;
     }
@@ -201,12 +206,26 @@ int OHAbility_SetDropEnabled(bool enabled) {
 #ifdef __OHOS__
     ArkUI_NodeHandle node;
     int rc = drag_node(&node);
-    if (rc)
+    if (rc && rc != OH_ABILITY_ERROR_NOT_READY)
         return rc;
-    const char *types[] = {"general.plain-text", "general.file-uri"};
-    rc = enabled ? OH_ArkUI_SetNodeAllowedDropDataTypes(node, types, 2)
-                 : OH_ArkUI_DisallowNodeAnyDropDataTypes(node);
-    if (rc)
+    // Snapshot under the state lock; never hold it across ArkUI calls.
+    ArkUI_NodeHandle nodes[OHABILITY_MAX_WINDOWS + 1];
+    size_t count = 0;
+    oh_state_lock();
+    if (g_oh_state.mounted_node)
+        nodes[count++] = g_oh_state.mounted_node;
+    for (size_t i = 0; i < OHABILITY_MAX_WINDOWS; ++i) {
+        if (g_oh_state.sub_mounts[i].in_use && g_oh_state.sub_mounts[i].node)
+            nodes[count++] = g_oh_state.sub_mounts[i].node;
+    }
+    oh_state_unlock();
+    bool failed = false;
+    for (size_t i = 0; i < count; ++i) {
+        rc = enabled ? OH_ArkUI_SetNodeAllowedDropDataTypes(nodes[i], drop_types, 2)
+                     : OH_ArkUI_DisallowNodeAnyDropDataTypes(nodes[i]);
+        failed |= rc != 0;
+    }
+    if (failed)
         return OH_ABILITY_ERROR_BRIDGE;
     drop_enabled = enabled;
     return 0;
@@ -347,6 +366,7 @@ int OHAbility_StartDrag(const OHAbility_DragData *data) {
     }
     pthread_mutex_lock(&drag_lock);
     source_node = node;
+    (void)oh_find_mount_by_node(node, &source_window_id);
     uintptr_t generation = drag_generation;
     pthread_mutex_unlock(&drag_lock);
     if (OH_ArkUI_DragAction_SetData(source.action, source.data) ||

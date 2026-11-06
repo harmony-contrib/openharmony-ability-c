@@ -163,8 +163,15 @@ static void test_window_accessors(void) {
     mount->content_rect.width = 123;
     mount->window_rect.width = 456;
     oh_state_unlock();
+    uint32_t found_id = 999;
+    assert(!oh_find_mount_by_node(NULL, &found_id));
+    assert(found_id == 999);
+    assert(!oh_find_mount_by_node((void *)&found_id, &found_id));
+    assert(!oh_find_mount_by_node((void *)&objects[0], NULL));
     const uint32_t ids[] = {0, 77, 88};
     for (size_t i = 0; i < 3; ++i) {
+        assert(oh_find_mount_by_node((void *)&objects[i * 2], &found_id));
+        assert(found_id == ids[i]);
         assert(OHAbility_GetMountedNodeFor(ids[i]) == (void *)&objects[i * 2]);
         OHNativeWindow *window = OHAbility_AcquireNativeWindowFor(ids[i]);
         assert(window == (void *)&objects[i * 2 + 1]);
@@ -184,6 +191,7 @@ static void test_window_accessors(void) {
     assert(OHAbility_GetWindowRectFor(88, &rect) == 0 && rect.width == 456);
     /* Removing a sub-window leaves main and sibling handles intact. */
     oh_xc_dispose_window(77);
+    assert(!oh_find_mount_by_node((void *)&objects[2], &found_id));
     assert(OHAbility_GetMountedNodeFor(77) == NULL);
     assert(OHAbility_AcquireNativeWindowFor(77) == NULL);
     assert(OHAbility_GetWindowRectFor(77, &rect) == OH_ABILITY_ERROR_NOT_FOUND);
