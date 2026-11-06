@@ -52,6 +52,8 @@ struct OHAbility_DisplaySnapshot {
     int32_t width;
     int32_t height;
     double density_pixels;
+    bool has_refresh_rate;
+    double refresh_rate;
     bool has_available_area;
     OHAbility_AvailableArea available_area;
     bool is_default;

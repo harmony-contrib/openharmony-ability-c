@@ -7,18 +7,20 @@ extern "C" {
 #endif
 typedef struct OHAbility_StatusBarAboutMetadata OHAbility_StatusBarAboutMetadata;
 typedef struct OHAbility_StatusBarAcknowledgement OHAbility_StatusBarAcknowledgement;
-typedef struct OHAbility_StatusBarAddItemsRequest OHAbility_StatusBarAddItemsRequest;
+typedef struct OHAbility_StatusBarAddRequest OHAbility_StatusBarAddRequest;
 typedef struct OHAbility_StatusBarIconClickEvent OHAbility_StatusBarIconClickEvent;
-typedef struct OHAbility_StatusBarMenuActionData OHAbility_StatusBarMenuActionData;
 typedef struct OHAbility_StatusBarMenuClickEvent OHAbility_StatusBarMenuClickEvent;
-typedef struct OHAbility_StatusBarMenuItemData OHAbility_StatusBarMenuItemData;
-typedef struct OHAbility_StatusBarMenuOptionsData OHAbility_StatusBarMenuOptionsData;
 typedef struct OHAbility_StatusBarPredefinedRequest OHAbility_StatusBarPredefinedRequest;
 typedef struct OHAbility_StatusBarRemoveRequest OHAbility_StatusBarRemoveRequest;
-typedef struct OHAbility_StatusBarSubMenuItemData OHAbility_StatusBarSubMenuItemData;
 typedef struct OHAbility_StatusBarUpdateIconRequest OHAbility_StatusBarUpdateIconRequest;
-typedef struct OHAbility_StatusBarUpdateMenuItemsRequest OHAbility_StatusBarUpdateMenuItemsRequest;
+typedef struct OHAbility_StatusBarUpdateMenuRequest OHAbility_StatusBarUpdateMenuRequest;
 typedef struct OHAbility_StatusBarUpdateTipsRequest OHAbility_StatusBarUpdateTipsRequest;
+typedef struct OHAbility_StatusBarAddItemsRequest OHAbility_StatusBarAddItemsRequest;
+typedef struct OHAbility_StatusBarMenuActionData OHAbility_StatusBarMenuActionData;
+typedef struct OHAbility_StatusBarMenuItemData OHAbility_StatusBarMenuItemData;
+typedef struct OHAbility_StatusBarMenuOptionsData OHAbility_StatusBarMenuOptionsData;
+typedef struct OHAbility_StatusBarSubMenuItemData OHAbility_StatusBarSubMenuItemData;
+typedef struct OHAbility_StatusBarUpdateMenuItemsRequest OHAbility_StatusBarUpdateMenuItemsRequest;
 typedef struct {
     const OHAbility_StatusBarMenuItemData *data;
     size_t length;
@@ -70,6 +72,24 @@ struct OHAbility_StatusBarAddItemsRequest {
     bool has_hover_tips;
     const char *hover_tips;
 };
+struct OHAbility_StatusBarAddRequest {
+    bool has_white_icon;
+    OHAbility_ByteList white_icon;
+    bool has_black_icon;
+    OHAbility_ByteList black_icon;
+    uint32_t icon_size;
+    const char *ability_name;
+    const char *title;
+    uint32_t height;
+    bool has_module_name;
+    const char *module_name;
+    bool has_loading_status;
+    bool loading_status;
+    bool has_menu_json;
+    const char *menu_json;
+    bool has_hover_tips;
+    const char *hover_tips;
+};
 struct OHAbility_StatusBarIconClickEvent {
     const char *click_type;
 };
@@ -108,6 +128,9 @@ struct OHAbility_StatusBarUpdateIconRequest {
 struct OHAbility_StatusBarUpdateMenuItemsRequest {
     OHAbility_NestedVecStatusBarMenuItemDataList menu_groups;
 };
+struct OHAbility_StatusBarUpdateMenuRequest {
+    const char *menu_json;
+};
 struct OHAbility_StatusBarUpdateTipsRequest {
     const char *tips;
 };
@@ -143,30 +166,18 @@ OHAbility_StatusBarAcknowledgement *
 OHAbility_StatusBarAcknowledgement_Clone(const OHAbility_StatusBarAcknowledgement *value);
 void OHAbility_StatusBarAcknowledgement_Clear(OHAbility_StatusBarAcknowledgement *value);
 void OHAbility_StatusBarAcknowledgement_Destroy(OHAbility_StatusBarAcknowledgement *value);
-OHAbility_StatusBarAddItemsRequest *
-OHAbility_StatusBarAddItemsRequest_Clone(const OHAbility_StatusBarAddItemsRequest *value);
-void OHAbility_StatusBarAddItemsRequest_Clear(OHAbility_StatusBarAddItemsRequest *value);
-void OHAbility_StatusBarAddItemsRequest_Destroy(OHAbility_StatusBarAddItemsRequest *value);
+OHAbility_StatusBarAddRequest *
+OHAbility_StatusBarAddRequest_Clone(const OHAbility_StatusBarAddRequest *value);
+void OHAbility_StatusBarAddRequest_Clear(OHAbility_StatusBarAddRequest *value);
+void OHAbility_StatusBarAddRequest_Destroy(OHAbility_StatusBarAddRequest *value);
 OHAbility_StatusBarIconClickEvent *
 OHAbility_StatusBarIconClickEvent_Clone(const OHAbility_StatusBarIconClickEvent *value);
 void OHAbility_StatusBarIconClickEvent_Clear(OHAbility_StatusBarIconClickEvent *value);
 void OHAbility_StatusBarIconClickEvent_Destroy(OHAbility_StatusBarIconClickEvent *value);
-OHAbility_StatusBarMenuActionData *
-OHAbility_StatusBarMenuActionData_Clone(const OHAbility_StatusBarMenuActionData *value);
-void OHAbility_StatusBarMenuActionData_Clear(OHAbility_StatusBarMenuActionData *value);
-void OHAbility_StatusBarMenuActionData_Destroy(OHAbility_StatusBarMenuActionData *value);
 OHAbility_StatusBarMenuClickEvent *
 OHAbility_StatusBarMenuClickEvent_Clone(const OHAbility_StatusBarMenuClickEvent *value);
 void OHAbility_StatusBarMenuClickEvent_Clear(OHAbility_StatusBarMenuClickEvent *value);
 void OHAbility_StatusBarMenuClickEvent_Destroy(OHAbility_StatusBarMenuClickEvent *value);
-OHAbility_StatusBarMenuItemData *
-OHAbility_StatusBarMenuItemData_Clone(const OHAbility_StatusBarMenuItemData *value);
-void OHAbility_StatusBarMenuItemData_Clear(OHAbility_StatusBarMenuItemData *value);
-void OHAbility_StatusBarMenuItemData_Destroy(OHAbility_StatusBarMenuItemData *value);
-OHAbility_StatusBarMenuOptionsData *
-OHAbility_StatusBarMenuOptionsData_Clone(const OHAbility_StatusBarMenuOptionsData *value);
-void OHAbility_StatusBarMenuOptionsData_Clear(OHAbility_StatusBarMenuOptionsData *value);
-void OHAbility_StatusBarMenuOptionsData_Destroy(OHAbility_StatusBarMenuOptionsData *value);
 OHAbility_StatusBarPredefinedRequest *
 OHAbility_StatusBarPredefinedRequest_Clone(const OHAbility_StatusBarPredefinedRequest *value);
 void OHAbility_StatusBarPredefinedRequest_Clear(OHAbility_StatusBarPredefinedRequest *value);
@@ -175,27 +186,54 @@ OHAbility_StatusBarRemoveRequest *
 OHAbility_StatusBarRemoveRequest_Clone(const OHAbility_StatusBarRemoveRequest *value);
 void OHAbility_StatusBarRemoveRequest_Clear(OHAbility_StatusBarRemoveRequest *value);
 void OHAbility_StatusBarRemoveRequest_Destroy(OHAbility_StatusBarRemoveRequest *value);
-OHAbility_StatusBarSubMenuItemData *
-OHAbility_StatusBarSubMenuItemData_Clone(const OHAbility_StatusBarSubMenuItemData *value);
-void OHAbility_StatusBarSubMenuItemData_Clear(OHAbility_StatusBarSubMenuItemData *value);
-void OHAbility_StatusBarSubMenuItemData_Destroy(OHAbility_StatusBarSubMenuItemData *value);
 OHAbility_StatusBarUpdateIconRequest *
 OHAbility_StatusBarUpdateIconRequest_Clone(const OHAbility_StatusBarUpdateIconRequest *value);
 void OHAbility_StatusBarUpdateIconRequest_Clear(OHAbility_StatusBarUpdateIconRequest *value);
 void OHAbility_StatusBarUpdateIconRequest_Destroy(OHAbility_StatusBarUpdateIconRequest *value);
+OHAbility_StatusBarUpdateMenuRequest *
+OHAbility_StatusBarUpdateMenuRequest_Clone(const OHAbility_StatusBarUpdateMenuRequest *value);
+void OHAbility_StatusBarUpdateMenuRequest_Clear(OHAbility_StatusBarUpdateMenuRequest *value);
+void OHAbility_StatusBarUpdateMenuRequest_Destroy(OHAbility_StatusBarUpdateMenuRequest *value);
+OHAbility_StatusBarUpdateTipsRequest *
+OHAbility_StatusBarUpdateTipsRequest_Clone(const OHAbility_StatusBarUpdateTipsRequest *value);
+void OHAbility_StatusBarUpdateTipsRequest_Clear(OHAbility_StatusBarUpdateTipsRequest *value);
+void OHAbility_StatusBarUpdateTipsRequest_Destroy(OHAbility_StatusBarUpdateTipsRequest *value);
+OHAbility_StatusBarAddItemsRequest *
+OHAbility_StatusBarAddItemsRequest_Clone(const OHAbility_StatusBarAddItemsRequest *value);
+void OHAbility_StatusBarAddItemsRequest_Clear(OHAbility_StatusBarAddItemsRequest *value);
+void OHAbility_StatusBarAddItemsRequest_Destroy(OHAbility_StatusBarAddItemsRequest *value);
+OHAbility_StatusBarMenuActionData *
+OHAbility_StatusBarMenuActionData_Clone(const OHAbility_StatusBarMenuActionData *value);
+void OHAbility_StatusBarMenuActionData_Clear(OHAbility_StatusBarMenuActionData *value);
+void OHAbility_StatusBarMenuActionData_Destroy(OHAbility_StatusBarMenuActionData *value);
+OHAbility_StatusBarMenuItemData *
+OHAbility_StatusBarMenuItemData_Clone(const OHAbility_StatusBarMenuItemData *value);
+void OHAbility_StatusBarMenuItemData_Clear(OHAbility_StatusBarMenuItemData *value);
+void OHAbility_StatusBarMenuItemData_Destroy(OHAbility_StatusBarMenuItemData *value);
+OHAbility_StatusBarMenuOptionsData *
+OHAbility_StatusBarMenuOptionsData_Clone(const OHAbility_StatusBarMenuOptionsData *value);
+void OHAbility_StatusBarMenuOptionsData_Clear(OHAbility_StatusBarMenuOptionsData *value);
+void OHAbility_StatusBarMenuOptionsData_Destroy(OHAbility_StatusBarMenuOptionsData *value);
+OHAbility_StatusBarSubMenuItemData *
+OHAbility_StatusBarSubMenuItemData_Clone(const OHAbility_StatusBarSubMenuItemData *value);
+void OHAbility_StatusBarSubMenuItemData_Clear(OHAbility_StatusBarSubMenuItemData *value);
+void OHAbility_StatusBarSubMenuItemData_Destroy(OHAbility_StatusBarSubMenuItemData *value);
 OHAbility_StatusBarUpdateMenuItemsRequest *OHAbility_StatusBarUpdateMenuItemsRequest_Clone(
     const OHAbility_StatusBarUpdateMenuItemsRequest *value);
 void OHAbility_StatusBarUpdateMenuItemsRequest_Clear(
     OHAbility_StatusBarUpdateMenuItemsRequest *value);
 void OHAbility_StatusBarUpdateMenuItemsRequest_Destroy(
     OHAbility_StatusBarUpdateMenuItemsRequest *value);
-OHAbility_StatusBarUpdateTipsRequest *
-OHAbility_StatusBarUpdateTipsRequest_Clone(const OHAbility_StatusBarUpdateTipsRequest *value);
-void OHAbility_StatusBarUpdateTipsRequest_Clear(OHAbility_StatusBarUpdateTipsRequest *value);
-void OHAbility_StatusBarUpdateTipsRequest_Destroy(OHAbility_StatusBarUpdateTipsRequest *value);
 typedef void (*OHAbility_StatusBarAcknowledgement_Completion)(
     int status, const OHAbility_StatusBarAcknowledgement *response, const char *error,
     void *userdata);
+int OHAbility_Statusbar_Add(const OHAbility_StatusBarAddRequest *request,
+                            const OHAbility_CallOptions *options,
+                            OHAbility_StatusBarAcknowledgement_Completion completion,
+                            void *userdata);
+napi_value OHAbility_Statusbar_AddPromise(napi_env env,
+                                          const OHAbility_StatusBarAddRequest *request,
+                                          const OHAbility_CallOptions *options);
 int OHAbility_Statusbar_AddItems(const OHAbility_StatusBarAddItemsRequest *request,
                                  const OHAbility_CallOptions *options,
                                  OHAbility_StatusBarAcknowledgement_Completion completion,
@@ -225,6 +263,14 @@ int OHAbility_Statusbar_UpdateIcon(const OHAbility_StatusBarUpdateIconRequest *r
 napi_value
 OHAbility_Statusbar_UpdateIconPromise(napi_env env,
                                       const OHAbility_StatusBarUpdateIconRequest *request,
+                                      const OHAbility_CallOptions *options);
+int OHAbility_Statusbar_UpdateMenu(const OHAbility_StatusBarUpdateMenuRequest *request,
+                                   const OHAbility_CallOptions *options,
+                                   OHAbility_StatusBarAcknowledgement_Completion completion,
+                                   void *userdata);
+napi_value
+OHAbility_Statusbar_UpdateMenuPromise(napi_env env,
+                                      const OHAbility_StatusBarUpdateMenuRequest *request,
                                       const OHAbility_CallOptions *options);
 int OHAbility_Statusbar_UpdateMenuItems(const OHAbility_StatusBarUpdateMenuItemsRequest *request,
                                         const OHAbility_CallOptions *options,

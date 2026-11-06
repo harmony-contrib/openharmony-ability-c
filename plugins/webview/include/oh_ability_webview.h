@@ -6,13 +6,18 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+typedef struct OHAbility_NativeWebviewControllerEvent OHAbility_NativeWebviewControllerEvent;
+typedef struct OHAbility_NativeWebviewEvent OHAbility_NativeWebviewEvent;
+typedef struct OHAbility_NativeWebviewSettings OHAbility_NativeWebviewSettings;
 typedef struct OHAbility_WebviewAcknowledgement OHAbility_WebviewAcknowledgement;
+typedef struct OHAbility_WebviewBooleanResponse OHAbility_WebviewBooleanResponse;
 typedef struct OHAbility_WebviewCallbackOptions OHAbility_WebviewCallbackOptions;
 typedef struct OHAbility_WebviewCaptureResponse OHAbility_WebviewCaptureResponse;
 typedef struct OHAbility_WebviewControllerEvent OHAbility_WebviewControllerEvent;
 typedef struct OHAbility_WebviewControllerRequest OHAbility_WebviewControllerRequest;
 typedef struct OHAbility_WebviewCreateRequest OHAbility_WebviewCreateRequest;
 typedef struct OHAbility_WebviewCreateResponse OHAbility_WebviewCreateResponse;
+typedef struct OHAbility_WebviewDocumentOptionsRequest OHAbility_WebviewDocumentOptionsRequest;
 typedef struct OHAbility_WebviewDownloadEndEvent OHAbility_WebviewDownloadEndEvent;
 typedef struct OHAbility_WebviewDownloadStartRequest OHAbility_WebviewDownloadStartRequest;
 typedef struct OHAbility_WebviewDownloadStartResponse OHAbility_WebviewDownloadStartResponse;
@@ -24,6 +29,7 @@ typedef struct OHAbility_WebviewEventAcknowledgement OHAbility_WebviewEventAckno
 typedef struct OHAbility_WebviewHttpsInterceptRequest OHAbility_WebviewHttpsInterceptRequest;
 typedef struct OHAbility_WebviewHttpsInterceptResponse OHAbility_WebviewHttpsInterceptResponse;
 typedef struct OHAbility_WebviewInitializationScript OHAbility_WebviewInitializationScript;
+typedef struct OHAbility_WebviewNativeCreateRequest OHAbility_WebviewNativeCreateRequest;
 typedef struct OHAbility_WebviewNavigationRequest OHAbility_WebviewNavigationRequest;
 typedef struct OHAbility_WebviewNavigationResponse OHAbility_WebviewNavigationResponse;
 typedef struct OHAbility_WebviewNewWindowRequest OHAbility_WebviewNewWindowRequest;
@@ -54,8 +60,38 @@ typedef struct {
     const OHAbility_WebviewSchemeDeclaration *data;
     size_t length;
 } OHAbility_WebviewSchemeDeclarationList;
+struct OHAbility_NativeWebviewControllerEvent {
+    const char *id;
+    uint32_t target_id;
+    const char *native_tag;
+};
+struct OHAbility_NativeWebviewEvent {
+    const char *id;
+    uint32_t target_id;
+    const char *phase;
+    const char *url;
+    const char *title;
+    bool loading;
+    bool can_go_back;
+    bool can_go_forward;
+    bool has_message;
+    const char *message;
+    bool has_code;
+    int32_t code;
+};
+struct OHAbility_NativeWebviewSettings {
+    const char *id;
+    bool scroll_enabled;
+    bool has_injected_javascript;
+    const char *injected_javascript;
+    bool has_html_base_url;
+    const char *html_base_url;
+};
 struct OHAbility_WebviewAcknowledgement {
     bool accepted;
+};
+struct OHAbility_WebviewBooleanResponse {
+    bool value;
 };
 struct OHAbility_WebviewCallbackOptions {
     bool navigation_intercept;
@@ -101,6 +137,13 @@ struct OHAbility_WebviewControllerRequest {
 };
 struct OHAbility_WebviewCreateResponse {
     const char *id;
+};
+struct OHAbility_WebviewDocumentOptionsRequest {
+    const char *id;
+    bool has_javascript_enabled;
+    bool javascript_enabled;
+    bool has_initialization_scripts;
+    OHAbility_WebviewInitializationScriptList initialization_scripts;
 };
 struct OHAbility_WebviewDownloadEndEvent {
     const char *id;
@@ -317,10 +360,31 @@ struct OHAbility_WebviewPrintRequest {
     bool has_pdf_config;
     OHAbility_WebviewPdfConfig pdf_config;
 };
+struct OHAbility_WebviewNativeCreateRequest {
+    uint32_t target_id;
+    OHAbility_WebviewCreateRequest webview;
+    OHAbility_NativeWebviewSettings settings;
+};
+OHAbility_NativeWebviewControllerEvent *
+OHAbility_NativeWebviewControllerEvent_Clone(const OHAbility_NativeWebviewControllerEvent *value);
+void OHAbility_NativeWebviewControllerEvent_Clear(OHAbility_NativeWebviewControllerEvent *value);
+void OHAbility_NativeWebviewControllerEvent_Destroy(OHAbility_NativeWebviewControllerEvent *value);
+OHAbility_NativeWebviewEvent *
+OHAbility_NativeWebviewEvent_Clone(const OHAbility_NativeWebviewEvent *value);
+void OHAbility_NativeWebviewEvent_Clear(OHAbility_NativeWebviewEvent *value);
+void OHAbility_NativeWebviewEvent_Destroy(OHAbility_NativeWebviewEvent *value);
+OHAbility_NativeWebviewSettings *
+OHAbility_NativeWebviewSettings_Clone(const OHAbility_NativeWebviewSettings *value);
+void OHAbility_NativeWebviewSettings_Clear(OHAbility_NativeWebviewSettings *value);
+void OHAbility_NativeWebviewSettings_Destroy(OHAbility_NativeWebviewSettings *value);
 OHAbility_WebviewAcknowledgement *
 OHAbility_WebviewAcknowledgement_Clone(const OHAbility_WebviewAcknowledgement *value);
 void OHAbility_WebviewAcknowledgement_Clear(OHAbility_WebviewAcknowledgement *value);
 void OHAbility_WebviewAcknowledgement_Destroy(OHAbility_WebviewAcknowledgement *value);
+OHAbility_WebviewBooleanResponse *
+OHAbility_WebviewBooleanResponse_Clone(const OHAbility_WebviewBooleanResponse *value);
+void OHAbility_WebviewBooleanResponse_Clear(OHAbility_WebviewBooleanResponse *value);
+void OHAbility_WebviewBooleanResponse_Destroy(OHAbility_WebviewBooleanResponse *value);
 OHAbility_WebviewCallbackOptions *
 OHAbility_WebviewCallbackOptions_Clone(const OHAbility_WebviewCallbackOptions *value);
 void OHAbility_WebviewCallbackOptions_Clear(OHAbility_WebviewCallbackOptions *value);
@@ -345,6 +409,11 @@ OHAbility_WebviewCreateResponse *
 OHAbility_WebviewCreateResponse_Clone(const OHAbility_WebviewCreateResponse *value);
 void OHAbility_WebviewCreateResponse_Clear(OHAbility_WebviewCreateResponse *value);
 void OHAbility_WebviewCreateResponse_Destroy(OHAbility_WebviewCreateResponse *value);
+OHAbility_WebviewDocumentOptionsRequest *
+OHAbility_WebviewDocumentOptionsRequest_Clone(const OHAbility_WebviewDocumentOptionsRequest *value);
+void OHAbility_WebviewDocumentOptionsRequest_Clear(OHAbility_WebviewDocumentOptionsRequest *value);
+void OHAbility_WebviewDocumentOptionsRequest_Destroy(
+    OHAbility_WebviewDocumentOptionsRequest *value);
 OHAbility_WebviewDownloadEndEvent *
 OHAbility_WebviewDownloadEndEvent_Clone(const OHAbility_WebviewDownloadEndEvent *value);
 void OHAbility_WebviewDownloadEndEvent_Clear(OHAbility_WebviewDownloadEndEvent *value);
@@ -392,6 +461,10 @@ OHAbility_WebviewInitializationScript *
 OHAbility_WebviewInitializationScript_Clone(const OHAbility_WebviewInitializationScript *value);
 void OHAbility_WebviewInitializationScript_Clear(OHAbility_WebviewInitializationScript *value);
 void OHAbility_WebviewInitializationScript_Destroy(OHAbility_WebviewInitializationScript *value);
+OHAbility_WebviewNativeCreateRequest *
+OHAbility_WebviewNativeCreateRequest_Clone(const OHAbility_WebviewNativeCreateRequest *value);
+void OHAbility_WebviewNativeCreateRequest_Clear(OHAbility_WebviewNativeCreateRequest *value);
+void OHAbility_WebviewNativeCreateRequest_Destroy(OHAbility_WebviewNativeCreateRequest *value);
 OHAbility_WebviewNavigationRequest *
 OHAbility_WebviewNavigationRequest_Clone(const OHAbility_WebviewNavigationRequest *value);
 void OHAbility_WebviewNavigationRequest_Clear(OHAbility_WebviewNavigationRequest *value);
@@ -481,6 +554,9 @@ void OHAbility_WebviewUserAgentRequest_Destroy(OHAbility_WebviewUserAgentRequest
 typedef void (*OHAbility_WebviewAcknowledgement_Completion)(
     int status, const OHAbility_WebviewAcknowledgement *response, const char *error,
     void *userdata);
+typedef void (*OHAbility_WebviewBooleanResponse_Completion)(
+    int status, const OHAbility_WebviewBooleanResponse *response, const char *error,
+    void *userdata);
 typedef void (*OHAbility_WebviewCaptureResponse_Completion)(
     int status, const OHAbility_WebviewCaptureResponse *response, const char *error,
     void *userdata);
@@ -498,6 +574,20 @@ typedef void (*OHAbility_WebviewSnapshotResponse_Completion)(
     void *userdata);
 typedef void (*OHAbility_WebviewStringResponse_Completion)(
     int status, const OHAbility_WebviewStringResponse *response, const char *error, void *userdata);
+int OHAbility_Webview_CanGoBack(const OHAbility_WebviewControllerRequest *request,
+                                const OHAbility_CallOptions *options,
+                                OHAbility_WebviewBooleanResponse_Completion completion,
+                                void *userdata);
+napi_value OHAbility_Webview_CanGoBackPromise(napi_env env,
+                                              const OHAbility_WebviewControllerRequest *request,
+                                              const OHAbility_CallOptions *options);
+int OHAbility_Webview_CanGoForward(const OHAbility_WebviewControllerRequest *request,
+                                   const OHAbility_CallOptions *options,
+                                   OHAbility_WebviewBooleanResponse_Completion completion,
+                                   void *userdata);
+napi_value OHAbility_Webview_CanGoForwardPromise(napi_env env,
+                                                 const OHAbility_WebviewControllerRequest *request,
+                                                 const OHAbility_CallOptions *options);
 int OHAbility_Webview_CaptureWebview(const OHAbility_WebviewControllerRequest *request,
                                      const OHAbility_CallOptions *options,
                                      OHAbility_WebviewCaptureResponse_Completion completion,
@@ -514,6 +604,13 @@ napi_value
 OHAbility_Webview_ClearAllBrowsingDataPromise(napi_env env,
                                               const OHAbility_WebviewControllerRequest *request,
                                               const OHAbility_CallOptions *options);
+int OHAbility_Webview_ConfigureNative(const OHAbility_NativeWebviewSettings *request,
+                                      const OHAbility_CallOptions *options,
+                                      OHAbility_WebviewAcknowledgement_Completion completion,
+                                      void *userdata);
+napi_value OHAbility_Webview_ConfigureNativePromise(napi_env env,
+                                                    const OHAbility_NativeWebviewSettings *request,
+                                                    const OHAbility_CallOptions *options);
 int OHAbility_Webview_CookiesWithUrl(const OHAbility_WebviewControllerRequest *request,
                                      const OHAbility_CallOptions *options,
                                      OHAbility_WebviewStringResponse_Completion completion,
@@ -528,6 +625,14 @@ int OHAbility_Webview_Create(const OHAbility_WebviewCreateRequest *request,
 napi_value OHAbility_Webview_CreatePromise(napi_env env,
                                            const OHAbility_WebviewCreateRequest *request,
                                            const OHAbility_CallOptions *options);
+int OHAbility_Webview_CreateNative(const OHAbility_WebviewNativeCreateRequest *request,
+                                   const OHAbility_CallOptions *options,
+                                   OHAbility_WebviewCreateResponse_Completion completion,
+                                   void *userdata);
+napi_value
+OHAbility_Webview_CreateNativePromise(napi_env env,
+                                      const OHAbility_WebviewNativeCreateRequest *request,
+                                      const OHAbility_CallOptions *options);
 int OHAbility_Webview_CreatePdf(const OHAbility_WebviewPrintRequest *request,
                                 const OHAbility_CallOptions *options,
                                 OHAbility_WebviewPrintResponse_Completion completion,
@@ -554,6 +659,20 @@ int OHAbility_Webview_GetUrl(const OHAbility_WebviewControllerRequest *request,
 napi_value OHAbility_Webview_GetUrlPromise(napi_env env,
                                            const OHAbility_WebviewControllerRequest *request,
                                            const OHAbility_CallOptions *options);
+int OHAbility_Webview_GoBack(const OHAbility_WebviewControllerRequest *request,
+                             const OHAbility_CallOptions *options,
+                             OHAbility_WebviewAcknowledgement_Completion completion,
+                             void *userdata);
+napi_value OHAbility_Webview_GoBackPromise(napi_env env,
+                                           const OHAbility_WebviewControllerRequest *request,
+                                           const OHAbility_CallOptions *options);
+int OHAbility_Webview_GoForward(const OHAbility_WebviewControllerRequest *request,
+                                const OHAbility_CallOptions *options,
+                                OHAbility_WebviewAcknowledgement_Completion completion,
+                                void *userdata);
+napi_value OHAbility_Webview_GoForwardPromise(napi_env env,
+                                              const OHAbility_WebviewControllerRequest *request,
+                                              const OHAbility_CallOptions *options);
 int OHAbility_Webview_LoadHtml(const OHAbility_WebviewControllerRequest *request,
                                const OHAbility_CallOptions *options,
                                OHAbility_WebviewAcknowledgement_Completion completion,
@@ -653,6 +772,20 @@ int OHAbility_Webview_SetZoom(const OHAbility_WebviewControllerRequest *request,
 napi_value OHAbility_Webview_SetZoomPromise(napi_env env,
                                             const OHAbility_WebviewControllerRequest *request,
                                             const OHAbility_CallOptions *options);
+int OHAbility_Webview_StopLoading(const OHAbility_WebviewControllerRequest *request,
+                                  const OHAbility_CallOptions *options,
+                                  OHAbility_WebviewAcknowledgement_Completion completion,
+                                  void *userdata);
+napi_value OHAbility_Webview_StopLoadingPromise(napi_env env,
+                                                const OHAbility_WebviewControllerRequest *request,
+                                                const OHAbility_CallOptions *options);
+int OHAbility_Webview_UpdateDocumentOptions(const OHAbility_WebviewDocumentOptionsRequest *request,
+                                            const OHAbility_CallOptions *options,
+                                            OHAbility_WebviewAcknowledgement_Completion completion,
+                                            void *userdata);
+napi_value OHAbility_Webview_UpdateDocumentOptionsPromise(
+    napi_env env, const OHAbility_WebviewDocumentOptionsRequest *request,
+    const OHAbility_CallOptions *options);
 int OHAbility_Webview_WebPageSnapshot(const OHAbility_WebviewSnapshotRequest *request,
                                       const OHAbility_CallOptions *options,
                                       OHAbility_WebviewSnapshotResponse_Completion completion,
@@ -669,6 +802,12 @@ typedef int (*OHAbility_Webview_BeforeEngineInitReply)(
     const OHAbility_WebviewEngineLifecycleResponse *response, void *reply_context);
 typedef int (*OHAbility_Webview_EngineInitializedReply)(
     const OHAbility_WebviewEngineLifecycleResponse *response, void *reply_context);
+typedef int (*OHAbility_Webview_NativeControllerAttachedReply)(
+    const OHAbility_WebviewEventAcknowledgement *response, void *reply_context);
+typedef int (*OHAbility_Webview_NativeControllerRemovedReply)(
+    const OHAbility_WebviewEventAcknowledgement *response, void *reply_context);
+typedef int (*OHAbility_Webview_NativeEventReply)(
+    const OHAbility_WebviewEventAcknowledgement *response, void *reply_context);
 typedef int (*OHAbility_Webview_ControllerAttachedReply)(
     const OHAbility_WebviewEventAcknowledgement *response, void *reply_context);
 typedef int (*OHAbility_Webview_ControllerRemovedReply)(
@@ -709,6 +848,15 @@ typedef struct OHAbility_Webview_Handlers {
     void (*on_engine_initialized)(const OHAbility_WebviewEngineLifecycleEvent *request,
                                   OHAbility_Webview_EngineInitializedReply reply,
                                   void *reply_context, void *userdata);
+    void (*on_native_controller_attached)(const OHAbility_NativeWebviewControllerEvent *request,
+                                          OHAbility_Webview_NativeControllerAttachedReply reply,
+                                          void *reply_context, void *userdata);
+    void (*on_native_controller_removed)(const OHAbility_NativeWebviewControllerEvent *request,
+                                         OHAbility_Webview_NativeControllerRemovedReply reply,
+                                         void *reply_context, void *userdata);
+    void (*on_native_event)(const OHAbility_NativeWebviewEvent *request,
+                            OHAbility_Webview_NativeEventReply reply, void *reply_context,
+                            void *userdata);
     void (*on_controller_attached)(const OHAbility_WebviewControllerEvent *request,
                                    OHAbility_Webview_ControllerAttachedReply reply,
                                    void *reply_context, void *userdata);

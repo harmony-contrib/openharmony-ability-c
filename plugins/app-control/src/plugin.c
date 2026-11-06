@@ -11,6 +11,8 @@ static const OC_Type oc_ShowAbilityRequest;
 static const OC_Type oc_ShowAbilityResponse;
 static const OC_Type oc_TerminateRequest;
 static const OC_Type oc_TerminateResponse;
+static const OC_Type oc_AppControlRestartRequest;
+static const OC_Type oc_AppControlRestartResponse;
 static const OC_Type oc_HideAbilityRequest = {OC_OBJECT, sizeof(OHAbility_HideAbilityRequest), NULL,
                                               0, NULL};
 OHAbility_HideAbilityRequest *
@@ -125,6 +127,34 @@ void OHAbility_TerminateResponse_Clear(OHAbility_TerminateResponse *value) {
 void OHAbility_TerminateResponse_Destroy(OHAbility_TerminateResponse *value) {
     oc_destroy(&oc_TerminateResponse, value);
 }
+static const OC_Type oc_AppControlRestartRequest = {
+    OC_OBJECT, sizeof(OHAbility_AppControlRestartRequest), NULL, 0, NULL};
+OHAbility_AppControlRestartRequest *
+OHAbility_AppControlRestartRequest_Clone(const OHAbility_AppControlRestartRequest *value) {
+    return oc_clone(&oc_AppControlRestartRequest, value);
+}
+void OHAbility_AppControlRestartRequest_Clear(OHAbility_AppControlRestartRequest *value) {
+    oc_clear(&oc_AppControlRestartRequest, value);
+}
+void OHAbility_AppControlRestartRequest_Destroy(OHAbility_AppControlRestartRequest *value) {
+    oc_destroy(&oc_AppControlRestartRequest, value);
+}
+static const OC_Field fields_AppControlRestartResponse[] = {
+    {"accepted", offsetof(OHAbility_AppControlRestartResponse, accepted), OC_REQUIRED, &oc_bool},
+};
+static const OC_Type oc_AppControlRestartResponse = {OC_OBJECT,
+                                                     sizeof(OHAbility_AppControlRestartResponse),
+                                                     fields_AppControlRestartResponse, 1, NULL};
+OHAbility_AppControlRestartResponse *
+OHAbility_AppControlRestartResponse_Clone(const OHAbility_AppControlRestartResponse *value) {
+    return oc_clone(&oc_AppControlRestartResponse, value);
+}
+void OHAbility_AppControlRestartResponse_Clear(OHAbility_AppControlRestartResponse *value) {
+    oc_clear(&oc_AppControlRestartResponse, value);
+}
+void OHAbility_AppControlRestartResponse_Destroy(OHAbility_AppControlRestartResponse *value) {
+    oc_destroy(&oc_AppControlRestartResponse, value);
+}
 static const OHAbility_BridgeMethod method_HideAbility = {"ohos.app-control", "hide-ability",
                                                           "ohos.app_control.HideAbilityRequest",
                                                           "ohos.app_control.HideAbilityResponse"};
@@ -138,6 +168,20 @@ int OHAbility_AppControl_HideAbilityFromWorker(const OHAbility_HideAbilityReques
                                                const OHAbility_CallOptions *options) {
     return oc_worker(&method_HideAbility, &oc_HideAbilityRequest, &oc_HideAbilityResponse, request,
                      out, options);
+}
+static const OHAbility_BridgeMethod method_Restart = {"ohos.app-control", "restart",
+                                                      "ohos.app_control.RestartRequest",
+                                                      "ohos.app_control.RestartResponse"};
+int OHAbility_AppControl_Restart(napi_env env, const OHAbility_AppControlRestartRequest *request,
+                                 OHAbility_AppControlRestartResponse *out) {
+    return oc_sync(env, &method_Restart, &oc_AppControlRestartRequest,
+                   &oc_AppControlRestartResponse, request, out);
+}
+int OHAbility_AppControl_RestartFromWorker(const OHAbility_AppControlRestartRequest *request,
+                                           OHAbility_AppControlRestartResponse *out,
+                                           const OHAbility_CallOptions *options) {
+    return oc_worker(&method_Restart, &oc_AppControlRestartRequest, &oc_AppControlRestartResponse,
+                     request, out, options);
 }
 static const OHAbility_BridgeMethod method_SetColorMode = {"ohos.app-control", "set-color-mode",
                                                            "ohos.app_control.SetColorModeRequest",

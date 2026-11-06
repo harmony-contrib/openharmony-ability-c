@@ -204,3 +204,57 @@ changed handwritten C/headers. Generated files use the generator's formatter. Ke
 build outputs and signing secrets untracked. Retain upstream copyright/license notices, and
 update [third-party notices](../THIRD_PARTY_NOTICES.md) when introducing dependencies/assets.
 Project-owned contributions follow `MIT OR Apache-2.0`.
+
+## Native drag, accessibility, secrets and audio
+
+The core exports these APIs through `oh_ability.h`. All four implementations are
+pure C. CMake links `udmf`, `pixelmap`, `asset_ndk` and `ohaudio` in addition to the
+existing ArkUI dependencies. The installed SDK is the authority for native API
+availability; the generic custom-node accessibility accessor requires API 23.
+
+`OHAbility_GetMountedNode()` returns a borrowed node under the state lock. Use it
+on the UI thread while the render is mounted. Drag configuration and
+`OHAbility_StartDrag()` also run on that thread. Drops start disabled. Enable them
+with `OHAbility_SetDropEnabled(true)` and select copy (0) or move (1). Drag input
+contains UTF-8 text, newline-separated `file://` URIs, an active pointer ID and an
+optional tightly packed RGBA8888 preview. Inputs are copied into native objects;
+source resources are retained through completion and reclaimed at the next drag
+or render detach. Queued enter/move/leave/drop/end events own their strings;
+coordinates are window-relative pixels. Enter/drop attempt UDMF extraction; an
+unavailable payload is represented by empty strings. A drop succeeds when its
+event can be queued; applications should configure the operation before delivery.
+
+`OHAbility_UpdateAccessibilityTree()` atomically replaces an owned snapshot from
+any thread, even before mount. Supply a single root with parent `-1`, consistent
+child edges, unique nonnegative IDs, screen-pixel bounds and at most 4096 nodes.
+IDs must fit signed 32-bit because the installed NDK element setters have that
+limit. Invalid updates leave the previous snapshot intact. The provider supports
+ID/subtree/text searches, input and accessibility focus, spatial and sequential
+focus traversal, cursor queries and queued actions. Text actions carry the text;
+cursor actions carry a decimal UTF-16 offset; selection carries `start,end`.
+The cursor initially follows the end of the value, and cursor actions update it.
+The application updates its snapshot after applying actions. Accessibility focus
+is tracked separately from the supplied input-focus flag. The generic provider
+accessor accepts custom nodes only; the existing XComponent mount uses
+[the XComponent provider fallback](https://github.com/openharmony/docs/blob/master/en/application-dev/ui/ndk-accessibility-xcomponent.md).
+
+Secrets use Asset Kit on OHOS, scoped by an unambiguous service/account alias,
+with device-unlocked accessibility and synchronization disabled. Service/account
+must be nonempty and total at most 255 UTF-8 bytes; secret values are binary,
+1–1024 bytes. `SecretGet` returns an independent allocation freed with `free()`.
+Missing entries return `NOT_FOUND`; host storage is a mutex-protected volatile
+in-memory table. Stored and temporary secret buffers are wiped before release.
+
+Audio accepts interleaved mono/stereo float PCM and converts it to S16LE in a
+bounded, one-second ring. Writes are all-or-nothing (`QUEUE_FULL` means retry);
+underruns and nonfinite samples become silence. The renderer callback never
+waits for a producer's mutex. Serialize close with writes; closing stops the
+renderer before freeing callback storage. `AudioPlaySystemSound` provides three
+synthesized cues (notification/warning/error) through the notification audio
+route, with one cue active at a time. Host output reports `NOT_READY`.
+
+`tests/native.c` exercises deep event ownership, binary secret replacement and
+concurrency, tree ownership/query/action/backpressure, and PCM clipping, wrap and
+silence using small NDK output doubles. `scripts/test.sh --asan` adds sanitizer
+coverage. Device checks are still required for actual drag gestures, screen-reader
+integration, Asset permissions/persistence and audible output.

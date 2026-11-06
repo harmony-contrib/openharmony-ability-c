@@ -19,6 +19,10 @@ set(OH_ABILITY_SOURCES
     src/bridge.c
     src/registry.c
     src/xcomponent.c
+    src/drag.c
+    src/accessibility_provider.c
+    src/secrets.c
+    src/audio.c
     src/configuration.c
 )
 if(OH_ABILITY_ENABLE_IME)
@@ -62,3 +66,8 @@ if(OH_ABILITY_ENABLE_DISPLAY)
     ohos_find_library(OHOS_DISPLAY_MANAGER_LIB native_display_manager)
     target_link_libraries(oh_ability PUBLIC ${OHOS_DISPLAY_MANAGER_LIB})
 endif()
+
+foreach(native_lib udmf pixelmap asset_ndk ohaudio)
+    ohos_find_library(OHOS_${native_lib}_LIB ${native_lib})
+    target_link_libraries(oh_ability PUBLIC ${OHOS_${native_lib}_LIB})
+endforeach()

@@ -7,6 +7,12 @@ const controller=(name,tag)=>event(name,'ControllerEvent','EventAcknowledgement'
 let owner='native';
 try {
   const lifecycle=addon.init(bindings,owner,{moduleName:'plugins'});
+  assert.deepEqual(addon.onBridgeSyncEvent('ohos.accessibility','subscriptions-ready',
+    'ohos.accessibility.SubscriptionsRequest','ohos.accessibility.Subscriptions',{}),
+    {screenReader:false,motionIds:[]});
+  assert.deepEqual(addon.onBridgeSyncEvent('ohos.accessibility','reduce-motion-changed',
+    'ohos.accessibility.MotionState','ohos.accessibility.EventAcknowledgement',{id:'1',enabled:true}),
+    {accepted:false});
   addon.declare();
   const declarations=[{scheme:'testapp',options:1}];
   assert.deepEqual(engine('seal-engine-schemes'),{accepted:true,schemes:declarations});

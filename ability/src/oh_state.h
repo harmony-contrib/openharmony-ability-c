@@ -35,6 +35,20 @@ typedef struct OH_NativeXComponent OH_NativeXComponent;
 #define OHABILITY_QUEUE_CAPACITY 128
 #define OHABILITY_MAX_PLUGINS 64
 #define OHABILITY_MAX_STRING_LEN 128
+#define OHABILITY_MAX_WINDOWS 32
+
+typedef struct OHAbility_WindowMount {
+    bool in_use;
+    uint32_t window_id;
+    uint32_t native_window_id;
+    OH_NativeXComponent *component;
+    ArkUI_NodeHandle node;
+    ArkUI_NodeContentHandle slot;
+    char *render_owner;
+    OHNativeWindow *native_window;
+    OHAbility_Rect content_rect;
+    OHAbility_Rect window_rect;
+} OHAbility_WindowMount;
 
 /* Waiters own three references: worker, queued completion, and active registry
  * list. */
@@ -93,6 +107,7 @@ typedef struct OHAbility_State {
     ArkUI_NodeHandle mounted_node;
     ArkUI_NodeContentHandle mounted_slot;
     OHNativeWindow *native_window;
+    OHAbility_WindowMount sub_mounts[OHABILITY_MAX_WINDOWS];
     int32_t frame_rate_min;
     int32_t frame_rate_max;
     int32_t frame_rate_preferred;
@@ -103,6 +118,7 @@ typedef struct OHAbility_State {
     napi_threadsafe_function invoke_sync_tsfn; /* bridgeInvokeSync from worker threads */
     napi_threadsafe_function dispatch_tsfn;    /* bridgeDispatch main-thread scheduler */
     napi_ref invoke_ref;
+    napi_ref create_sub_window_ref; /* Process registration survives session disposal. */
     napi_ref invoke_sync_ref;  /* main-thread borrow of bridgeInvokeSync */
     pthread_t bindings_thread; /* thread that created the bindings */
     int bindings_valid;
@@ -142,6 +158,9 @@ extern OHAbility_State g_oh_state;
 
 void oh_state_lock(void);
 void oh_state_unlock(void);
+bool oh_find_mount_by_node(ArkUI_NodeHandle node, uint32_t *out_window_id);
+/* Caller holds the state lock. Reserve preserves an existing rectangle-only slot. */
+OHAbility_WindowMount *oh_window_mount_locked(uint32_t window_id, bool reserve);
 
 /* Copies `src` into a malloc'd buffer ("" when NULL). Caller frees. */
 char *oh_strdup(const char *src);
@@ -167,6 +186,15 @@ int oh_bridge_validate_env(napi_env env);
 
 void oh_session_dispose(void);
 void oh_xc_dispose(void);
+void oh_xc_dispose_window(uint32_t window_id);
+#ifdef __OHOS__
+int oh_drag_attach(ArkUI_NodeHandle node, ArkUI_NativeNodeAPI_1 *api);
+void oh_drag_detach(ArkUI_NodeHandle node);
+typedef struct ArkUI_AccessibilityProvider ArkUI_AccessibilityProvider;
+int oh_xc_accessibility_provider(ArkUI_AccessibilityProvider **provider);
+int oh_accessibility_attach(ArkUI_NodeHandle node);
+void oh_accessibility_detach(void);
+#endif
 napi_value oh_napi_dispose_bridge(napi_env env, napi_callback_info info);
 napi_value oh_napi_dispose_render(napi_env env, napi_callback_info info);
 napi_value oh_napi_dispose_all_renders(napi_env env, napi_callback_info info);
@@ -187,6 +215,10 @@ void oh_plugins_dispatch_lifecycle(const char *kind, int32_t window_stage_event,
  */
 napi_value oh_napi_init(napi_env env, napi_callback_info info);                 /* lifecycle.c */
 napi_value oh_napi_render(napi_env env, napi_callback_info info);               /* xcomponent.c */
+napi_value oh_napi_render_window(napi_env env, napi_callback_info info);
+napi_value oh_napi_notify_native_window_close(napi_env env, napi_callback_info info);
+napi_value oh_napi_notify_window_close(napi_env env, napi_callback_info info);
+napi_value oh_napi_register_create_sub_window_tsfn(napi_env env, napi_callback_info info);
 napi_value oh_napi_on_bridge_sync_event(napi_env env, napi_callback_info info); /* registry.c */
 
 /* Bridge bindings teardown/replacement (module.c / lifecycle.c / xcomponent.c).

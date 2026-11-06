@@ -38,12 +38,14 @@ static const OC_Field fields_DisplaySnapshot[] = {
     {"width", offsetof(OHAbility_DisplaySnapshot, width), OC_REQUIRED, &oc_i32},
     {"height", offsetof(OHAbility_DisplaySnapshot, height), OC_REQUIRED, &oc_i32},
     {"densityPixels", offsetof(OHAbility_DisplaySnapshot, density_pixels), OC_REQUIRED, &oc_f64},
+    {"refreshRate", offsetof(OHAbility_DisplaySnapshot, refresh_rate),
+     offsetof(OHAbility_DisplaySnapshot, has_refresh_rate), &oc_f64},
     {"availableArea", offsetof(OHAbility_DisplaySnapshot, available_area),
      offsetof(OHAbility_DisplaySnapshot, has_available_area), &oc_AvailableArea},
     {"isDefault", offsetof(OHAbility_DisplaySnapshot, is_default), OC_REQUIRED, &oc_bool},
 };
 static const OC_Type oc_DisplaySnapshot = {OC_OBJECT, sizeof(OHAbility_DisplaySnapshot),
-                                           fields_DisplaySnapshot, 6, NULL};
+                                           fields_DisplaySnapshot, 7, NULL};
 OHAbility_DisplaySnapshot *OHAbility_DisplaySnapshot_Clone(const OHAbility_DisplaySnapshot *value) {
     return oc_clone(&oc_DisplaySnapshot, value);
 }

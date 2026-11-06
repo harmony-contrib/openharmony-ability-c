@@ -11,7 +11,7 @@ plugins=json.loads((root/'tools/plugin-contracts.json').read_text())
 objects={n:o for p in plugins for n,o in p['objects'].items()}
 out=Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True)
 c=['#include "oh_state.h"','#include <assert.h>','#include <stdlib.h>','#include <string.h>']
-for p in plugins:c.append(f'#include <oh_ability_{p["name"].replace("-","_")}.h>')
+for p in plugins:c.append(f'#include <{g.header_name(p["name"])}>')
 c+=['static int completed_count, last_status;', 'static char *text(void) { const char *s = "样本 \\\"quote\\\"\\\\line\\n"; size_t n=strlen(s)+1; char *p=malloc(n); assert(p); memcpy(p,s,n); return p; }']
 for n in objects:c.extend([f'static OHAbility_{n} *make_{n}(unsigned depth, bool optional);',f'static void check_{n}(const OHAbility_{n} *a, const OHAbility_{n} *b);'])
 serial=0
@@ -99,4 +99,4 @@ for p in plugins:
 c+=['    extern void plugin_native_test_exports(napi_env, napi_value); plugin_native_test_exports(env, exports);', '    const napi_property_descriptor props[]={{"callCase",NULL,call_case,NULL,NULL,NULL,napi_default,NULL},{"pluginStats",NULL,stats,NULL,NULL,NULL,napi_default,NULL}};','    assert(napi_define_properties(env,exports,2,props)==napi_ok); return exports;','}']
 (out/'plugin_cases.c').write_text('\n'.join(c)+'\n')
 (out/'plugins.json').write_text(json.dumps(plugins))
-(out/'headers.cpp').write_text('\n'.join(f'#include <oh_ability_{p["name"].replace("-","_")}.h>' for p in plugins)+'\n')
+(out/'headers.cpp').write_text('\n'.join(f'#include <{g.header_name(p["name"])}>' for p in plugins)+'\n')

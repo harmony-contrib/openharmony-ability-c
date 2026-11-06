@@ -13,6 +13,14 @@ typedef struct OHAbility_ShowAbilityRequest OHAbility_ShowAbilityRequest;
 typedef struct OHAbility_ShowAbilityResponse OHAbility_ShowAbilityResponse;
 typedef struct OHAbility_TerminateRequest OHAbility_TerminateRequest;
 typedef struct OHAbility_TerminateResponse OHAbility_TerminateResponse;
+typedef struct OHAbility_AppControlRestartRequest OHAbility_AppControlRestartRequest;
+typedef struct OHAbility_AppControlRestartResponse OHAbility_AppControlRestartResponse;
+struct OHAbility_AppControlRestartRequest {
+    uint8_t reserved; /* Empty named object: initialize to zero. */
+};
+struct OHAbility_AppControlRestartResponse {
+    bool accepted;
+};
 struct OHAbility_HideAbilityRequest {
     uint8_t reserved; /* Empty named object: initialize to zero. */
 };
@@ -69,11 +77,24 @@ OHAbility_TerminateResponse *
 OHAbility_TerminateResponse_Clone(const OHAbility_TerminateResponse *value);
 void OHAbility_TerminateResponse_Clear(OHAbility_TerminateResponse *value);
 void OHAbility_TerminateResponse_Destroy(OHAbility_TerminateResponse *value);
+OHAbility_AppControlRestartRequest *
+OHAbility_AppControlRestartRequest_Clone(const OHAbility_AppControlRestartRequest *value);
+void OHAbility_AppControlRestartRequest_Clear(OHAbility_AppControlRestartRequest *value);
+void OHAbility_AppControlRestartRequest_Destroy(OHAbility_AppControlRestartRequest *value);
+OHAbility_AppControlRestartResponse *
+OHAbility_AppControlRestartResponse_Clone(const OHAbility_AppControlRestartResponse *value);
+void OHAbility_AppControlRestartResponse_Clear(OHAbility_AppControlRestartResponse *value);
+void OHAbility_AppControlRestartResponse_Destroy(OHAbility_AppControlRestartResponse *value);
 int OHAbility_AppControl_HideAbility(napi_env env, const OHAbility_HideAbilityRequest *request,
                                      OHAbility_HideAbilityResponse *out);
 int OHAbility_AppControl_HideAbilityFromWorker(const OHAbility_HideAbilityRequest *request,
                                                OHAbility_HideAbilityResponse *out,
                                                const OHAbility_CallOptions *options);
+int OHAbility_AppControl_Restart(napi_env env, const OHAbility_AppControlRestartRequest *request,
+                                 OHAbility_AppControlRestartResponse *out);
+int OHAbility_AppControl_RestartFromWorker(const OHAbility_AppControlRestartRequest *request,
+                                           OHAbility_AppControlRestartResponse *out,
+                                           const OHAbility_CallOptions *options);
 int OHAbility_AppControl_SetColorMode(napi_env env, const OHAbility_SetColorModeRequest *request,
                                       OHAbility_SetColorModeResponse *out);
 int OHAbility_AppControl_SetColorModeFromWorker(const OHAbility_SetColorModeRequest *request,

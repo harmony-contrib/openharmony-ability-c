@@ -14,8 +14,11 @@
 /* Session reset (repeated init())                                    */
 /* ------------------------------------------------------------------ */
 
+static void oh_cancel_sub_window_requests(void);
+
 void oh_session_dispose(void) {
     oh_bindings_teardown();
+    oh_cancel_sub_window_requests();
     /* Join before freeing session snapshots; the application may still read
      * them in quit(). */
     oh_app_request_quit(0);
@@ -115,6 +118,302 @@ static napi_value oh_parse_rect(napi_env env, napi_value object, OHAbility_Rect 
     napi_get_value_int32(env, value, &rect->width);
     napi_get_named_property(env, object, "height", &value);
     napi_get_value_int32(env, value, &rect->height);
+    return oh_undefined(env);
+}
+
+/* ------------------------------------------------------------------ */
+/* Native sub-window creation                                          */
+/* ------------------------------------------------------------------ */
+
+typedef struct OHAbility_SubWindowRequest {
+    pthread_mutex_t mutex;
+    pthread_cond_t cond;
+    unsigned refs;
+    bool done;
+    int status;
+    uint32_t window_id;
+    uint32_t requested_id;
+    uint64_t generation;
+    uintptr_t serial;
+    OHAbility_SubWindowOptions options;
+    struct OHAbility_SubWindowRequest *next;
+} OHAbility_SubWindowRequest;
+
+/* Guarded by the state lock. Callback data contains serials, never request
+ * pointers: late Promise settlements after disposal are harmless. */
+static OHAbility_SubWindowRequest *sub_window_requests;
+static uintptr_t next_sub_window_serial = 1;
+static uint32_t next_sub_window_id = 1;
+
+static void oh_sub_window_release(OHAbility_SubWindowRequest *request) {
+    pthread_mutex_lock(&request->mutex);
+    bool last = --request->refs == 0;
+    pthread_mutex_unlock(&request->mutex);
+    if (last) {
+        free((char *)request->options.name);
+        free((char *)request->options.native_module_name);
+        pthread_cond_destroy(&request->cond);
+        pthread_mutex_destroy(&request->mutex);
+        free(request);
+    }
+}
+
+static void oh_sub_window_finish(OHAbility_SubWindowRequest *request, int status,
+                                 uint32_t window_id) {
+    pthread_mutex_lock(&request->mutex);
+    request->done = true;
+    request->status = status;
+    request->window_id = window_id;
+    pthread_cond_signal(&request->cond);
+    pthread_mutex_unlock(&request->mutex);
+    oh_sub_window_release(request);
+}
+
+static OHAbility_SubWindowRequest *oh_sub_window_take(uintptr_t serial) {
+    oh_state_lock();
+    OHAbility_SubWindowRequest **link = &sub_window_requests;
+    while (*link && (*link)->serial != serial)
+        link = &(*link)->next;
+    OHAbility_SubWindowRequest *request = *link;
+    if (request)
+        *link = request->next;
+    oh_state_unlock();
+    return request;
+}
+
+static void oh_cancel_sub_window_requests(void) {
+    oh_state_lock();
+    OHAbility_SubWindowRequest *requests = sub_window_requests;
+    sub_window_requests = NULL;
+    oh_state_unlock();
+    while (requests) {
+        OHAbility_SubWindowRequest *next = requests->next;
+        oh_sub_window_finish(requests, OH_ABILITY_ERROR_CANCELLED, 0);
+        requests = next;
+    }
+}
+
+static napi_value oh_sub_window_settle(napi_env env, napi_callback_info info, bool resolved) {
+    size_t argc = 1;
+    napi_value value = NULL;
+    void *data = NULL;
+    napi_get_cb_info(env, info, &argc, &value, NULL, &data);
+    OHAbility_SubWindowRequest *request = oh_sub_window_take((uintptr_t)data);
+    if (request) {
+        double number = 0;
+        uint32_t window_id = 0;
+        int status = OH_ABILITY_ERROR_BRIDGE;
+        if (resolved && argc && napi_get_value_double(env, value, &number) == napi_ok &&
+            number >= 1 && number <= UINT32_MAX && number == (uint32_t)number) {
+            window_id = (uint32_t)number;
+            status = OH_ABILITY_ERROR_OK;
+        }
+        oh_sub_window_finish(request, status, window_id);
+    }
+    return oh_undefined(env);
+}
+
+static napi_value oh_sub_window_resolve(napi_env env, napi_callback_info info) {
+    return oh_sub_window_settle(env, info, true);
+}
+static napi_value oh_sub_window_reject(napi_env env, napi_callback_info info) {
+    return oh_sub_window_settle(env, info, false);
+}
+
+static int oh_sub_window_config(napi_env env, const OHAbility_SubWindowRequest *request,
+                                napi_value *config) {
+    const OHAbility_SubWindowOptions *options = &request->options;
+    if (napi_create_object(env, config) != napi_ok)
+        return 0;
+    napi_value value;
+    const char *string_keys[] = {"name", "nativeModuleName"};
+    const char *strings[] = {options->name, options->native_module_name};
+    for (size_t i = 0; i < 2; ++i) {
+        if (napi_create_string_utf8(env, strings[i], NAPI_AUTO_LENGTH, &value) != napi_ok ||
+            napi_set_named_property(env, *config, string_keys[i], value) != napi_ok)
+            return 0;
+    }
+    const char *number_keys[] = {"width", "height", "x", "y"};
+    const double numbers[] = {options->width, options->height, options->x, options->y};
+    for (size_t i = 0; i < 4; ++i) {
+        if (napi_create_double(env, numbers[i], &value) != napi_ok ||
+            napi_set_named_property(env, *config, number_keys[i], value) != napi_ok)
+            return 0;
+    }
+    const char *bool_keys[] = {"decorations", "transparent", "show", "focus", "modal", "independent"};
+    const bool booleans[] = {options->decorations, options->transparent, options->show,
+                             options->focus, options->modal, options->independent};
+    for (size_t i = 0; i < 6; ++i) {
+        if (napi_get_boolean(env, booleans[i], &value) != napi_ok ||
+            napi_set_named_property(env, *config, bool_keys[i], value) != napi_ok)
+            return 0;
+    }
+    if (options->has_background_color &&
+        (napi_create_uint32(env, options->background_color, &value) != napi_ok ||
+         napi_set_named_property(env, *config, "backgroundColor", value) != napi_ok))
+        return 0;
+    /* WindowManager expects the native caller to allocate the logical ID. */
+    return napi_create_uint32(env, request->requested_id, &value) == napi_ok &&
+           napi_set_named_property(env, *config, "windowId", value) == napi_ok;
+}
+
+static void oh_create_sub_window_on_main(napi_env env, int status, void *data) {
+    OHAbility_SubWindowRequest *request = data;
+    oh_state_lock();
+    bool active = g_oh_state.bindings_valid &&
+                  g_oh_state.session_generation == request->generation;
+    napi_ref ref = g_oh_state.create_sub_window_ref;
+    oh_state_unlock();
+    if (!active || env == NULL)
+        status = OH_ABILITY_ERROR_CANCELLED;
+    if (status == OH_ABILITY_ERROR_OK) {
+        napi_value fn, config, receiver, promise, then, handlers[2], ignored;
+        bool is_promise = false;
+        if (ref == NULL || napi_get_reference_value(env, ref, &fn) != napi_ok ||
+            !oh_sub_window_config(env, request, &config) ||
+            napi_get_undefined(env, &receiver) != napi_ok ||
+            napi_call_function(env, receiver, fn, 1, &config, &promise) != napi_ok ||
+            napi_is_promise(env, promise, &is_promise) != napi_ok || !is_promise ||
+            napi_get_named_property(env, promise, "then", &then) != napi_ok ||
+            napi_create_function(env, "ohSubWindowResolve", NAPI_AUTO_LENGTH, oh_sub_window_resolve,
+                                 (void *)request->serial, &handlers[0]) != napi_ok ||
+            napi_create_function(env, "ohSubWindowReject", NAPI_AUTO_LENGTH, oh_sub_window_reject,
+                                 (void *)request->serial, &handlers[1]) != napi_ok ||
+            napi_call_function(env, promise, then, 2, handlers, &ignored) != napi_ok) {
+            status = OH_ABILITY_ERROR_BRIDGE;
+            bool pending = false;
+            if (napi_is_exception_pending(env, &pending) == napi_ok && pending)
+                napi_get_and_clear_last_exception(env, &ignored);
+        }
+    }
+    if (status != OH_ABILITY_ERROR_OK) {
+        OHAbility_SubWindowRequest *pending = oh_sub_window_take(request->serial);
+        if (pending)
+            oh_sub_window_finish(pending, status, 0);
+    }
+    oh_sub_window_release(request); /* scheduled task */
+}
+
+napi_value oh_napi_register_create_sub_window_tsfn(napi_env env, napi_callback_info info) {
+    size_t argc = 1;
+    napi_value fn = NULL;
+    napi_valuetype type;
+    napi_ref ref;
+    if (napi_get_cb_info(env, info, &argc, &fn, NULL, NULL) != napi_ok || argc != 1 ||
+        napi_typeof(env, fn, &type) != napi_ok || type != napi_function) {
+        napi_throw_type_error(env, "oh_ability/sub-window", "expected a createSubWindow function");
+        return NULL;
+    }
+    if (napi_create_reference(env, fn, 1, &ref) != napi_ok) {
+        napi_throw_error(env, "oh_ability/sub-window", "failed to retain createSubWindow function");
+        return NULL;
+    }
+    oh_state_lock();
+    napi_ref previous = g_oh_state.create_sub_window_ref;
+    g_oh_state.create_sub_window_ref = ref;
+    oh_state_unlock();
+    if (previous)
+        napi_delete_reference(env, previous);
+    return oh_undefined(env);
+}
+
+int OHAbility_CreateSubWindow(const OHAbility_SubWindowOptions *options, uint32_t *out_window_id) {
+    if (options == NULL || out_window_id == NULL)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    oh_state_lock();
+    bool main = g_oh_state.cleanup_registered &&
+                pthread_equal(pthread_self(), g_oh_state.bindings_thread);
+    bool ready = g_oh_state.bindings_valid && g_oh_state.create_sub_window_ref != NULL;
+    oh_state_unlock();
+    if (main)
+        return OH_ABILITY_ERROR_MAIN_THREAD;
+    if (!ready)
+        return OH_ABILITY_ERROR_NOT_READY;
+
+    OHAbility_SubWindowRequest *request = calloc(1, sizeof(*request));
+    if (request == NULL)
+        return OH_ABILITY_ERROR_BRIDGE;
+    if (pthread_mutex_init(&request->mutex, NULL) != 0) {
+        free(request);
+        return OH_ABILITY_ERROR_BRIDGE;
+    }
+    if (pthread_cond_init(&request->cond, NULL) != 0) {
+        pthread_mutex_destroy(&request->mutex);
+        free(request);
+        return OH_ABILITY_ERROR_BRIDGE;
+    }
+    request->refs = 2; /* worker + scheduled task */
+    request->options = *options;
+    oh_state_lock();
+    const char *fallback_module =
+        (g_oh_state.module_name && g_oh_state.module_name[0]) ? g_oh_state.module_name : "entry";
+    const char *module_name =
+        (options->native_module_name && options->native_module_name[0])
+            ? options->native_module_name
+            : fallback_module;
+    const char *win_name =
+        (options->name && options->name[0]) ? options->name : "subwindow";
+    request->options.name = oh_strdup(win_name);
+    request->options.native_module_name = oh_strdup(module_name);
+    oh_state_unlock();
+    int status = OH_ABILITY_ERROR_OK;
+    if (!request->options.name || !request->options.native_module_name)
+        status = OH_ABILITY_ERROR_BRIDGE;
+    oh_state_lock();
+    if (!g_oh_state.bindings_valid || !g_oh_state.create_sub_window_ref)
+        status = OH_ABILITY_ERROR_NOT_READY;
+    while (next_sub_window_id && oh_window_mount_locked(next_sub_window_id, false))
+        ++next_sub_window_id;
+    if (!next_sub_window_id || !next_sub_window_serial)
+        status = OH_ABILITY_ERROR_BRIDGE;
+    if (status == OH_ABILITY_ERROR_OK) {
+        request->requested_id = next_sub_window_id++;
+        request->serial = next_sub_window_serial++;
+        request->generation = g_oh_state.session_generation;
+        ++request->refs; /* registry; disposal can wake workers before TSFN drains */
+        request->next = sub_window_requests;
+        sub_window_requests = request;
+    }
+    oh_state_unlock();
+    if (status != OH_ABILITY_ERROR_OK) {
+        oh_sub_window_release(request);
+        oh_sub_window_release(request);
+        return status;
+    }
+    status = OHAbility_WithMainThread(oh_create_sub_window_on_main, request);
+    if (status != OH_ABILITY_ERROR_OK) {
+        OHAbility_SubWindowRequest *pending = oh_sub_window_take(request->serial);
+        if (pending)
+            oh_sub_window_finish(pending, status, 0);
+        oh_sub_window_release(request); /* task was not enqueued */
+    }
+    pthread_mutex_lock(&request->mutex);
+    while (!request->done)
+        pthread_cond_wait(&request->cond, &request->mutex);
+    status = request->status;
+    if (status == OH_ABILITY_ERROR_OK)
+        *out_window_id = request->window_id;
+    pthread_mutex_unlock(&request->mutex);
+    oh_sub_window_release(request); /* worker */
+    return status;
+}
+
+napi_value oh_napi_notify_native_window_close(napi_env env, napi_callback_info info) {
+    size_t argc = 1;
+    napi_value arg = NULL;
+    uint32_t window_id = 0;
+    if (napi_get_cb_info(env, info, &argc, &arg, NULL, NULL) != napi_ok || argc == 0 ||
+        napi_get_value_uint32(env, arg, &window_id) != napi_ok)
+        return oh_undefined(env);
+    if (window_id > 0)
+        oh_xc_dispose_window(window_id);
+    OHAbility_Event event = {.kind = OH_ABILITY_EVENT_WINDOW_CLOSED, .window_id = window_id};
+    oh_post_main_event(env, &event);
+    return oh_undefined(env);
+}
+
+napi_value oh_napi_notify_window_close(napi_env env, napi_callback_info info) {
+    (void)info;
     return oh_undefined(env);
 }
 
@@ -296,6 +595,9 @@ static napi_value oh_napi_on_window_size_change(napi_env env, napi_callback_info
     OHAbility_Event event = {0};
     event.kind = OH_ABILITY_EVENT_WINDOW_RESIZE;
     if (argc >= 1) {
+        napi_value window_id;
+        if (napi_get_named_property(env, args[0], "windowId", &window_id) == napi_ok)
+            napi_get_value_uint32(env, window_id, &event.window_id);
         napi_value value;
         napi_get_named_property(env, args[0], "width", &value);
         napi_get_value_int32(env, value, &event.data.window_resize.size.width);
@@ -314,6 +616,9 @@ static napi_value oh_napi_on_window_rect_change(napi_env env, napi_callback_info
     OHAbility_Event event = {0};
     event.kind = OH_ABILITY_EVENT_CONTENT_RECT_CHANGE;
     if (argc >= 1) {
+        napi_value window_id;
+        if (napi_get_named_property(env, args[0], "windowId", &window_id) == napi_ok)
+            napi_get_value_uint32(env, window_id, &event.window_id);
         napi_value reason_value = NULL;
         napi_get_named_property(env, args[0], "reason", &reason_value);
         int32_t reason = 0;
@@ -326,7 +631,13 @@ static napi_value oh_napi_on_window_rect_change(napi_env env, napi_callback_info
 
         /* Keep the framework snapshot (OHAbility_GetWindowRect) in sync. */
         oh_state_lock();
-        g_oh_state.window_rect = event.data.content_rect.rect;
+        if (event.window_id == 0) {
+            g_oh_state.window_rect = event.data.content_rect.rect;
+        } else {
+            OHAbility_WindowMount *mount = oh_window_mount_locked(event.window_id, true);
+            if (mount)
+                mount->window_rect = event.data.content_rect.rect;
+        }
         oh_state_unlock();
     }
     oh_post_main_event(env, &event);
@@ -356,6 +667,9 @@ static napi_value oh_napi_on_avoid_area_change(napi_env env, napi_callback_info 
     OHAbility_Event event = {0};
     event.kind = OH_ABILITY_EVENT_AVOID_AREA_CHANGE;
     if (argc >= 1) {
+        napi_value window_id;
+        if (napi_get_named_property(env, args[0], "windowId", &window_id) == napi_ok)
+            napi_get_value_uint32(env, window_id, &event.window_id);
         napi_value type_value = NULL;
         napi_get_named_property(env, args[0], "type", &type_value);
         napi_get_value_int32(env, type_value, (int32_t *)&event.data.avoid_area.type);
@@ -365,7 +679,7 @@ static napi_value oh_napi_on_avoid_area_change(napi_env env, napi_callback_info 
 
         /* Keep the framework snapshot (OHAbility_GetAvoidArea) in sync. */
         int32_t type = (int32_t)event.data.avoid_area.type;
-        if (type >= 0 && type < 5) {
+        if (event.window_id == 0 && type >= 0 && type < 5) {
             oh_state_lock();
             g_oh_state.avoid_areas[type] = event.data.avoid_area.area;
             g_oh_state.avoid_area_present[type] = 1;
@@ -424,6 +738,7 @@ static napi_value oh_napi_on_window_focus_change(napi_env env, napi_callback_inf
     OHAbility_Event event = {.kind = OH_ABILITY_EVENT_WINDOW_FOCUS_CHANGE};
     if (napi_get_named_property(env, arg, "windowId", &value) == napi_ok)
         napi_get_value_uint32(env, value, &event.data.window_focus.window_id);
+    event.window_id = event.data.window_focus.window_id;
 #ifdef OH_ABILITY_ENABLE_IME
     oh_ime_set_window_id(event.data.window_focus.window_id);
 #endif

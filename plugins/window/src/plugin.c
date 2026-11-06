@@ -16,6 +16,8 @@ static const OC_Type oc_RawRect;
 static const OC_Type oc_RealWindowIdResponse;
 static const OC_Type oc_WindowAcknowledgement;
 static const OC_Type oc_WindowBlurRequest;
+static const OC_Type oc_WindowCloseRequested;
+static const OC_Type oc_WindowCloseResponse;
 static const OC_Type oc_WindowColorRequest;
 static const OC_Type oc_WindowCreateRequest;
 static const OC_Type oc_WindowCreateResponse;
@@ -28,20 +30,20 @@ static const OC_Type oc_WindowIdRequest;
 static const OC_Type oc_WindowKeepScreenOnRequest;
 static const OC_Type oc_WindowLimitsRequest;
 static const OC_Type oc_WindowMoveRequest;
+static const OC_Type oc_WindowMoveRequested;
+static const OC_Type oc_WindowMoveResponse;
 static const OC_Type oc_WindowPromptAnchor;
+static const OC_Type oc_WindowPromptAppearance;
 static const OC_Type oc_WindowPromptRequest;
 static const OC_Type oc_WindowPromptResponse;
 static const OC_Type oc_WindowResizeRequest;
 static const OC_Type oc_WindowStackRequest;
 static const OC_Type oc_WindowStackResponse;
 static const OC_Type oc_WindowStateResponse;
+static const OC_Type oc_WindowStatusBarRequest;
 static const OC_Type oc_WindowTitleRequest;
 static const OC_Type oc_WindowTopmostRequest;
 static const OC_Type oc_WindowTouchableRequest;
-static const OC_Type oc_WindowMoveRequested;
-static const OC_Type oc_WindowMoveResponse;
-static const OC_Type oc_WindowCloseRequested;
-static const OC_Type oc_WindowCloseResponse;
 static const OC_Field fields_AvoidAreaRequest[] = {
     {"areaType", offsetof(OHAbility_AvoidAreaRequest, area_type), OC_REQUIRED, &oc_i32},
 };
@@ -249,6 +251,36 @@ void OHAbility_WindowBlurRequest_Clear(OHAbility_WindowBlurRequest *value) {
 void OHAbility_WindowBlurRequest_Destroy(OHAbility_WindowBlurRequest *value) {
     oc_destroy(&oc_WindowBlurRequest, value);
 }
+static const OC_Field fields_WindowCloseRequested[] = {
+    {"windowId", offsetof(OHAbility_WindowCloseRequested, window_id), OC_REQUIRED, &oc_i64},
+};
+static const OC_Type oc_WindowCloseRequested = {OC_OBJECT, sizeof(OHAbility_WindowCloseRequested),
+                                                fields_WindowCloseRequested, 1, NULL};
+OHAbility_WindowCloseRequested *
+OHAbility_WindowCloseRequested_Clone(const OHAbility_WindowCloseRequested *value) {
+    return oc_clone(&oc_WindowCloseRequested, value);
+}
+void OHAbility_WindowCloseRequested_Clear(OHAbility_WindowCloseRequested *value) {
+    oc_clear(&oc_WindowCloseRequested, value);
+}
+void OHAbility_WindowCloseRequested_Destroy(OHAbility_WindowCloseRequested *value) {
+    oc_destroy(&oc_WindowCloseRequested, value);
+}
+static const OC_Field fields_WindowCloseResponse[] = {
+    {"preventClose", offsetof(OHAbility_WindowCloseResponse, prevent_close), OC_REQUIRED, &oc_bool},
+};
+static const OC_Type oc_WindowCloseResponse = {OC_OBJECT, sizeof(OHAbility_WindowCloseResponse),
+                                               fields_WindowCloseResponse, 1, NULL};
+OHAbility_WindowCloseResponse *
+OHAbility_WindowCloseResponse_Clone(const OHAbility_WindowCloseResponse *value) {
+    return oc_clone(&oc_WindowCloseResponse, value);
+}
+void OHAbility_WindowCloseResponse_Clear(OHAbility_WindowCloseResponse *value) {
+    oc_clear(&oc_WindowCloseResponse, value);
+}
+void OHAbility_WindowCloseResponse_Destroy(OHAbility_WindowCloseResponse *value) {
+    oc_destroy(&oc_WindowCloseResponse, value);
+}
 static const OC_Field fields_WindowColorRequest[] = {
     {"windowId", offsetof(OHAbility_WindowColorRequest, window_id), OC_REQUIRED, &oc_i64},
     {"color", offsetof(OHAbility_WindowColorRequest, color), OC_REQUIRED, &oc_u32},
@@ -453,6 +485,36 @@ void OHAbility_WindowMoveRequest_Clear(OHAbility_WindowMoveRequest *value) {
 void OHAbility_WindowMoveRequest_Destroy(OHAbility_WindowMoveRequest *value) {
     oc_destroy(&oc_WindowMoveRequest, value);
 }
+static const OC_Field fields_WindowMoveRequested[] = {
+    {"windowId", offsetof(OHAbility_WindowMoveRequested, window_id), OC_REQUIRED, &oc_i64},
+};
+static const OC_Type oc_WindowMoveRequested = {OC_OBJECT, sizeof(OHAbility_WindowMoveRequested),
+                                               fields_WindowMoveRequested, 1, NULL};
+OHAbility_WindowMoveRequested *
+OHAbility_WindowMoveRequested_Clone(const OHAbility_WindowMoveRequested *value) {
+    return oc_clone(&oc_WindowMoveRequested, value);
+}
+void OHAbility_WindowMoveRequested_Clear(OHAbility_WindowMoveRequested *value) {
+    oc_clear(&oc_WindowMoveRequested, value);
+}
+void OHAbility_WindowMoveRequested_Destroy(OHAbility_WindowMoveRequested *value) {
+    oc_destroy(&oc_WindowMoveRequested, value);
+}
+static const OC_Field fields_WindowMoveResponse[] = {
+    {"startMoving", offsetof(OHAbility_WindowMoveResponse, start_moving), OC_REQUIRED, &oc_bool},
+};
+static const OC_Type oc_WindowMoveResponse = {OC_OBJECT, sizeof(OHAbility_WindowMoveResponse),
+                                              fields_WindowMoveResponse, 1, NULL};
+OHAbility_WindowMoveResponse *
+OHAbility_WindowMoveResponse_Clone(const OHAbility_WindowMoveResponse *value) {
+    return oc_clone(&oc_WindowMoveResponse, value);
+}
+void OHAbility_WindowMoveResponse_Clear(OHAbility_WindowMoveResponse *value) {
+    oc_clear(&oc_WindowMoveResponse, value);
+}
+void OHAbility_WindowMoveResponse_Destroy(OHAbility_WindowMoveResponse *value) {
+    oc_destroy(&oc_WindowMoveResponse, value);
+}
 static const OC_Field fields_WindowPromptAnchor[] = {
     {"x", offsetof(OHAbility_WindowPromptAnchor, x), OC_REQUIRED, &oc_f64},
     {"y", offsetof(OHAbility_WindowPromptAnchor, y), OC_REQUIRED, &oc_f64},
@@ -469,6 +531,29 @@ void OHAbility_WindowPromptAnchor_Clear(OHAbility_WindowPromptAnchor *value) {
 void OHAbility_WindowPromptAnchor_Destroy(OHAbility_WindowPromptAnchor *value) {
     oc_destroy(&oc_WindowPromptAnchor, value);
 }
+static const OC_Field fields_WindowPromptAppearance[] = {
+    {"background", offsetof(OHAbility_WindowPromptAppearance, background), OC_REQUIRED, &oc_u32},
+    {"foreground", offsetof(OHAbility_WindowPromptAppearance, foreground), OC_REQUIRED, &oc_u32},
+    {"mutedForeground", offsetof(OHAbility_WindowPromptAppearance, muted_foreground), OC_REQUIRED,
+     &oc_u32},
+    {"primary", offsetof(OHAbility_WindowPromptAppearance, primary), OC_REQUIRED, &oc_u32},
+    {"primaryForeground", offsetof(OHAbility_WindowPromptAppearance, primary_foreground),
+     OC_REQUIRED, &oc_u32},
+    {"border", offsetof(OHAbility_WindowPromptAppearance, border), OC_REQUIRED, &oc_u32},
+    {"focus", offsetof(OHAbility_WindowPromptAppearance, focus), OC_REQUIRED, &oc_u32},
+};
+static const OC_Type oc_WindowPromptAppearance = {
+    OC_OBJECT, sizeof(OHAbility_WindowPromptAppearance), fields_WindowPromptAppearance, 7, NULL};
+OHAbility_WindowPromptAppearance *
+OHAbility_WindowPromptAppearance_Clone(const OHAbility_WindowPromptAppearance *value) {
+    return oc_clone(&oc_WindowPromptAppearance, value);
+}
+void OHAbility_WindowPromptAppearance_Clear(OHAbility_WindowPromptAppearance *value) {
+    oc_clear(&oc_WindowPromptAppearance, value);
+}
+void OHAbility_WindowPromptAppearance_Destroy(OHAbility_WindowPromptAppearance *value) {
+    oc_destroy(&oc_WindowPromptAppearance, value);
+}
 static const OC_Field fields_WindowPromptRequest[] = {
     {"windowId", offsetof(OHAbility_WindowPromptRequest, window_id), OC_REQUIRED, &oc_i64},
     {"message", offsetof(OHAbility_WindowPromptRequest, message), OC_REQUIRED, &oc_string},
@@ -480,9 +565,11 @@ static const OC_Field fields_WindowPromptRequest[] = {
      offsetof(OHAbility_WindowPromptRequest, has_cancel_index), &oc_u32},
     {"anchor", offsetof(OHAbility_WindowPromptRequest, anchor),
      offsetof(OHAbility_WindowPromptRequest, has_anchor), &oc_WindowPromptAnchor},
+    {"appearance", offsetof(OHAbility_WindowPromptRequest, appearance),
+     offsetof(OHAbility_WindowPromptRequest, has_appearance), &oc_WindowPromptAppearance},
 };
 static const OC_Type oc_WindowPromptRequest = {OC_OBJECT, sizeof(OHAbility_WindowPromptRequest),
-                                               fields_WindowPromptRequest, 7, NULL};
+                                               fields_WindowPromptRequest, 8, NULL};
 OHAbility_WindowPromptRequest *
 OHAbility_WindowPromptRequest_Clone(const OHAbility_WindowPromptRequest *value) {
     return oc_clone(&oc_WindowPromptRequest, value);
@@ -571,6 +658,27 @@ void OHAbility_WindowStateResponse_Clear(OHAbility_WindowStateResponse *value) {
 void OHAbility_WindowStateResponse_Destroy(OHAbility_WindowStateResponse *value) {
     oc_destroy(&oc_WindowStateResponse, value);
 }
+static const OC_Field fields_WindowStatusBarRequest[] = {
+    {"windowId", offsetof(OHAbility_WindowStatusBarRequest, window_id), OC_REQUIRED, &oc_i64},
+    {"enabled", offsetof(OHAbility_WindowStatusBarRequest, enabled), OC_REQUIRED, &oc_bool},
+    {"lightContent", offsetof(OHAbility_WindowStatusBarRequest, light_content), OC_REQUIRED,
+     &oc_bool},
+    {"background", offsetof(OHAbility_WindowStatusBarRequest, background),
+     offsetof(OHAbility_WindowStatusBarRequest, has_background), &oc_u32},
+    {"animated", offsetof(OHAbility_WindowStatusBarRequest, animated), OC_REQUIRED, &oc_bool},
+};
+static const OC_Type oc_WindowStatusBarRequest = {
+    OC_OBJECT, sizeof(OHAbility_WindowStatusBarRequest), fields_WindowStatusBarRequest, 5, NULL};
+OHAbility_WindowStatusBarRequest *
+OHAbility_WindowStatusBarRequest_Clone(const OHAbility_WindowStatusBarRequest *value) {
+    return oc_clone(&oc_WindowStatusBarRequest, value);
+}
+void OHAbility_WindowStatusBarRequest_Clear(OHAbility_WindowStatusBarRequest *value) {
+    oc_clear(&oc_WindowStatusBarRequest, value);
+}
+void OHAbility_WindowStatusBarRequest_Destroy(OHAbility_WindowStatusBarRequest *value) {
+    oc_destroy(&oc_WindowStatusBarRequest, value);
+}
 static const OC_Field fields_WindowTitleRequest[] = {
     {"windowId", offsetof(OHAbility_WindowTitleRequest, window_id), OC_REQUIRED, &oc_i64},
     {"title", offsetof(OHAbility_WindowTitleRequest, title), OC_REQUIRED, &oc_string},
@@ -618,66 +726,6 @@ void OHAbility_WindowTouchableRequest_Clear(OHAbility_WindowTouchableRequest *va
 }
 void OHAbility_WindowTouchableRequest_Destroy(OHAbility_WindowTouchableRequest *value) {
     oc_destroy(&oc_WindowTouchableRequest, value);
-}
-static const OC_Field fields_WindowMoveRequested[] = {
-    {"windowId", offsetof(OHAbility_WindowMoveRequested, window_id), OC_REQUIRED, &oc_i64},
-};
-static const OC_Type oc_WindowMoveRequested = {OC_OBJECT, sizeof(OHAbility_WindowMoveRequested),
-                                               fields_WindowMoveRequested, 1, NULL};
-OHAbility_WindowMoveRequested *
-OHAbility_WindowMoveRequested_Clone(const OHAbility_WindowMoveRequested *value) {
-    return oc_clone(&oc_WindowMoveRequested, value);
-}
-void OHAbility_WindowMoveRequested_Clear(OHAbility_WindowMoveRequested *value) {
-    oc_clear(&oc_WindowMoveRequested, value);
-}
-void OHAbility_WindowMoveRequested_Destroy(OHAbility_WindowMoveRequested *value) {
-    oc_destroy(&oc_WindowMoveRequested, value);
-}
-static const OC_Field fields_WindowMoveResponse[] = {
-    {"startMoving", offsetof(OHAbility_WindowMoveResponse, start_moving), OC_REQUIRED, &oc_bool},
-};
-static const OC_Type oc_WindowMoveResponse = {OC_OBJECT, sizeof(OHAbility_WindowMoveResponse),
-                                              fields_WindowMoveResponse, 1, NULL};
-OHAbility_WindowMoveResponse *
-OHAbility_WindowMoveResponse_Clone(const OHAbility_WindowMoveResponse *value) {
-    return oc_clone(&oc_WindowMoveResponse, value);
-}
-void OHAbility_WindowMoveResponse_Clear(OHAbility_WindowMoveResponse *value) {
-    oc_clear(&oc_WindowMoveResponse, value);
-}
-void OHAbility_WindowMoveResponse_Destroy(OHAbility_WindowMoveResponse *value) {
-    oc_destroy(&oc_WindowMoveResponse, value);
-}
-static const OC_Field fields_WindowCloseRequested[] = {
-    {"windowId", offsetof(OHAbility_WindowCloseRequested, window_id), OC_REQUIRED, &oc_i64},
-};
-static const OC_Type oc_WindowCloseRequested = {OC_OBJECT, sizeof(OHAbility_WindowCloseRequested),
-                                                fields_WindowCloseRequested, 1, NULL};
-OHAbility_WindowCloseRequested *
-OHAbility_WindowCloseRequested_Clone(const OHAbility_WindowCloseRequested *value) {
-    return oc_clone(&oc_WindowCloseRequested, value);
-}
-void OHAbility_WindowCloseRequested_Clear(OHAbility_WindowCloseRequested *value) {
-    oc_clear(&oc_WindowCloseRequested, value);
-}
-void OHAbility_WindowCloseRequested_Destroy(OHAbility_WindowCloseRequested *value) {
-    oc_destroy(&oc_WindowCloseRequested, value);
-}
-static const OC_Field fields_WindowCloseResponse[] = {
-    {"preventClose", offsetof(OHAbility_WindowCloseResponse, prevent_close), OC_REQUIRED, &oc_bool},
-};
-static const OC_Type oc_WindowCloseResponse = {OC_OBJECT, sizeof(OHAbility_WindowCloseResponse),
-                                               fields_WindowCloseResponse, 1, NULL};
-OHAbility_WindowCloseResponse *
-OHAbility_WindowCloseResponse_Clone(const OHAbility_WindowCloseResponse *value) {
-    return oc_clone(&oc_WindowCloseResponse, value);
-}
-void OHAbility_WindowCloseResponse_Clear(OHAbility_WindowCloseResponse *value) {
-    oc_clear(&oc_WindowCloseResponse, value);
-}
-void OHAbility_WindowCloseResponse_Destroy(OHAbility_WindowCloseResponse *value) {
-    oc_destroy(&oc_WindowCloseResponse, value);
 }
 typedef struct {
     OHAbility_AvoidAreaResponse_Completion fn;
@@ -1447,6 +1495,31 @@ napi_value OHAbility_Window_SetLimitsPromise(napi_env env,
                                              const OHAbility_WindowLimitsRequest *request,
                                              const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_SetLimits, &oc_WindowLimitsRequest, request, options, 0);
+}
+static const OHAbility_BridgeMethod method_SetStatusBar = {
+    "ohos.window", "set-status-bar", "ohos.window.StatusBarRequest", "ohos.window.Acknowledgement"};
+int OHAbility_Window_SetStatusBar(const OHAbility_WindowStatusBarRequest *request,
+                                  const OHAbility_CallOptions *options,
+                                  OHAbility_WindowAcknowledgement_Completion completion,
+                                  void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WindowAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_SetStatusBar, &oc_WindowStatusBarRequest, &oc_WindowAcknowledgement,
+                 request, options, completed_WindowAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_Window_SetStatusBarPromise(napi_env env,
+                                                const OHAbility_WindowStatusBarRequest *request,
+                                                const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_SetStatusBar, &oc_WindowStatusBarRequest, request, options, 0);
 }
 static const OHAbility_BridgeMethod method_SetTitle = {
     "ohos.window", "set-title", "ohos.window.TitleRequest", "ohos.window.Acknowledgement"};

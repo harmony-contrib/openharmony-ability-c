@@ -220,6 +220,18 @@ void OHAbility_ReleaseNativeWindow(OHNativeWindow *window) {
         OH_NativeWindow_NativeObjectUnreference(window);
 }
 
+OHNativeWindow *OHAbility_AcquireNativeWindowFor(uint32_t window_id) {
+    if (window_id == 0)
+        return OHAbility_AcquireNativeWindow();
+    oh_state_lock();
+    OHAbility_WindowMount *mount = oh_window_mount_locked(window_id, false);
+    OHNativeWindow *window = mount ? mount->native_window : NULL;
+    if (window != NULL && OH_NativeWindow_NativeObjectReference(window) != 0)
+        window = NULL;
+    oh_state_unlock();
+    return window;
+}
+
 static void apply_frame_rate(napi_env env, int status, void *data) {
     (void)env;
     (void)data;
@@ -331,6 +343,28 @@ int OHAbility_GetWindowRect(OHAbility_Rect *out) {
     *out = g_oh_state.window_rect;
     oh_state_unlock();
     return OH_ABILITY_ERROR_OK;
+}
+
+static int oh_get_sub_window_rect(uint32_t window_id, OHAbility_Rect *out, bool content) {
+    if (out == NULL)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    oh_state_lock();
+    OHAbility_WindowMount *mount = oh_window_mount_locked(window_id, false);
+    int status = mount ? OH_ABILITY_ERROR_OK : OH_ABILITY_ERROR_NOT_FOUND;
+    if (mount)
+        *out = content ? mount->content_rect : mount->window_rect;
+    oh_state_unlock();
+    return status;
+}
+
+int OHAbility_GetContentRectFor(uint32_t window_id, OHAbility_Rect *out) {
+    return window_id == 0 ? OHAbility_GetContentRect(out)
+                          : oh_get_sub_window_rect(window_id, out, true);
+}
+
+int OHAbility_GetWindowRectFor(uint32_t window_id, OHAbility_Rect *out) {
+    return window_id == 0 ? OHAbility_GetWindowRect(out)
+                          : oh_get_sub_window_rect(window_id, out, false);
 }
 
 bool OHAbility_GetAvoidArea(OHAbility_AvoidAreaType type, OHAbility_AvoidArea *out) {

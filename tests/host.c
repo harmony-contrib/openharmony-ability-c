@@ -15,21 +15,51 @@ int OH_LOG_Print(LogType type, LogLevel level, unsigned int domain, const char *
     (void)format;
     return 0;
 }
+int oh_test_window_references;
 int32_t OH_NativeWindow_NativeObjectReference(void *object) {
-    (void)object;
+    assert(object != NULL);
+    ++oh_test_window_references;
     return 0;
 }
 int32_t OH_NativeWindow_NativeObjectUnreference(void *object) {
-    (void)object;
+    assert(object != NULL);
+    --oh_test_window_references;
     return 0;
 }
-void oh_xc_dispose(void) {}
+void oh_xc_dispose_window(uint32_t window_id) {
+    oh_state_lock();
+    if (window_id == 0) {
+        g_oh_state.mounted_node = NULL;
+        g_oh_state.mounted_slot = NULL;
+        g_oh_state.mounted_component = NULL;
+        g_oh_state.native_window = NULL;
+        free(g_oh_state.render_owner);
+        g_oh_state.render_owner = NULL;
+    } else {
+        OHAbility_WindowMount *mount = oh_window_mount_locked(window_id, false);
+        if (mount) {
+            free(mount->render_owner);
+            memset(mount, 0, sizeof(*mount));
+        }
+    }
+    oh_state_unlock();
+}
+void oh_xc_dispose(void) {
+    for (size_t i = 0; i < OHABILITY_MAX_WINDOWS; ++i) {
+        if (g_oh_state.sub_mounts[i].in_use)
+            oh_xc_dispose_window(g_oh_state.sub_mounts[i].window_id);
+    }
+    oh_xc_dispose_window(0);
+}
 OH_NativeXComponent *oh_xc_current_component(void) { return NULL; }
 void oh_xc_apply_frame_rate(OH_NativeXComponent *component) { (void)component; }
 napi_value oh_napi_render(napi_env env, napi_callback_info info) {
     (void)env;
     (void)info;
     return NULL;
+}
+napi_value oh_napi_render_window(napi_env env, napi_callback_info info) {
+    return oh_napi_render(env, info);
 }
 napi_value oh_napi_dispose_render(napi_env env, napi_callback_info info) {
     (void)env;
@@ -122,6 +152,16 @@ static napi_value test_poll(napi_env env, napi_callback_info info) {
     assert(strcmp(event.data.ime_edit.text, "preedit") == 0);
     assert(event.data.ime_edit.start == 1 && event.data.ime_edit.end == 3);
     OHAbility_FreeEvent(&event);
+    const uint32_t window_ids[] = {0, 7, UINT32_MAX};
+    for (size_t i = 0; i < sizeof(window_ids) / sizeof(window_ids[0]); ++i) {
+        event = (OHAbility_Event){.kind = OH_ABILITY_EVENT_WINDOW_CLOSED,
+                                  .window_id = window_ids[i]};
+        assert(OHAbility_PostEvent(&event) == OH_ABILITY_ERROR_OK);
+        event.window_id = 123;
+        assert(OHAbility_PollEvent(&event) == 1);
+        assert(event.kind == OH_ABILITY_EVENT_WINDOW_CLOSED && event.window_id == window_ids[i]);
+        OHAbility_FreeEvent(&event);
+    }
     pthread_t thread;
     assert(pthread_create(&thread, NULL, poll_on_worker, NULL) == 0);
     pthread_join(thread, NULL);
@@ -265,6 +305,156 @@ static napi_value on_main_guard(napi_env env, napi_callback_info info) {
     return result;
 }
 
+#define SUB_WINDOW_WORKERS 4
+static struct {
+    pthread_t thread;
+    bool started;
+    int status;
+    uint32_t window_id;
+} sub_workers[SUB_WINDOW_WORKERS];
+
+static OHAbility_SubWindowOptions sub_window_options(size_t index) {
+    return (OHAbility_SubWindowOptions){
+        .name = "native-test", .native_module_name = "test",
+        .width = 640.5, .height = 480.25, .x = -12.5, .y = 34.75,
+        .decorations = true, .transparent = false,
+        .has_background_color = index == 0, .background_color = 0xff123456,
+        .show = true, .focus = false, .modal = false, .independent = true,
+    };
+}
+
+static void *sub_window_worker(void *data) {
+    size_t index = (size_t)(uintptr_t)data;
+    OHAbility_SubWindowOptions options = sub_window_options(index);
+    uint32_t window_id = UINT32_MAX;
+    int status = OHAbility_CreateSubWindow(&options, &window_id);
+    oh_state_lock();
+    sub_workers[index].status = status;
+    sub_workers[index].window_id = window_id;
+    oh_state_unlock();
+    return NULL;
+}
+
+static napi_value start_sub_window(napi_env env, napi_callback_info info) {
+    size_t argc = 1;
+    napi_value arg;
+    uint32_t index = 0;
+    assert(napi_get_cb_info(env, info, &argc, &arg, NULL, NULL) == napi_ok);
+    if (argc)
+        assert(napi_get_value_uint32(env, arg, &index) == napi_ok);
+    assert(index < SUB_WINDOW_WORKERS && !sub_workers[index].started);
+    oh_state_lock();
+    sub_workers[index].status = 123;
+    sub_workers[index].window_id = UINT32_MAX;
+    oh_state_unlock();
+    assert(pthread_create(&sub_workers[index].thread, NULL, sub_window_worker,
+                           (void *)(uintptr_t)index) == 0);
+    sub_workers[index].started = true;
+    return NULL;
+}
+
+static napi_value sub_window_results(napi_env env, napi_callback_info info) {
+    (void)info;
+    napi_value result;
+    assert(napi_create_array(env, &result) == napi_ok);
+    for (size_t i = 0; i < SUB_WINDOW_WORKERS; ++i) {
+        oh_state_lock();
+        int status = sub_workers[i].status;
+        uint32_t window_id = sub_workers[i].window_id;
+        oh_state_unlock();
+        napi_value row, value;
+        assert(napi_create_array(env, &row) == napi_ok);
+        assert(napi_create_int32(env, status, &value) == napi_ok);
+        assert(napi_set_element(env, row, 0, value) == napi_ok);
+        assert(napi_create_uint32(env, window_id, &value) == napi_ok);
+        assert(napi_set_element(env, row, 1, value) == napi_ok);
+        assert(napi_set_element(env, result, (uint32_t)i, row) == napi_ok);
+    }
+    return result;
+}
+
+static napi_value join_sub_windows(napi_env env, napi_callback_info info) {
+    (void)env;
+    (void)info;
+    for (size_t i = 0; i < SUB_WINDOW_WORKERS; ++i) {
+        if (sub_workers[i].started) {
+            oh_state_lock();
+            assert(sub_workers[i].status != 123); /* Never block the JS event loop. */
+            oh_state_unlock();
+            assert(pthread_join(sub_workers[i].thread, NULL) == 0);
+            sub_workers[i].started = false;
+        }
+    }
+    return NULL;
+}
+
+static napi_value sub_window_main_guard(napi_env env, napi_callback_info info) {
+    (void)info;
+    OHAbility_SubWindowOptions options = sub_window_options(0);
+    uint32_t window_id;
+    assert(OHAbility_CreateSubWindow(NULL, &window_id) == OH_ABILITY_ERROR_INVALID_ARG);
+    assert(OHAbility_CreateSubWindow(&options, NULL) == OH_ABILITY_ERROR_INVALID_ARG);
+    napi_value result;
+    assert(napi_create_int32(env, OHAbility_CreateSubWindow(&options, &window_id), &result) == napi_ok);
+    return result;
+}
+
+static napi_value window_rect(napi_env env, napi_callback_info info) {
+    size_t argc = 1;
+    napi_value arg;
+    uint32_t window_id = 0;
+    assert(napi_get_cb_info(env, info, &argc, &arg, NULL, NULL) == napi_ok);
+    assert(argc == 1 && napi_get_value_uint32(env, arg, &window_id) == napi_ok);
+    OHAbility_Rect rect = {0};
+    int status = OHAbility_GetWindowRectFor(window_id, &rect);
+    int32_t numbers[] = {status, rect.left, rect.top, rect.width, rect.height};
+    napi_value result;
+    assert(napi_create_array(env, &result) == napi_ok);
+    for (size_t i = 0; i < sizeof(numbers) / sizeof(numbers[0]); ++i) {
+        napi_value value;
+        assert(napi_create_int32(env, numbers[i], &value) == napi_ok);
+        assert(napi_set_element(env, result, (uint32_t)i, value) == napi_ok);
+    }
+    return result;
+}
+
+static napi_value take_window_events(napi_env env, napi_callback_info info) {
+    (void)info;
+    napi_value result;
+    assert(napi_create_array(env, &result) == napi_ok);
+    OHAbility_Event event;
+    uint32_t index = 0;
+    int status;
+    while ((status = OHAbility_PollEvent(&event)) == 1) {
+        const char *kind = NULL;
+        switch (event.kind) {
+        case OH_ABILITY_EVENT_WINDOW_CLOSED: kind = "closed"; break;
+        case OH_ABILITY_EVENT_WINDOW_RESIZE: kind = "resize"; break;
+        case OH_ABILITY_EVENT_CONTENT_RECT_CHANGE: kind = "rect"; break;
+        case OH_ABILITY_EVENT_AVOID_AREA_CHANGE: kind = "avoid"; break;
+        case OH_ABILITY_EVENT_WINDOW_FOCUS_CHANGE:
+            kind = "focus";
+            assert(event.window_id == event.data.window_focus.window_id);
+            break;
+        case OH_ABILITY_EVENT_WINDOW_STATUS_CHANGE:
+            kind = "status";
+            assert(event.window_id == event.data.window_status.window_id);
+            break;
+        default: assert(!"unexpected window event");
+        }
+        napi_value row, value;
+        assert(napi_create_array(env, &row) == napi_ok);
+        assert(napi_create_string_utf8(env, kind, NAPI_AUTO_LENGTH, &value) == napi_ok);
+        assert(napi_set_element(env, row, 0, value) == napi_ok);
+        assert(napi_create_uint32(env, event.window_id, &value) == napi_ok);
+        assert(napi_set_element(env, row, 1, value) == napi_ok);
+        assert(napi_set_element(env, result, index++, row) == napi_ok);
+        OHAbility_FreeEvent(&event);
+    }
+    assert(status == 0);
+    return result;
+}
+
 static int app_init(void **state, int argc, char **argv) {
     (void)argc;
     (void)argv;
@@ -296,6 +486,8 @@ static napi_value test_app(napi_env env, napi_callback_info info) {
 
 __attribute__((visibility("default"))) napi_value napi_register_module_v1(napi_env env,
                                                                           napi_value exports) {
+    extern void oh_test_native(void);
+    oh_test_native();
     assert(OHAbility_RegisterModule(env, exports) == 0);
     const OHAbility_HostCallbacks hooks = {.session_disposed = session_disposed,
                                            .main_thread_event = immediate_host_event};
@@ -307,6 +499,12 @@ __attribute__((visibility("default"))) napi_value napi_register_module_v1(napi_e
     assert(OHAbility_RegisterPlugin("test.plugin", &plugin, NULL) == 0);
     assert(OHAbility_RegisterPlugin("test.plugin", &plugin, NULL) == OH_ABILITY_ERROR_DUPLICATE);
     const napi_property_descriptor descriptors[] = {
+        {"startSubWindow", NULL, start_sub_window, NULL, NULL, NULL, napi_default, NULL},
+        {"subWindowResults", NULL, sub_window_results, NULL, NULL, NULL, napi_default, NULL},
+        {"joinSubWindows", NULL, join_sub_windows, NULL, NULL, NULL, napi_default, NULL},
+        {"subWindowMainGuard", NULL, sub_window_main_guard, NULL, NULL, NULL, napi_default, NULL},
+        {"windowRect", NULL, window_rect, NULL, NULL, NULL, napi_default, NULL},
+        {"takeWindowEvents", NULL, take_window_events, NULL, NULL, NULL, napi_default, NULL},
         {"unrefForCleanup", NULL, unref_for_cleanup, NULL, NULL, NULL, napi_default, NULL},
         {"send", NULL, send, NULL, NULL, NULL, napi_default, NULL},
         {"promise", NULL, send_promise, NULL, NULL, NULL, napi_default, NULL},

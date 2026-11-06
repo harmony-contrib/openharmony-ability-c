@@ -41,7 +41,7 @@ const bindings = { bridgeInvoke: (...args) => Promise.resolve().then(() => invok
   let owner = 'plugins';
   try {
     const life = addon.init(bindings, owner, {moduleName:'plugins'});
-    assert.equal(life.bridgePlugins.length, 20);
+    assert.equal(life.bridgePlugins.length, plugins.filter(p => p.id).length);
     for (const p of plugins.filter(p => p.id)) {
       const d = life.bridgePlugins.find(d => d.id === p.id);
       assert.equal(d.execution, p.mode === 'MainThreadSyncBridge' ? 'sync-main-thread' : 'async');
@@ -68,7 +68,7 @@ const bindings = { bridgeInvoke: (...args) => Promise.resolve().then(() => invok
     assert.throws(() => addon.onBridgeSyncEvent('ohos.system-state','state-changed',
       'ohos.system-state.ChangedEvent','std.bool',{kind:'thermal',thermalLevel:2**40}));
     // Rejection reaches typed callbacks exactly once and releases both native trees.
-    selected=routes.find(x => x.p.name==='clipboard' && x.r.action==='read-text');
+    selected=routes.find(x => x.p.name==='accessibility' && x.r.action==='get-font-scale');
     rejection=true;
     assert.equal(addon.callCase(routes.indexOf(selected)),0);
     for(let retry=0;retry<200 && addon.pluginStats()[0]===count;retry++) await tick();

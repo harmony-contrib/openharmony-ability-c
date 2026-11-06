@@ -35,9 +35,11 @@ static const OC_Field fields_FileDialogOptions[] = {
      offsetof(OHAbility_FileDialogOptions, has_suggested_name), &oc_string},
     {"filters", offsetof(OHAbility_FileDialogOptions, filters), OC_REQUIRED,
      &oc_list_VecFileDialogFilter},
+    {"parentWindowId", offsetof(OHAbility_FileDialogOptions, parent_window_id),
+     offsetof(OHAbility_FileDialogOptions, has_parent_window_id), &oc_i64},
 };
 static const OC_Type oc_FileDialogOptions = {OC_OBJECT, sizeof(OHAbility_FileDialogOptions),
-                                             fields_FileDialogOptions, 5, NULL};
+                                             fields_FileDialogOptions, 6, NULL};
 OHAbility_FileDialogOptions *
 OHAbility_FileDialogOptions_Clone(const OHAbility_FileDialogOptions *value) {
     return oc_clone(&oc_FileDialogOptions, value);

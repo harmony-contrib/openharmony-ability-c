@@ -81,3 +81,59 @@ char *oh_napi_get_string(napi_env env, napi_value value) {
     }
     return buffer;
 }
+
+ArkUI_NodeHandle OHAbility_GetMountedNode(void) {
+    oh_state_lock();
+    ArkUI_NodeHandle node = g_oh_state.mounted_node;
+    oh_state_unlock();
+    return node;
+}
+
+bool oh_find_mount_by_node(ArkUI_NodeHandle node, uint32_t *out_window_id) {
+    if (!node || !out_window_id)
+        return false;
+    bool found = false;
+    oh_state_lock();
+    if (node == g_oh_state.mounted_node) {
+        *out_window_id = 0;
+        found = true;
+    } else {
+        for (size_t i = 0; i < OHABILITY_MAX_WINDOWS; ++i) {
+            OHAbility_WindowMount *mount = &g_oh_state.sub_mounts[i];
+            if (mount->in_use && mount->node == node) {
+                *out_window_id = mount->window_id;
+                found = true;
+                break;
+            }
+        }
+    }
+    oh_state_unlock();
+    return found;
+}
+
+OHAbility_WindowMount *oh_window_mount_locked(uint32_t window_id, bool reserve) {
+    if (window_id == 0)
+        return NULL;
+    OHAbility_WindowMount *available = NULL;
+    for (size_t i = 0; i < OHABILITY_MAX_WINDOWS; ++i) {
+        OHAbility_WindowMount *mount = &g_oh_state.sub_mounts[i];
+        if (mount->in_use && mount->window_id == window_id)
+            return mount;
+        if (!mount->in_use && available == NULL)
+            available = mount;
+    }
+    if (!reserve || available == NULL)
+        return NULL;
+    *available = (OHAbility_WindowMount){.in_use = true, .window_id = window_id};
+    return available;
+}
+
+ArkUI_NodeHandle OHAbility_GetMountedNodeFor(uint32_t window_id) {
+    if (window_id == 0)
+        return OHAbility_GetMountedNode();
+    oh_state_lock();
+    OHAbility_WindowMount *mount = oh_window_mount_locked(window_id, false);
+    ArkUI_NodeHandle node = mount ? mount->node : NULL;
+    oh_state_unlock();
+    return node;
+}

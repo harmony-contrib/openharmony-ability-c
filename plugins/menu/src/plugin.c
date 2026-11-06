@@ -6,14 +6,21 @@
 static const OC_Type oc_AboutMetadataData;
 static const OC_Type oc_MenuAcknowledgement;
 static const OC_Type oc_MenuClickEvent;
+static const OC_Type oc_MenuCommandItem;
 static const OC_Type oc_MenuItemData;
 static const OC_Type oc_MenuOpenEvent;
-static const OC_Type oc_MenuPopupItemsRequest;
+static const OC_Type oc_MenuPopupCommandsRequest;
+static const OC_Type oc_MenuPopupMenubarRequest;
+static const OC_Type oc_MenuPopupRequest;
 static const OC_Type oc_MenuPredefinedRequest;
-static const OC_Type oc_MenuSetMenubarItemsRequest;
+static const OC_Type oc_MenuSetMenubarRequest;
 static const OC_Type oc_MenuSetVisibleRequest;
+static const OC_Type oc_MenuPopupItemsRequest;
+static const OC_Type oc_MenuSetMenubarItemsRequest;
 static const OC_Type oc_list_VecMenuItemData = {OC_LIST, sizeof(OHAbility_MenuItemDataList), NULL,
                                                 0, &oc_MenuItemData};
+static const OC_Type oc_list_VecMenuCommandItem = {OC_LIST, sizeof(OHAbility_MenuCommandItemList),
+                                                   NULL, 0, &oc_MenuCommandItem};
 static const OC_Field fields_AboutMetadataData[] = {
     {"name", offsetof(OHAbility_AboutMetadataData, name),
      offsetof(OHAbility_AboutMetadataData, has_name), &oc_string},
@@ -75,6 +82,22 @@ void OHAbility_MenuClickEvent_Clear(OHAbility_MenuClickEvent *value) {
 void OHAbility_MenuClickEvent_Destroy(OHAbility_MenuClickEvent *value) {
     oc_destroy(&oc_MenuClickEvent, value);
 }
+static const OC_Field fields_MenuCommandItem[] = {
+    {"id", offsetof(OHAbility_MenuCommandItem, id), OC_REQUIRED, &oc_string},
+    {"text", offsetof(OHAbility_MenuCommandItem, text), OC_REQUIRED, &oc_string},
+    {"enabled", offsetof(OHAbility_MenuCommandItem, enabled), OC_REQUIRED, &oc_bool},
+};
+static const OC_Type oc_MenuCommandItem = {OC_OBJECT, sizeof(OHAbility_MenuCommandItem),
+                                           fields_MenuCommandItem, 3, NULL};
+OHAbility_MenuCommandItem *OHAbility_MenuCommandItem_Clone(const OHAbility_MenuCommandItem *value) {
+    return oc_clone(&oc_MenuCommandItem, value);
+}
+void OHAbility_MenuCommandItem_Clear(OHAbility_MenuCommandItem *value) {
+    oc_clear(&oc_MenuCommandItem, value);
+}
+void OHAbility_MenuCommandItem_Destroy(OHAbility_MenuCommandItem *value) {
+    oc_destroy(&oc_MenuCommandItem, value);
+}
 static const OC_Field fields_MenuItemData[] = {
     {"id", offsetof(OHAbility_MenuItemData, id), OC_REQUIRED, &oc_string},
     {"type", offsetof(OHAbility_MenuItemData, item_type), OC_REQUIRED, &oc_string},
@@ -84,6 +107,8 @@ static const OC_Field fields_MenuItemData[] = {
      offsetof(OHAbility_MenuItemData, has_enabled), &oc_bool},
     {"accelerator", offsetof(OHAbility_MenuItemData, accelerator),
      offsetof(OHAbility_MenuItemData, has_accelerator), &oc_string},
+    {"acceleratorDisplayOnly", offsetof(OHAbility_MenuItemData, accelerator_display_only),
+     offsetof(OHAbility_MenuItemData, has_accelerator_display_only), &oc_bool},
     {"predefinedType", offsetof(OHAbility_MenuItemData, predefined_type),
      offsetof(OHAbility_MenuItemData, has_predefined_type), &oc_string},
     {"checked", offsetof(OHAbility_MenuItemData, checked),
@@ -98,7 +123,7 @@ static const OC_Field fields_MenuItemData[] = {
      offsetof(OHAbility_MenuItemData, has_about_metadata), &oc_AboutMetadataData},
 };
 static const OC_Type oc_MenuItemData = {OC_OBJECT, sizeof(OHAbility_MenuItemData),
-                                        fields_MenuItemData, 11, NULL};
+                                        fields_MenuItemData, 12, NULL};
 OHAbility_MenuItemData *OHAbility_MenuItemData_Clone(const OHAbility_MenuItemData *value) {
     return oc_clone(&oc_MenuItemData, value);
 }
@@ -122,6 +147,118 @@ void OHAbility_MenuOpenEvent_Clear(OHAbility_MenuOpenEvent *value) {
 void OHAbility_MenuOpenEvent_Destroy(OHAbility_MenuOpenEvent *value) {
     oc_destroy(&oc_MenuOpenEvent, value);
 }
+static const OC_Field fields_MenuPopupCommandsRequest[] = {
+    {"windowId", offsetof(OHAbility_MenuPopupCommandsRequest, window_id), OC_REQUIRED, &oc_string},
+    {"items", offsetof(OHAbility_MenuPopupCommandsRequest, items), OC_REQUIRED,
+     &oc_list_VecMenuCommandItem},
+    {"x", offsetof(OHAbility_MenuPopupCommandsRequest, x), OC_REQUIRED, &oc_f64},
+    {"y", offsetof(OHAbility_MenuPopupCommandsRequest, y), OC_REQUIRED, &oc_f64},
+    {"restoreFocusId", offsetof(OHAbility_MenuPopupCommandsRequest, restore_focus_id),
+     offsetof(OHAbility_MenuPopupCommandsRequest, has_restore_focus_id), &oc_string},
+};
+static const OC_Type oc_MenuPopupCommandsRequest = {OC_OBJECT,
+                                                    sizeof(OHAbility_MenuPopupCommandsRequest),
+                                                    fields_MenuPopupCommandsRequest, 5, NULL};
+OHAbility_MenuPopupCommandsRequest *
+OHAbility_MenuPopupCommandsRequest_Clone(const OHAbility_MenuPopupCommandsRequest *value) {
+    return oc_clone(&oc_MenuPopupCommandsRequest, value);
+}
+void OHAbility_MenuPopupCommandsRequest_Clear(OHAbility_MenuPopupCommandsRequest *value) {
+    oc_clear(&oc_MenuPopupCommandsRequest, value);
+}
+void OHAbility_MenuPopupCommandsRequest_Destroy(OHAbility_MenuPopupCommandsRequest *value) {
+    oc_destroy(&oc_MenuPopupCommandsRequest, value);
+}
+static const OC_Field fields_MenuPopupMenubarRequest[] = {
+    {"windowId", offsetof(OHAbility_MenuPopupMenubarRequest, window_id), OC_REQUIRED, &oc_string},
+    {"menuName", offsetof(OHAbility_MenuPopupMenubarRequest, menu_name),
+     offsetof(OHAbility_MenuPopupMenubarRequest, has_menu_name), &oc_string},
+    {"x", offsetof(OHAbility_MenuPopupMenubarRequest, x), OC_REQUIRED, &oc_f64},
+    {"y", offsetof(OHAbility_MenuPopupMenubarRequest, y), OC_REQUIRED, &oc_f64},
+    {"restoreFocusId", offsetof(OHAbility_MenuPopupMenubarRequest, restore_focus_id),
+     offsetof(OHAbility_MenuPopupMenubarRequest, has_restore_focus_id), &oc_string},
+};
+static const OC_Type oc_MenuPopupMenubarRequest = {
+    OC_OBJECT, sizeof(OHAbility_MenuPopupMenubarRequest), fields_MenuPopupMenubarRequest, 5, NULL};
+OHAbility_MenuPopupMenubarRequest *
+OHAbility_MenuPopupMenubarRequest_Clone(const OHAbility_MenuPopupMenubarRequest *value) {
+    return oc_clone(&oc_MenuPopupMenubarRequest, value);
+}
+void OHAbility_MenuPopupMenubarRequest_Clear(OHAbility_MenuPopupMenubarRequest *value) {
+    oc_clear(&oc_MenuPopupMenubarRequest, value);
+}
+void OHAbility_MenuPopupMenubarRequest_Destroy(OHAbility_MenuPopupMenubarRequest *value) {
+    oc_destroy(&oc_MenuPopupMenubarRequest, value);
+}
+static const OC_Field fields_MenuPopupRequest[] = {
+    {"jsonData", offsetof(OHAbility_MenuPopupRequest, json_data), OC_REQUIRED, &oc_string},
+    {"x", offsetof(OHAbility_MenuPopupRequest, x), offsetof(OHAbility_MenuPopupRequest, has_x),
+     &oc_f64},
+    {"y", offsetof(OHAbility_MenuPopupRequest, y), offsetof(OHAbility_MenuPopupRequest, has_y),
+     &oc_f64},
+    {"windowId", offsetof(OHAbility_MenuPopupRequest, window_id), OC_REQUIRED, &oc_string},
+};
+static const OC_Type oc_MenuPopupRequest = {OC_OBJECT, sizeof(OHAbility_MenuPopupRequest),
+                                            fields_MenuPopupRequest, 4, NULL};
+OHAbility_MenuPopupRequest *
+OHAbility_MenuPopupRequest_Clone(const OHAbility_MenuPopupRequest *value) {
+    return oc_clone(&oc_MenuPopupRequest, value);
+}
+void OHAbility_MenuPopupRequest_Clear(OHAbility_MenuPopupRequest *value) {
+    oc_clear(&oc_MenuPopupRequest, value);
+}
+void OHAbility_MenuPopupRequest_Destroy(OHAbility_MenuPopupRequest *value) {
+    oc_destroy(&oc_MenuPopupRequest, value);
+}
+static const OC_Field fields_MenuPredefinedRequest[] = {
+    {"action", offsetof(OHAbility_MenuPredefinedRequest, action), OC_REQUIRED, &oc_string},
+    {"windowId", offsetof(OHAbility_MenuPredefinedRequest, window_id),
+     offsetof(OHAbility_MenuPredefinedRequest, has_window_id), &oc_string},
+};
+static const OC_Type oc_MenuPredefinedRequest = {OC_OBJECT, sizeof(OHAbility_MenuPredefinedRequest),
+                                                 fields_MenuPredefinedRequest, 2, NULL};
+OHAbility_MenuPredefinedRequest *
+OHAbility_MenuPredefinedRequest_Clone(const OHAbility_MenuPredefinedRequest *value) {
+    return oc_clone(&oc_MenuPredefinedRequest, value);
+}
+void OHAbility_MenuPredefinedRequest_Clear(OHAbility_MenuPredefinedRequest *value) {
+    oc_clear(&oc_MenuPredefinedRequest, value);
+}
+void OHAbility_MenuPredefinedRequest_Destroy(OHAbility_MenuPredefinedRequest *value) {
+    oc_destroy(&oc_MenuPredefinedRequest, value);
+}
+static const OC_Field fields_MenuSetMenubarRequest[] = {
+    {"jsonData", offsetof(OHAbility_MenuSetMenubarRequest, json_data), OC_REQUIRED, &oc_string},
+    {"windowId", offsetof(OHAbility_MenuSetMenubarRequest, window_id), OC_REQUIRED, &oc_string},
+};
+static const OC_Type oc_MenuSetMenubarRequest = {OC_OBJECT, sizeof(OHAbility_MenuSetMenubarRequest),
+                                                 fields_MenuSetMenubarRequest, 2, NULL};
+OHAbility_MenuSetMenubarRequest *
+OHAbility_MenuSetMenubarRequest_Clone(const OHAbility_MenuSetMenubarRequest *value) {
+    return oc_clone(&oc_MenuSetMenubarRequest, value);
+}
+void OHAbility_MenuSetMenubarRequest_Clear(OHAbility_MenuSetMenubarRequest *value) {
+    oc_clear(&oc_MenuSetMenubarRequest, value);
+}
+void OHAbility_MenuSetMenubarRequest_Destroy(OHAbility_MenuSetMenubarRequest *value) {
+    oc_destroy(&oc_MenuSetMenubarRequest, value);
+}
+static const OC_Field fields_MenuSetVisibleRequest[] = {
+    {"visible", offsetof(OHAbility_MenuSetVisibleRequest, visible), OC_REQUIRED, &oc_bool},
+    {"windowId", offsetof(OHAbility_MenuSetVisibleRequest, window_id), OC_REQUIRED, &oc_string},
+};
+static const OC_Type oc_MenuSetVisibleRequest = {OC_OBJECT, sizeof(OHAbility_MenuSetVisibleRequest),
+                                                 fields_MenuSetVisibleRequest, 2, NULL};
+OHAbility_MenuSetVisibleRequest *
+OHAbility_MenuSetVisibleRequest_Clone(const OHAbility_MenuSetVisibleRequest *value) {
+    return oc_clone(&oc_MenuSetVisibleRequest, value);
+}
+void OHAbility_MenuSetVisibleRequest_Clear(OHAbility_MenuSetVisibleRequest *value) {
+    oc_clear(&oc_MenuSetVisibleRequest, value);
+}
+void OHAbility_MenuSetVisibleRequest_Destroy(OHAbility_MenuSetVisibleRequest *value) {
+    oc_destroy(&oc_MenuSetVisibleRequest, value);
+}
 static const OC_Field fields_MenuPopupItemsRequest[] = {
     {"items", offsetof(OHAbility_MenuPopupItemsRequest, items), OC_REQUIRED,
      &oc_list_VecMenuItemData},
@@ -143,23 +280,6 @@ void OHAbility_MenuPopupItemsRequest_Clear(OHAbility_MenuPopupItemsRequest *valu
 void OHAbility_MenuPopupItemsRequest_Destroy(OHAbility_MenuPopupItemsRequest *value) {
     oc_destroy(&oc_MenuPopupItemsRequest, value);
 }
-static const OC_Field fields_MenuPredefinedRequest[] = {
-    {"action", offsetof(OHAbility_MenuPredefinedRequest, action), OC_REQUIRED, &oc_string},
-    {"windowId", offsetof(OHAbility_MenuPredefinedRequest, window_id),
-     offsetof(OHAbility_MenuPredefinedRequest, has_window_id), &oc_string},
-};
-static const OC_Type oc_MenuPredefinedRequest = {OC_OBJECT, sizeof(OHAbility_MenuPredefinedRequest),
-                                                 fields_MenuPredefinedRequest, 2, NULL};
-OHAbility_MenuPredefinedRequest *
-OHAbility_MenuPredefinedRequest_Clone(const OHAbility_MenuPredefinedRequest *value) {
-    return oc_clone(&oc_MenuPredefinedRequest, value);
-}
-void OHAbility_MenuPredefinedRequest_Clear(OHAbility_MenuPredefinedRequest *value) {
-    oc_clear(&oc_MenuPredefinedRequest, value);
-}
-void OHAbility_MenuPredefinedRequest_Destroy(OHAbility_MenuPredefinedRequest *value) {
-    oc_destroy(&oc_MenuPredefinedRequest, value);
-}
 static const OC_Field fields_MenuSetMenubarItemsRequest[] = {
     {"items", offsetof(OHAbility_MenuSetMenubarItemsRequest, items), OC_REQUIRED,
      &oc_list_VecMenuItemData},
@@ -178,22 +298,6 @@ void OHAbility_MenuSetMenubarItemsRequest_Clear(OHAbility_MenuSetMenubarItemsReq
 }
 void OHAbility_MenuSetMenubarItemsRequest_Destroy(OHAbility_MenuSetMenubarItemsRequest *value) {
     oc_destroy(&oc_MenuSetMenubarItemsRequest, value);
-}
-static const OC_Field fields_MenuSetVisibleRequest[] = {
-    {"visible", offsetof(OHAbility_MenuSetVisibleRequest, visible), OC_REQUIRED, &oc_bool},
-    {"windowId", offsetof(OHAbility_MenuSetVisibleRequest, window_id), OC_REQUIRED, &oc_string},
-};
-static const OC_Type oc_MenuSetVisibleRequest = {OC_OBJECT, sizeof(OHAbility_MenuSetVisibleRequest),
-                                                 fields_MenuSetVisibleRequest, 2, NULL};
-OHAbility_MenuSetVisibleRequest *
-OHAbility_MenuSetVisibleRequest_Clone(const OHAbility_MenuSetVisibleRequest *value) {
-    return oc_clone(&oc_MenuSetVisibleRequest, value);
-}
-void OHAbility_MenuSetVisibleRequest_Clear(OHAbility_MenuSetVisibleRequest *value) {
-    oc_clear(&oc_MenuSetVisibleRequest, value);
-}
-void OHAbility_MenuSetVisibleRequest_Destroy(OHAbility_MenuSetVisibleRequest *value) {
-    oc_destroy(&oc_MenuSetVisibleRequest, value);
 }
 typedef struct {
     OHAbility_MenuAcknowledgement_Completion fn;
@@ -231,6 +335,54 @@ napi_value OHAbility_Menu_ExecutePredefinedPromise(napi_env env,
     return oc_promise(env, &method_ExecutePredefined, &oc_MenuPredefinedRequest, request, options,
                       0);
 }
+static const OHAbility_BridgeMethod method_Popup = {"ohos.menu", "popup", "ohos.menu.PopupRequest",
+                                                    "ohos.menu.Acknowledgement"};
+int OHAbility_Menu_Popup(const OHAbility_MenuPopupRequest *request,
+                         const OHAbility_CallOptions *options,
+                         OHAbility_MenuAcknowledgement_Completion completion, void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_MenuAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_Popup, &oc_MenuPopupRequest, &oc_MenuAcknowledgement, request,
+                          options, completed_MenuAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_Menu_PopupPromise(napi_env env, const OHAbility_MenuPopupRequest *request,
+                                       const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_Popup, &oc_MenuPopupRequest, request, options, 0);
+}
+static const OHAbility_BridgeMethod method_PopupCommands = {
+    "ohos.menu", "popup-commands", "ohos.menu.PopupCommandsRequest", "ohos.menu.Acknowledgement"};
+int OHAbility_Menu_PopupCommands(const OHAbility_MenuPopupCommandsRequest *request,
+                                 const OHAbility_CallOptions *options,
+                                 OHAbility_MenuAcknowledgement_Completion completion,
+                                 void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_MenuAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_PopupCommands, &oc_MenuPopupCommandsRequest, &oc_MenuAcknowledgement,
+                 request, options, completed_MenuAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_Menu_PopupCommandsPromise(napi_env env,
+                                               const OHAbility_MenuPopupCommandsRequest *request,
+                                               const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_PopupCommands, &oc_MenuPopupCommandsRequest, request, options,
+                      0);
+}
 static const OHAbility_BridgeMethod method_PopupItems = {
     "ohos.menu", "popup-items", "ohos.menu.PopupItemsRequest", "ohos.menu.Acknowledgement"};
 int OHAbility_Menu_PopupItems(const OHAbility_MenuPopupItemsRequest *request,
@@ -253,6 +405,54 @@ napi_value OHAbility_Menu_PopupItemsPromise(napi_env env,
                                             const OHAbility_MenuPopupItemsRequest *request,
                                             const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_PopupItems, &oc_MenuPopupItemsRequest, request, options, 0);
+}
+static const OHAbility_BridgeMethod method_PopupMenubar = {
+    "ohos.menu", "popup-menubar", "ohos.menu.PopupMenubarRequest", "ohos.menu.Acknowledgement"};
+int OHAbility_Menu_PopupMenubar(const OHAbility_MenuPopupMenubarRequest *request,
+                                const OHAbility_CallOptions *options,
+                                OHAbility_MenuAcknowledgement_Completion completion,
+                                void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_MenuAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_PopupMenubar, &oc_MenuPopupMenubarRequest, &oc_MenuAcknowledgement,
+                 request, options, completed_MenuAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_Menu_PopupMenubarPromise(napi_env env,
+                                              const OHAbility_MenuPopupMenubarRequest *request,
+                                              const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_PopupMenubar, &oc_MenuPopupMenubarRequest, request, options, 0);
+}
+static const OHAbility_BridgeMethod method_SetMenubar = {
+    "ohos.menu", "set-menubar", "ohos.menu.SetMenubarRequest", "ohos.menu.Acknowledgement"};
+int OHAbility_Menu_SetMenubar(const OHAbility_MenuSetMenubarRequest *request,
+                              const OHAbility_CallOptions *options,
+                              OHAbility_MenuAcknowledgement_Completion completion, void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_MenuAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_SetMenubar, &oc_MenuSetMenubarRequest, &oc_MenuAcknowledgement,
+                          request, options, completed_MenuAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_Menu_SetMenubarPromise(napi_env env,
+                                            const OHAbility_MenuSetMenubarRequest *request,
+                                            const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_SetMenubar, &oc_MenuSetMenubarRequest, request, options, 0);
 }
 static const OHAbility_BridgeMethod method_SetMenubarItems = {"ohos.menu", "set-menubar-items",
                                                               "ohos.menu.SetMenubarItemsRequest",
