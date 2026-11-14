@@ -14,7 +14,7 @@ is `openharmony-activity` commit `fc7b5d3`. Use a matching ArkTS checkout for th
 
 - Ability/session lifecycle, XComponent surfaces, input, IME, window/configuration snapshots
   and `init / event / iterate / quit` callbacks on a native application thread.
-- 22 optional capability facades: 20 bridge plugins, native continuation state and WebView-based
+- 23 optional capability facades, including bridge plugins, native continuation state and WebView-based
   screenshot helpers. Requests, responses and reverse events use typed native structures and
   named N-API values, without a JSON dispatch protocol.
 - CMake targets with explicit plugin selection and registration. The core does not depend on

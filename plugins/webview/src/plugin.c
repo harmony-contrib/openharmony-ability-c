@@ -13,6 +13,8 @@ static const OC_Type oc_WebviewCallbackOptions;
 static const OC_Type oc_WebviewCaptureResponse;
 static const OC_Type oc_WebviewControllerEvent;
 static const OC_Type oc_WebviewControllerRequest;
+static const OC_Type oc_WebviewCookie;
+static const OC_Type oc_WebviewCookiesResponse;
 static const OC_Type oc_WebviewCreateRequest;
 static const OC_Type oc_WebviewCreateResponse;
 static const OC_Type oc_WebviewDocumentOptionsRequest;
@@ -38,6 +40,7 @@ static const OC_Type oc_WebviewPickColorResponse;
 static const OC_Type oc_WebviewPrintRequest;
 static const OC_Type oc_WebviewPrintResponse;
 static const OC_Type oc_WebviewPrintStateEvent;
+static const OC_Type oc_WebviewRegion;
 static const OC_Type oc_WebviewRegisterHttpsInterceptRequest;
 static const OC_Type oc_WebviewSchemeDeclaration;
 static const OC_Type oc_WebviewScriptRequest;
@@ -49,11 +52,16 @@ static const OC_Type oc_WebviewStringResponse;
 static const OC_Type oc_WebviewStyle;
 static const OC_Type oc_WebviewTitleChangeEvent;
 static const OC_Type oc_WebviewUserAgentRequest;
+static const OC_Type oc_WebviewViewportRequest;
+static const OC_Type oc_list_VecWebviewCookie = {OC_LIST, sizeof(OHAbility_WebviewCookieList), NULL,
+                                                 0, &oc_WebviewCookie};
 static const OC_Type oc_list_VecWebviewInitializationScript = {
     OC_LIST, sizeof(OHAbility_WebviewInitializationScriptList), NULL, 0,
     &oc_WebviewInitializationScript};
 static const OC_Type oc_list_VecWebviewSchemeDeclaration = {
     OC_LIST, sizeof(OHAbility_WebviewSchemeDeclarationList), NULL, 0, &oc_WebviewSchemeDeclaration};
+static const OC_Type oc_list_VecWebviewRegion = {OC_LIST, sizeof(OHAbility_WebviewRegionList), NULL,
+                                                 0, &oc_WebviewRegion};
 static const OC_Field fields_NativeWebviewControllerEvent[] = {
     {"id", offsetof(OHAbility_NativeWebviewControllerEvent, id), OC_REQUIRED, &oc_string},
     {"targetId", offsetof(OHAbility_NativeWebviewControllerEvent, target_id), OC_REQUIRED, &oc_u32},
@@ -244,6 +252,44 @@ void OHAbility_WebviewControllerRequest_Clear(OHAbility_WebviewControllerRequest
 }
 void OHAbility_WebviewControllerRequest_Destroy(OHAbility_WebviewControllerRequest *value) {
     oc_destroy(&oc_WebviewControllerRequest, value);
+}
+static const OC_Field fields_WebviewCookie[] = {
+    {"name", offsetof(OHAbility_WebviewCookie, name), OC_REQUIRED, &oc_string},
+    {"value", offsetof(OHAbility_WebviewCookie, value), OC_REQUIRED, &oc_string},
+    {"domain", offsetof(OHAbility_WebviewCookie, domain), OC_REQUIRED, &oc_string},
+    {"path", offsetof(OHAbility_WebviewCookie, path), OC_REQUIRED, &oc_string},
+    {"secure", offsetof(OHAbility_WebviewCookie, secure), OC_REQUIRED, &oc_bool},
+    {"httpOnly", offsetof(OHAbility_WebviewCookie, http_only), OC_REQUIRED, &oc_bool},
+    {"sameSite", offsetof(OHAbility_WebviewCookie, same_site), OC_REQUIRED, &oc_string},
+    {"expires", offsetof(OHAbility_WebviewCookie, expires),
+     offsetof(OHAbility_WebviewCookie, has_expires), &oc_f64},
+};
+static const OC_Type oc_WebviewCookie = {OC_OBJECT, sizeof(OHAbility_WebviewCookie),
+                                         fields_WebviewCookie, 8, NULL};
+OHAbility_WebviewCookie *OHAbility_WebviewCookie_Clone(const OHAbility_WebviewCookie *value) {
+    return oc_clone(&oc_WebviewCookie, value);
+}
+void OHAbility_WebviewCookie_Clear(OHAbility_WebviewCookie *value) {
+    oc_clear(&oc_WebviewCookie, value);
+}
+void OHAbility_WebviewCookie_Destroy(OHAbility_WebviewCookie *value) {
+    oc_destroy(&oc_WebviewCookie, value);
+}
+static const OC_Field fields_WebviewCookiesResponse[] = {
+    {"cookies", offsetof(OHAbility_WebviewCookiesResponse, cookies), OC_REQUIRED,
+     &oc_list_VecWebviewCookie},
+};
+static const OC_Type oc_WebviewCookiesResponse = {
+    OC_OBJECT, sizeof(OHAbility_WebviewCookiesResponse), fields_WebviewCookiesResponse, 1, NULL};
+OHAbility_WebviewCookiesResponse *
+OHAbility_WebviewCookiesResponse_Clone(const OHAbility_WebviewCookiesResponse *value) {
+    return oc_clone(&oc_WebviewCookiesResponse, value);
+}
+void OHAbility_WebviewCookiesResponse_Clear(OHAbility_WebviewCookiesResponse *value) {
+    oc_clear(&oc_WebviewCookiesResponse, value);
+}
+void OHAbility_WebviewCookiesResponse_Destroy(OHAbility_WebviewCookiesResponse *value) {
+    oc_destroy(&oc_WebviewCookiesResponse, value);
 }
 static const OC_Field fields_WebviewCreateRequest[] = {
     {"id", offsetof(OHAbility_WebviewCreateRequest, id), OC_REQUIRED, &oc_string},
@@ -752,6 +798,23 @@ void OHAbility_WebviewPrintStateEvent_Clear(OHAbility_WebviewPrintStateEvent *va
 void OHAbility_WebviewPrintStateEvent_Destroy(OHAbility_WebviewPrintStateEvent *value) {
     oc_destroy(&oc_WebviewPrintStateEvent, value);
 }
+static const OC_Field fields_WebviewRegion[] = {
+    {"x", offsetof(OHAbility_WebviewRegion, x), OC_REQUIRED, &oc_f64},
+    {"y", offsetof(OHAbility_WebviewRegion, y), OC_REQUIRED, &oc_f64},
+    {"width", offsetof(OHAbility_WebviewRegion, width), OC_REQUIRED, &oc_f64},
+    {"height", offsetof(OHAbility_WebviewRegion, height), OC_REQUIRED, &oc_f64},
+};
+static const OC_Type oc_WebviewRegion = {OC_OBJECT, sizeof(OHAbility_WebviewRegion),
+                                         fields_WebviewRegion, 4, NULL};
+OHAbility_WebviewRegion *OHAbility_WebviewRegion_Clone(const OHAbility_WebviewRegion *value) {
+    return oc_clone(&oc_WebviewRegion, value);
+}
+void OHAbility_WebviewRegion_Clear(OHAbility_WebviewRegion *value) {
+    oc_clear(&oc_WebviewRegion, value);
+}
+void OHAbility_WebviewRegion_Destroy(OHAbility_WebviewRegion *value) {
+    oc_destroy(&oc_WebviewRegion, value);
+}
 static const OC_Field fields_WebviewRegisterHttpsInterceptRequest[] = {
     {"id", offsetof(OHAbility_WebviewRegisterHttpsInterceptRequest, id), OC_REQUIRED, &oc_string},
     {"protocols", offsetof(OHAbility_WebviewRegisterHttpsInterceptRequest, protocols), OC_REQUIRED,
@@ -944,6 +1007,25 @@ void OHAbility_WebviewUserAgentRequest_Clear(OHAbility_WebviewUserAgentRequest *
 void OHAbility_WebviewUserAgentRequest_Destroy(OHAbility_WebviewUserAgentRequest *value) {
     oc_destroy(&oc_WebviewUserAgentRequest, value);
 }
+static const OC_Field fields_WebviewViewportRequest[] = {
+    {"id", offsetof(OHAbility_WebviewViewportRequest, id), OC_REQUIRED, &oc_string},
+    {"frame", offsetof(OHAbility_WebviewViewportRequest, frame), OC_REQUIRED, &oc_WebviewRegion},
+    {"clip", offsetof(OHAbility_WebviewViewportRequest, clip), OC_REQUIRED, &oc_WebviewRegion},
+    {"inputRegions", offsetof(OHAbility_WebviewViewportRequest, input_regions), OC_REQUIRED,
+     &oc_list_VecWebviewRegion},
+};
+static const OC_Type oc_WebviewViewportRequest = {
+    OC_OBJECT, sizeof(OHAbility_WebviewViewportRequest), fields_WebviewViewportRequest, 4, NULL};
+OHAbility_WebviewViewportRequest *
+OHAbility_WebviewViewportRequest_Clone(const OHAbility_WebviewViewportRequest *value) {
+    return oc_clone(&oc_WebviewViewportRequest, value);
+}
+void OHAbility_WebviewViewportRequest_Clear(OHAbility_WebviewViewportRequest *value) {
+    oc_clear(&oc_WebviewViewportRequest, value);
+}
+void OHAbility_WebviewViewportRequest_Destroy(OHAbility_WebviewViewportRequest *value) {
+    oc_destroy(&oc_WebviewViewportRequest, value);
+}
 typedef struct {
     OHAbility_WebviewAcknowledgement_Completion fn;
     void *data;
@@ -971,6 +1053,16 @@ typedef struct {
 static void completed_WebviewCaptureResponse(int status, const void *value, const char *error,
                                              void *data) {
     Completion_WebviewCaptureResponse *ctx = data;
+    ctx->fn(status, value, error, ctx->data);
+    free(ctx);
+}
+typedef struct {
+    OHAbility_WebviewCookiesResponse_Completion fn;
+    void *data;
+} Completion_WebviewCookiesResponse;
+static void completed_WebviewCookiesResponse(int status, const void *value, const char *error,
+                                             void *data) {
+    Completion_WebviewCookiesResponse *ctx = data;
     ctx->fn(status, value, error, ctx->data);
     free(ctx);
 }
@@ -1142,6 +1234,32 @@ OHAbility_Webview_ClearAllBrowsingDataPromise(napi_env env,
     return oc_promise(env, &method_ClearAllBrowsingData, &oc_WebviewControllerRequest, request,
                       options, 0);
 }
+static const OHAbility_BridgeMethod method_ClearCookies = {"ohos.webview", "clear-cookies",
+                                                           "ohos.webview.ControllerRequest",
+                                                           "ohos.webview.Acknowledgement"};
+int OHAbility_Webview_ClearCookies(const OHAbility_WebviewControllerRequest *request,
+                                   const OHAbility_CallOptions *options,
+                                   OHAbility_WebviewAcknowledgement_Completion completion,
+                                   void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WebviewAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_ClearCookies, &oc_WebviewControllerRequest, &oc_WebviewAcknowledgement,
+                 request, options, completed_WebviewAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_Webview_ClearCookiesPromise(napi_env env,
+                                                 const OHAbility_WebviewControllerRequest *request,
+                                                 const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_ClearCookies, &oc_WebviewControllerRequest, request, options, 0);
+}
 static const OHAbility_BridgeMethod method_ConfigureNative = {"ohos.webview", "configure-native",
                                                               "ohos.webview.NativeSettings",
                                                               "ohos.webview.Acknowledgement"};
@@ -1167,6 +1285,34 @@ napi_value OHAbility_Webview_ConfigureNativePromise(napi_env env,
                                                     const OHAbility_NativeWebviewSettings *request,
                                                     const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_ConfigureNative, &oc_NativeWebviewSettings, request, options, 0);
+}
+static const OHAbility_BridgeMethod method_CookiesDetails = {"ohos.webview", "cookies-details",
+                                                             "ohos.webview.ControllerRequest",
+                                                             "ohos.webview.CookiesResponse"};
+int OHAbility_Webview_CookiesDetails(const OHAbility_WebviewControllerRequest *request,
+                                     const OHAbility_CallOptions *options,
+                                     OHAbility_WebviewCookiesResponse_Completion completion,
+                                     void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WebviewCookiesResponse *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_CookiesDetails, &oc_WebviewControllerRequest, &oc_WebviewCookiesResponse,
+                 request, options, completed_WebviewCookiesResponse, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Webview_CookiesDetailsPromise(napi_env env,
+                                        const OHAbility_WebviewControllerRequest *request,
+                                        const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_CookiesDetails, &oc_WebviewControllerRequest, request, options,
+                      0);
 }
 static const OHAbility_BridgeMethod method_CookiesWithUrl = {"ohos.webview", "cookies-with-url",
                                                              "ohos.webview.ControllerRequest",
@@ -1672,6 +1818,31 @@ napi_value OHAbility_Webview_SetUserAgentPromise(napi_env env,
                                                  const OHAbility_WebviewUserAgentRequest *request,
                                                  const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_SetUserAgent, &oc_WebviewUserAgentRequest, request, options, 0);
+}
+static const OHAbility_BridgeMethod method_SetViewport = {
+    "ohos.webview", "set-viewport", "ohos.webview.ViewportRequest", "ohos.webview.Acknowledgement"};
+int OHAbility_Webview_SetViewport(const OHAbility_WebviewViewportRequest *request,
+                                  const OHAbility_CallOptions *options,
+                                  OHAbility_WebviewAcknowledgement_Completion completion,
+                                  void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WebviewAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_SetViewport, &oc_WebviewViewportRequest, &oc_WebviewAcknowledgement,
+                 request, options, completed_WebviewAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_Webview_SetViewportPromise(napi_env env,
+                                                const OHAbility_WebviewViewportRequest *request,
+                                                const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_SetViewport, &oc_WebviewViewportRequest, request, options, 0);
 }
 static const OHAbility_BridgeMethod method_SetVisible = {"ohos.webview", "set-visible",
                                                          "ohos.webview.ControllerRequest",

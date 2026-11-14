@@ -1773,6 +1773,81 @@
           }
         ]
       },
+      "NotificationEmptyRequest": {
+        "fields": []
+      },
+      "NotificationResponse": {
+        "fields": [
+          {
+            "name": "matched",
+            "js_name": "matched",
+            "rust_type": "bool"
+          },
+          {
+            "name": "tag",
+            "js_name": "tag",
+            "rust_type": "String"
+          },
+          {
+            "name": "action",
+            "js_name": "action",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "NotificationResponseRequest": {
+        "fields": [
+          {
+            "name": "uri",
+            "js_name": "uri",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "ShowNotificationOptionsRequest": {
+        "fields": [
+          {
+            "name": "tag",
+            "js_name": "tag",
+            "rust_type": "String"
+          },
+          {
+            "name": "title",
+            "js_name": "title",
+            "rust_type": "String"
+          },
+          {
+            "name": "body",
+            "js_name": "body",
+            "rust_type": "String"
+          },
+          {
+            "name": "actions",
+            "js_name": "actions",
+            "rust_type": "Vec<NotificationAction>"
+          },
+          {
+            "name": "silent",
+            "js_name": "silent",
+            "rust_type": "bool"
+          },
+          {
+            "name": "group",
+            "js_name": "group",
+            "rust_type": "String"
+          },
+          {
+            "name": "image",
+            "js_name": "image",
+            "rust_type": "Vec<u8>"
+          },
+          {
+            "name": "sender_name",
+            "js_name": "senderName",
+            "rust_type": "String"
+          }
+        ]
+      },
       "ShowNotificationRequest": {
         "fields": [
           {
@@ -1801,6 +1876,10 @@
     "type_names": {
       "DismissNotificationRequest": "ohos.notification.DismissRequest",
       "NotificationAcknowledgement": "ohos.notification.Acknowledgement",
+      "NotificationEmptyRequest": "ohos.notification.EmptyRequest",
+      "NotificationResponse": "ohos.notification.Response",
+      "NotificationResponseRequest": "ohos.notification.ResponseRequest",
+      "ShowNotificationOptionsRequest": "ohos.notification.ShowOptionsRequest",
       "ShowNotificationRequest": "ohos.notification.ShowRequest"
     },
     "calls": [
@@ -1810,6 +1889,33 @@
         "types": [
           "NotificationBridgePlugin",
           "ShowNotificationRequest",
+          "NotificationAcknowledgement"
+        ]
+      },
+      {
+        "method": "call_async",
+        "action": "show-with-options",
+        "types": [
+          "NotificationBridgePlugin",
+          "ShowNotificationOptionsRequest",
+          "NotificationAcknowledgement"
+        ]
+      },
+      {
+        "method": "call_async",
+        "action": "parse-response",
+        "types": [
+          "NotificationBridgePlugin",
+          "NotificationResponseRequest",
+          "NotificationResponse"
+        ]
+      },
+      {
+        "method": "call_async",
+        "action": "dismiss-all",
+        "types": [
+          "NotificationBridgePlugin",
+          "NotificationEmptyRequest",
           "NotificationAcknowledgement"
         ]
       },
@@ -1831,8 +1937,26 @@
         "timeout_ms": 0
       },
       {
+        "action": "dismiss-all",
+        "request": "NotificationEmptyRequest",
+        "response": "NotificationAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "parse-response",
+        "request": "NotificationResponseRequest",
+        "response": "NotificationResponse",
+        "timeout_ms": 0
+      },
+      {
         "action": "show",
         "request": "ShowNotificationRequest",
+        "response": "NotificationAcknowledgement",
+        "timeout_ms": 120000
+      },
+      {
+        "action": "show-with-options",
+        "request": "ShowNotificationOptionsRequest",
         "response": "NotificationAcknowledgement",
         "timeout_ms": 120000
       }
@@ -3165,6 +3289,59 @@
           }
         ]
       },
+      "WebviewCookie": {
+        "fields": [
+          {
+            "name": "name",
+            "js_name": "name",
+            "rust_type": "String"
+          },
+          {
+            "name": "value",
+            "js_name": "value",
+            "rust_type": "String"
+          },
+          {
+            "name": "domain",
+            "js_name": "domain",
+            "rust_type": "String"
+          },
+          {
+            "name": "path",
+            "js_name": "path",
+            "rust_type": "String"
+          },
+          {
+            "name": "secure",
+            "js_name": "secure",
+            "rust_type": "bool"
+          },
+          {
+            "name": "http_only",
+            "js_name": "httpOnly",
+            "rust_type": "bool"
+          },
+          {
+            "name": "same_site",
+            "js_name": "sameSite",
+            "rust_type": "String"
+          },
+          {
+            "name": "expires",
+            "js_name": "expires",
+            "rust_type": "Option<f64>"
+          }
+        ]
+      },
+      "WebviewCookiesResponse": {
+        "fields": [
+          {
+            "name": "cookies",
+            "js_name": "cookies",
+            "rust_type": "Vec<WebviewCookie>"
+          }
+        ]
+      },
       "WebviewCreateRequest": {
         "fields": [
           {
@@ -3725,6 +3902,30 @@
           }
         ]
       },
+      "WebviewRegion": {
+        "fields": [
+          {
+            "name": "x",
+            "js_name": "x",
+            "rust_type": "f64"
+          },
+          {
+            "name": "y",
+            "js_name": "y",
+            "rust_type": "f64"
+          },
+          {
+            "name": "width",
+            "js_name": "width",
+            "rust_type": "f64"
+          },
+          {
+            "name": "height",
+            "js_name": "height",
+            "rust_type": "f64"
+          }
+        ]
+      },
       "WebviewRegisterHttpsInterceptRequest": {
         "fields": [
           {
@@ -3903,6 +4104,30 @@
             "rust_type": "String"
           }
         ]
+      },
+      "WebviewViewportRequest": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          },
+          {
+            "name": "frame",
+            "js_name": "frame",
+            "rust_type": "WebviewRegion"
+          },
+          {
+            "name": "clip",
+            "js_name": "clip",
+            "rust_type": "WebviewRegion"
+          },
+          {
+            "name": "input_regions",
+            "js_name": "inputRegions",
+            "rust_type": "Vec<WebviewRegion>"
+          }
+        ]
       }
     },
     "type_names": {
@@ -3914,6 +4139,7 @@
       "WebviewCaptureResponse": "ohos.webview.CaptureResponse",
       "WebviewControllerEvent": "ohos.webview.ControllerEvent",
       "WebviewControllerRequest": "ohos.webview.ControllerRequest",
+      "WebviewCookiesResponse": "ohos.webview.CookiesResponse",
       "WebviewCreateRequest": "ohos.webview.CreateRequest",
       "WebviewCreateResponse": "ohos.webview.CreateResponse",
       "WebviewDocumentOptionsRequest": "ohos.webview.DocumentOptionsRequest",
@@ -3946,7 +4172,8 @@
       "WebviewSnapshotResponse": "ohos.webview.SnapshotResponse",
       "WebviewStringResponse": "ohos.webview.StringResponse",
       "WebviewTitleChangeEvent": "ohos.webview.TitleChangeEvent",
-      "WebviewUserAgentRequest": "ohos.webview.UserAgentRequest"
+      "WebviewUserAgentRequest": "ohos.webview.UserAgentRequest",
+      "WebviewViewportRequest": "ohos.webview.ViewportRequest"
     },
     "calls": [
       {
@@ -4029,6 +4256,27 @@
       {
         "method": "string_value",
         "action": "cookies-with-url",
+        "types": []
+      },
+      {
+        "method": "call",
+        "action": "set-viewport",
+        "types": [
+          "WebviewViewportRequest",
+          "WebviewAcknowledgement"
+        ]
+      },
+      {
+        "method": "call",
+        "action": "cookies-details",
+        "types": [
+          "WebviewControllerRequest",
+          "WebviewCookiesResponse"
+        ]
+      },
+      {
+        "method": "acknowledge",
+        "action": "clear-cookies",
         "types": []
       },
       {
@@ -4184,9 +4432,21 @@
         "timeout_ms": 0
       },
       {
+        "action": "clear-cookies",
+        "request": "WebviewControllerRequest",
+        "response": "WebviewAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
         "action": "configure-native",
         "request": "NativeWebviewSettings",
         "response": "WebviewAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "cookies-details",
+        "request": "WebviewControllerRequest",
+        "response": "WebviewCookiesResponse",
         "timeout_ms": 0
       },
       {
@@ -4306,6 +4566,12 @@
       {
         "action": "set-user-agent",
         "request": "WebviewUserAgentRequest",
+        "response": "WebviewAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "set-viewport",
+        "request": "WebviewViewportRequest",
         "response": "WebviewAcknowledgement",
         "timeout_ms": 0
       },
@@ -4923,56 +5189,61 @@
           }
         ]
       },
-      "WindowPromptAnchor": {
+      "WindowPromptChoiceRequest": {
         "fields": [
           {
-            "name": "x",
-            "js_name": "x",
-            "rust_type": "f64"
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "i64"
           },
           {
-            "name": "y",
-            "js_name": "y",
-            "rust_type": "f64"
+            "name": "message",
+            "js_name": "message",
+            "rust_type": "String"
+          },
+          {
+            "name": "detail",
+            "js_name": "detail",
+            "rust_type": "Option<String>"
+          },
+          {
+            "name": "buttons",
+            "js_name": "buttons",
+            "rust_type": "Vec<String>"
+          },
+          {
+            "name": "cancel_index",
+            "js_name": "cancelIndex",
+            "rust_type": "Option<u32>"
+          },
+          {
+            "name": "cancel_on_touch_outside",
+            "js_name": "cancelOnTouchOutside",
+            "rust_type": "bool"
+          },
+          {
+            "name": "checkbox_label",
+            "js_name": "checkboxLabel",
+            "rust_type": "String"
+          },
+          {
+            "name": "checkbox_checked",
+            "js_name": "checkboxChecked",
+            "rust_type": "bool"
           }
         ]
       },
-      "WindowPromptAppearance": {
+      "WindowPromptChoiceResponse": {
         "fields": [
           {
-            "name": "background",
-            "js_name": "background",
+            "name": "index",
+            "js_name": "index",
             "rust_type": "u32"
           },
           {
-            "name": "foreground",
-            "js_name": "foreground",
-            "rust_type": "u32"
-          },
-          {
-            "name": "muted_foreground",
-            "js_name": "mutedForeground",
-            "rust_type": "u32"
-          },
-          {
-            "name": "primary",
-            "js_name": "primary",
-            "rust_type": "u32"
-          },
-          {
-            "name": "primary_foreground",
-            "js_name": "primaryForeground",
-            "rust_type": "u32"
-          },
-          {
-            "name": "border",
-            "js_name": "border",
-            "rust_type": "u32"
-          },
-          {
-            "name": "focus",
-            "js_name": "focus",
-            "rust_type": "u32"
+            "name": "checked",
+            "js_name": "checked",
+            "rust_type": "bool"
           }
         ]
       },
@@ -4994,11 +5265,6 @@
             "rust_type": "Option<String>"
           },
           {
-            "name": "level",
-            "js_name": "level",
-            "rust_type": "u32"
-          },
-          {
             "name": "buttons",
             "js_name": "buttons",
             "rust_type": "Vec<String>"
@@ -5009,14 +5275,9 @@
             "rust_type": "Option<u32>"
           },
           {
-            "name": "anchor",
-            "js_name": "anchor",
-            "rust_type": "Option<WindowPromptAnchor>"
-          },
-          {
-            "name": "appearance",
-            "js_name": "appearance",
-            "rust_type": "Option<WindowPromptAppearance>"
+            "name": "cancel_on_touch_outside",
+            "js_name": "cancelOnTouchOutside",
+            "rust_type": "bool"
           }
         ]
       },
@@ -5180,8 +5441,8 @@
       "WindowMoveRequest": "ohos.window.MoveRequest",
       "WindowMoveRequested": "ohos.window.MoveRequested",
       "WindowMoveResponse": "ohos.window.MoveResponse",
-      "WindowPromptAnchor": "ohos.window.PromptAnchor",
-      "WindowPromptAppearance": "ohos.window.PromptAppearance",
+      "WindowPromptChoiceRequest": "ohos.window.PromptChoiceRequest",
+      "WindowPromptChoiceResponse": "ohos.window.PromptChoiceResponse",
       "WindowPromptRequest": "ohos.window.PromptRequest",
       "WindowPromptResponse": "ohos.window.PromptResponse",
       "WindowResizeRequest": "ohos.window.ResizeRequest",
@@ -5430,6 +5691,15 @@
       },
       {
         "method": "call_async",
+        "action": "show-prompt-choice",
+        "types": [
+          "WindowBridgePlugin",
+          "WindowPromptChoiceRequest",
+          "WindowPromptChoiceResponse"
+        ]
+      },
+      {
+        "method": "call_async",
         "action": "show-prompt",
         "types": [
           "WindowBridgePlugin",
@@ -5663,6 +5933,12 @@
         "action": "show-prompt",
         "request": "WindowPromptRequest",
         "response": "WindowPromptResponse",
+        "timeout_ms": 300000
+      },
+      {
+        "action": "show-prompt-choice",
+        "request": "WindowPromptChoiceRequest",
+        "response": "WindowPromptChoiceResponse",
         "timeout_ms": 300000
       }
     ],

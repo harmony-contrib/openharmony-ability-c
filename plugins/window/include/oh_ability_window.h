@@ -34,8 +34,8 @@ typedef struct OHAbility_WindowLimitsRequest OHAbility_WindowLimitsRequest;
 typedef struct OHAbility_WindowMoveRequest OHAbility_WindowMoveRequest;
 typedef struct OHAbility_WindowMoveRequested OHAbility_WindowMoveRequested;
 typedef struct OHAbility_WindowMoveResponse OHAbility_WindowMoveResponse;
-typedef struct OHAbility_WindowPromptAnchor OHAbility_WindowPromptAnchor;
-typedef struct OHAbility_WindowPromptAppearance OHAbility_WindowPromptAppearance;
+typedef struct OHAbility_WindowPromptChoiceRequest OHAbility_WindowPromptChoiceRequest;
+typedef struct OHAbility_WindowPromptChoiceResponse OHAbility_WindowPromptChoiceResponse;
 typedef struct OHAbility_WindowPromptRequest OHAbility_WindowPromptRequest;
 typedef struct OHAbility_WindowPromptResponse OHAbility_WindowPromptResponse;
 typedef struct OHAbility_WindowResizeRequest OHAbility_WindowResizeRequest;
@@ -164,18 +164,31 @@ struct OHAbility_WindowMoveRequested {
 struct OHAbility_WindowMoveResponse {
     bool start_moving;
 };
-struct OHAbility_WindowPromptAnchor {
-    double x;
-    double y;
+struct OHAbility_WindowPromptChoiceRequest {
+    int64_t window_id;
+    const char *message;
+    bool has_detail;
+    const char *detail;
+    OHAbility_StringList buttons;
+    bool has_cancel_index;
+    uint32_t cancel_index;
+    bool cancel_on_touch_outside;
+    const char *checkbox_label;
+    bool checkbox_checked;
 };
-struct OHAbility_WindowPromptAppearance {
-    uint32_t background;
-    uint32_t foreground;
-    uint32_t muted_foreground;
-    uint32_t primary;
-    uint32_t primary_foreground;
-    uint32_t border;
-    uint32_t focus;
+struct OHAbility_WindowPromptChoiceResponse {
+    uint32_t index;
+    bool checked;
+};
+struct OHAbility_WindowPromptRequest {
+    int64_t window_id;
+    const char *message;
+    bool has_detail;
+    const char *detail;
+    OHAbility_StringList buttons;
+    bool has_cancel_index;
+    uint32_t cancel_index;
+    bool cancel_on_touch_outside;
 };
 struct OHAbility_WindowPromptResponse {
     uint32_t index;
@@ -221,20 +234,6 @@ struct OHAbility_RawAvoidArea {
     OHAbility_RawRect top_rect;
     OHAbility_RawRect right_rect;
     OHAbility_RawRect bottom_rect;
-};
-struct OHAbility_WindowPromptRequest {
-    int64_t window_id;
-    const char *message;
-    bool has_detail;
-    const char *detail;
-    uint32_t level;
-    OHAbility_StringList buttons;
-    bool has_cancel_index;
-    uint32_t cancel_index;
-    bool has_anchor;
-    OHAbility_WindowPromptAnchor anchor;
-    bool has_appearance;
-    OHAbility_WindowPromptAppearance appearance;
 };
 struct OHAbility_AvoidAreaResponse {
     OHAbility_RawAvoidArea area;
@@ -352,14 +351,14 @@ OHAbility_WindowMoveResponse *
 OHAbility_WindowMoveResponse_Clone(const OHAbility_WindowMoveResponse *value);
 void OHAbility_WindowMoveResponse_Clear(OHAbility_WindowMoveResponse *value);
 void OHAbility_WindowMoveResponse_Destroy(OHAbility_WindowMoveResponse *value);
-OHAbility_WindowPromptAnchor *
-OHAbility_WindowPromptAnchor_Clone(const OHAbility_WindowPromptAnchor *value);
-void OHAbility_WindowPromptAnchor_Clear(OHAbility_WindowPromptAnchor *value);
-void OHAbility_WindowPromptAnchor_Destroy(OHAbility_WindowPromptAnchor *value);
-OHAbility_WindowPromptAppearance *
-OHAbility_WindowPromptAppearance_Clone(const OHAbility_WindowPromptAppearance *value);
-void OHAbility_WindowPromptAppearance_Clear(OHAbility_WindowPromptAppearance *value);
-void OHAbility_WindowPromptAppearance_Destroy(OHAbility_WindowPromptAppearance *value);
+OHAbility_WindowPromptChoiceRequest *
+OHAbility_WindowPromptChoiceRequest_Clone(const OHAbility_WindowPromptChoiceRequest *value);
+void OHAbility_WindowPromptChoiceRequest_Clear(OHAbility_WindowPromptChoiceRequest *value);
+void OHAbility_WindowPromptChoiceRequest_Destroy(OHAbility_WindowPromptChoiceRequest *value);
+OHAbility_WindowPromptChoiceResponse *
+OHAbility_WindowPromptChoiceResponse_Clone(const OHAbility_WindowPromptChoiceResponse *value);
+void OHAbility_WindowPromptChoiceResponse_Clear(OHAbility_WindowPromptChoiceResponse *value);
+void OHAbility_WindowPromptChoiceResponse_Destroy(OHAbility_WindowPromptChoiceResponse *value);
 OHAbility_WindowPromptRequest *
 OHAbility_WindowPromptRequest_Clone(const OHAbility_WindowPromptRequest *value);
 void OHAbility_WindowPromptRequest_Clear(OHAbility_WindowPromptRequest *value);
@@ -411,6 +410,9 @@ typedef void (*OHAbility_WindowAcknowledgement_Completion)(
     int status, const OHAbility_WindowAcknowledgement *response, const char *error, void *userdata);
 typedef void (*OHAbility_WindowCreateResponse_Completion)(
     int status, const OHAbility_WindowCreateResponse *response, const char *error, void *userdata);
+typedef void (*OHAbility_WindowPromptChoiceResponse_Completion)(
+    int status, const OHAbility_WindowPromptChoiceResponse *response, const char *error,
+    void *userdata);
 typedef void (*OHAbility_WindowPromptResponse_Completion)(
     int status, const OHAbility_WindowPromptResponse *response, const char *error, void *userdata);
 typedef void (*OHAbility_WindowStackResponse_Completion)(
@@ -649,6 +651,14 @@ int OHAbility_Window_ShowPrompt(const OHAbility_WindowPromptRequest *request,
 napi_value OHAbility_Window_ShowPromptPromise(napi_env env,
                                               const OHAbility_WindowPromptRequest *request,
                                               const OHAbility_CallOptions *options);
+int OHAbility_Window_ShowPromptChoice(const OHAbility_WindowPromptChoiceRequest *request,
+                                      const OHAbility_CallOptions *options,
+                                      OHAbility_WindowPromptChoiceResponse_Completion completion,
+                                      void *userdata);
+napi_value
+OHAbility_Window_ShowPromptChoicePromise(napi_env env,
+                                         const OHAbility_WindowPromptChoiceRequest *request,
+                                         const OHAbility_CallOptions *options);
 /* Handlers run synchronously on the N-API main thread. Reply exactly once before returning.
  * Request/reply context are borrowed until return; Clone a request to retain native data.
  * NULL handlers use conservative defaults (downloads/new windows denied, navigation allowed). */

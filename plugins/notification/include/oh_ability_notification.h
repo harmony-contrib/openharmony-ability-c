@@ -8,6 +8,10 @@ extern "C" {
 typedef struct OHAbility_DismissNotificationRequest OHAbility_DismissNotificationRequest;
 typedef struct OHAbility_NotificationAcknowledgement OHAbility_NotificationAcknowledgement;
 typedef struct OHAbility_NotificationAction OHAbility_NotificationAction;
+typedef struct OHAbility_NotificationEmptyRequest OHAbility_NotificationEmptyRequest;
+typedef struct OHAbility_NotificationResponse OHAbility_NotificationResponse;
+typedef struct OHAbility_NotificationResponseRequest OHAbility_NotificationResponseRequest;
+typedef struct OHAbility_ShowNotificationOptionsRequest OHAbility_ShowNotificationOptionsRequest;
 typedef struct OHAbility_ShowNotificationRequest OHAbility_ShowNotificationRequest;
 typedef struct {
     const OHAbility_NotificationAction *data;
@@ -22,6 +26,27 @@ struct OHAbility_NotificationAcknowledgement {
 struct OHAbility_NotificationAction {
     const char *id;
     const char *label;
+};
+struct OHAbility_NotificationEmptyRequest {
+    uint8_t reserved; /* Empty named object: initialize to zero. */
+};
+struct OHAbility_NotificationResponse {
+    bool matched;
+    const char *tag;
+    const char *action;
+};
+struct OHAbility_NotificationResponseRequest {
+    const char *uri;
+};
+struct OHAbility_ShowNotificationOptionsRequest {
+    const char *tag;
+    const char *title;
+    const char *body;
+    OHAbility_NotificationActionList actions;
+    bool silent;
+    const char *group;
+    OHAbility_ByteList image;
+    const char *sender_name;
 };
 struct OHAbility_ShowNotificationRequest {
     const char *tag;
@@ -41,6 +66,24 @@ OHAbility_NotificationAction *
 OHAbility_NotificationAction_Clone(const OHAbility_NotificationAction *value);
 void OHAbility_NotificationAction_Clear(OHAbility_NotificationAction *value);
 void OHAbility_NotificationAction_Destroy(OHAbility_NotificationAction *value);
+OHAbility_NotificationEmptyRequest *
+OHAbility_NotificationEmptyRequest_Clone(const OHAbility_NotificationEmptyRequest *value);
+void OHAbility_NotificationEmptyRequest_Clear(OHAbility_NotificationEmptyRequest *value);
+void OHAbility_NotificationEmptyRequest_Destroy(OHAbility_NotificationEmptyRequest *value);
+OHAbility_NotificationResponse *
+OHAbility_NotificationResponse_Clone(const OHAbility_NotificationResponse *value);
+void OHAbility_NotificationResponse_Clear(OHAbility_NotificationResponse *value);
+void OHAbility_NotificationResponse_Destroy(OHAbility_NotificationResponse *value);
+OHAbility_NotificationResponseRequest *
+OHAbility_NotificationResponseRequest_Clone(const OHAbility_NotificationResponseRequest *value);
+void OHAbility_NotificationResponseRequest_Clear(OHAbility_NotificationResponseRequest *value);
+void OHAbility_NotificationResponseRequest_Destroy(OHAbility_NotificationResponseRequest *value);
+OHAbility_ShowNotificationOptionsRequest *OHAbility_ShowNotificationOptionsRequest_Clone(
+    const OHAbility_ShowNotificationOptionsRequest *value);
+void OHAbility_ShowNotificationOptionsRequest_Clear(
+    OHAbility_ShowNotificationOptionsRequest *value);
+void OHAbility_ShowNotificationOptionsRequest_Destroy(
+    OHAbility_ShowNotificationOptionsRequest *value);
 OHAbility_ShowNotificationRequest *
 OHAbility_ShowNotificationRequest_Clone(const OHAbility_ShowNotificationRequest *value);
 void OHAbility_ShowNotificationRequest_Clear(OHAbility_ShowNotificationRequest *value);
@@ -48,6 +91,8 @@ void OHAbility_ShowNotificationRequest_Destroy(OHAbility_ShowNotificationRequest
 typedef void (*OHAbility_NotificationAcknowledgement_Completion)(
     int status, const OHAbility_NotificationAcknowledgement *response, const char *error,
     void *userdata);
+typedef void (*OHAbility_NotificationResponse_Completion)(
+    int status, const OHAbility_NotificationResponse *response, const char *error, void *userdata);
 int OHAbility_Notification_Dismiss(const OHAbility_DismissNotificationRequest *request,
                                    const OHAbility_CallOptions *options,
                                    OHAbility_NotificationAcknowledgement_Completion completion,
@@ -56,6 +101,22 @@ napi_value
 OHAbility_Notification_DismissPromise(napi_env env,
                                       const OHAbility_DismissNotificationRequest *request,
                                       const OHAbility_CallOptions *options);
+int OHAbility_Notification_DismissAll(const OHAbility_NotificationEmptyRequest *request,
+                                      const OHAbility_CallOptions *options,
+                                      OHAbility_NotificationAcknowledgement_Completion completion,
+                                      void *userdata);
+napi_value
+OHAbility_Notification_DismissAllPromise(napi_env env,
+                                         const OHAbility_NotificationEmptyRequest *request,
+                                         const OHAbility_CallOptions *options);
+int OHAbility_Notification_ParseResponse(const OHAbility_NotificationResponseRequest *request,
+                                         const OHAbility_CallOptions *options,
+                                         OHAbility_NotificationResponse_Completion completion,
+                                         void *userdata);
+napi_value
+OHAbility_Notification_ParseResponsePromise(napi_env env,
+                                            const OHAbility_NotificationResponseRequest *request,
+                                            const OHAbility_CallOptions *options);
 int OHAbility_Notification_Show(const OHAbility_ShowNotificationRequest *request,
                                 const OHAbility_CallOptions *options,
                                 OHAbility_NotificationAcknowledgement_Completion completion,
@@ -63,6 +124,12 @@ int OHAbility_Notification_Show(const OHAbility_ShowNotificationRequest *request
 napi_value OHAbility_Notification_ShowPromise(napi_env env,
                                               const OHAbility_ShowNotificationRequest *request,
                                               const OHAbility_CallOptions *options);
+int OHAbility_Notification_ShowWithOptions(
+    const OHAbility_ShowNotificationOptionsRequest *request, const OHAbility_CallOptions *options,
+    OHAbility_NotificationAcknowledgement_Completion completion, void *userdata);
+napi_value OHAbility_Notification_ShowWithOptionsPromise(
+    napi_env env, const OHAbility_ShowNotificationOptionsRequest *request,
+    const OHAbility_CallOptions *options);
 /* Handlers run synchronously on the N-API main thread. Reply exactly once before returning.
  * Request/reply context are borrowed until return; Clone a request to retain native data.
  * NULL handlers use conservative defaults (downloads/new windows denied, navigation allowed). */

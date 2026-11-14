@@ -140,7 +140,10 @@ ID: `ohos.notification`. Execution: `AsyncBridge`. Header: `oh_ability_notificat
 | Action | Native request | Native response | Default timeout |
 |---|---|---|---|
 | `dismiss` | `OHAbility_DismissNotificationRequest` | `OHAbility_NotificationAcknowledgement` | host default |
+| `dismiss-all` | `OHAbility_NotificationEmptyRequest` | `OHAbility_NotificationAcknowledgement` | host default |
+| `parse-response` | `OHAbility_NotificationResponseRequest` | `OHAbility_NotificationResponse` | host default |
 | `show` | `OHAbility_ShowNotificationRequest` | `OHAbility_NotificationAcknowledgement` | 120s |
+| `show-with-options` | `OHAbility_ShowNotificationOptionsRequest` | `OHAbility_NotificationAcknowledgement` | 120s |
 
 ## permission
 
@@ -232,7 +235,9 @@ ID: `ohos.webview`. Execution: `AsyncBridge`. Header: `oh_ability_webview.h`.
 | `can-go-forward` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewBooleanResponse` | host default |
 | `capture-webview` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewCaptureResponse` | 60s |
 | `clear-all-browsing-data` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
+| `clear-cookies` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `configure-native` | `OHAbility_NativeWebviewSettings` | `OHAbility_WebviewAcknowledgement` | host default |
+| `cookies-details` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewCookiesResponse` | host default |
 | `cookies-with-url` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewStringResponse` | host default |
 | `create` | `OHAbility_WebviewCreateRequest` | `OHAbility_WebviewCreateResponse` | host default |
 | `create-native` | `OHAbility_WebviewNativeCreateRequest` | `OHAbility_WebviewCreateResponse` | host default |
@@ -253,6 +258,7 @@ ID: `ohos.webview`. Execution: `AsyncBridge`. Header: `oh_ability_webview.h`.
 | `set-bounds` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `set-cookie` | `OHAbility_WebviewSetCookieRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `set-user-agent` | `OHAbility_WebviewUserAgentRequest` | `OHAbility_WebviewAcknowledgement` | host default |
+| `set-viewport` | `OHAbility_WebviewViewportRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `set-visible` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `set-web-debugging-access` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `set-zoom` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
@@ -325,6 +331,7 @@ ID: `ohos.window`. Execution: `AsyncBridge`. Header: `oh_ability_window.h`.
 | `set-window-icon` | `OHAbility_WindowIconRequest` | `OHAbility_WindowAcknowledgement` | host default |
 | `show` | `OHAbility_WindowIdRequest` | `OHAbility_WindowAcknowledgement` | host default |
 | `show-prompt` | `OHAbility_WindowPromptRequest` | `OHAbility_WindowPromptResponse` | 300s |
+| `show-prompt-choice` | `OHAbility_WindowPromptChoiceRequest` | `OHAbility_WindowPromptChoiceResponse` | 300s |
 
 | Reverse event | Native request | Native response |
 |---|---|---|

@@ -6,6 +6,10 @@
 static const OC_Type oc_DismissNotificationRequest;
 static const OC_Type oc_NotificationAcknowledgement;
 static const OC_Type oc_NotificationAction;
+static const OC_Type oc_NotificationEmptyRequest;
+static const OC_Type oc_NotificationResponse;
+static const OC_Type oc_NotificationResponseRequest;
+static const OC_Type oc_ShowNotificationOptionsRequest;
 static const OC_Type oc_ShowNotificationRequest;
 static const OC_Type oc_list_VecNotificationAction = {
     OC_LIST, sizeof(OHAbility_NotificationActionList), NULL, 0, &oc_NotificationAction};
@@ -57,6 +61,78 @@ void OHAbility_NotificationAction_Clear(OHAbility_NotificationAction *value) {
 void OHAbility_NotificationAction_Destroy(OHAbility_NotificationAction *value) {
     oc_destroy(&oc_NotificationAction, value);
 }
+static const OC_Type oc_NotificationEmptyRequest = {
+    OC_OBJECT, sizeof(OHAbility_NotificationEmptyRequest), NULL, 0, NULL};
+OHAbility_NotificationEmptyRequest *
+OHAbility_NotificationEmptyRequest_Clone(const OHAbility_NotificationEmptyRequest *value) {
+    return oc_clone(&oc_NotificationEmptyRequest, value);
+}
+void OHAbility_NotificationEmptyRequest_Clear(OHAbility_NotificationEmptyRequest *value) {
+    oc_clear(&oc_NotificationEmptyRequest, value);
+}
+void OHAbility_NotificationEmptyRequest_Destroy(OHAbility_NotificationEmptyRequest *value) {
+    oc_destroy(&oc_NotificationEmptyRequest, value);
+}
+static const OC_Field fields_NotificationResponse[] = {
+    {"matched", offsetof(OHAbility_NotificationResponse, matched), OC_REQUIRED, &oc_bool},
+    {"tag", offsetof(OHAbility_NotificationResponse, tag), OC_REQUIRED, &oc_string},
+    {"action", offsetof(OHAbility_NotificationResponse, action), OC_REQUIRED, &oc_string},
+};
+static const OC_Type oc_NotificationResponse = {OC_OBJECT, sizeof(OHAbility_NotificationResponse),
+                                                fields_NotificationResponse, 3, NULL};
+OHAbility_NotificationResponse *
+OHAbility_NotificationResponse_Clone(const OHAbility_NotificationResponse *value) {
+    return oc_clone(&oc_NotificationResponse, value);
+}
+void OHAbility_NotificationResponse_Clear(OHAbility_NotificationResponse *value) {
+    oc_clear(&oc_NotificationResponse, value);
+}
+void OHAbility_NotificationResponse_Destroy(OHAbility_NotificationResponse *value) {
+    oc_destroy(&oc_NotificationResponse, value);
+}
+static const OC_Field fields_NotificationResponseRequest[] = {
+    {"uri", offsetof(OHAbility_NotificationResponseRequest, uri), OC_REQUIRED, &oc_string},
+};
+static const OC_Type oc_NotificationResponseRequest = {
+    OC_OBJECT, sizeof(OHAbility_NotificationResponseRequest), fields_NotificationResponseRequest, 1,
+    NULL};
+OHAbility_NotificationResponseRequest *
+OHAbility_NotificationResponseRequest_Clone(const OHAbility_NotificationResponseRequest *value) {
+    return oc_clone(&oc_NotificationResponseRequest, value);
+}
+void OHAbility_NotificationResponseRequest_Clear(OHAbility_NotificationResponseRequest *value) {
+    oc_clear(&oc_NotificationResponseRequest, value);
+}
+void OHAbility_NotificationResponseRequest_Destroy(OHAbility_NotificationResponseRequest *value) {
+    oc_destroy(&oc_NotificationResponseRequest, value);
+}
+static const OC_Field fields_ShowNotificationOptionsRequest[] = {
+    {"tag", offsetof(OHAbility_ShowNotificationOptionsRequest, tag), OC_REQUIRED, &oc_string},
+    {"title", offsetof(OHAbility_ShowNotificationOptionsRequest, title), OC_REQUIRED, &oc_string},
+    {"body", offsetof(OHAbility_ShowNotificationOptionsRequest, body), OC_REQUIRED, &oc_string},
+    {"actions", offsetof(OHAbility_ShowNotificationOptionsRequest, actions), OC_REQUIRED,
+     &oc_list_VecNotificationAction},
+    {"silent", offsetof(OHAbility_ShowNotificationOptionsRequest, silent), OC_REQUIRED, &oc_bool},
+    {"group", offsetof(OHAbility_ShowNotificationOptionsRequest, group), OC_REQUIRED, &oc_string},
+    {"image", offsetof(OHAbility_ShowNotificationOptionsRequest, image), OC_REQUIRED, &oc_bytes},
+    {"senderName", offsetof(OHAbility_ShowNotificationOptionsRequest, sender_name), OC_REQUIRED,
+     &oc_string},
+};
+static const OC_Type oc_ShowNotificationOptionsRequest = {
+    OC_OBJECT, sizeof(OHAbility_ShowNotificationOptionsRequest),
+    fields_ShowNotificationOptionsRequest, 8, NULL};
+OHAbility_ShowNotificationOptionsRequest *OHAbility_ShowNotificationOptionsRequest_Clone(
+    const OHAbility_ShowNotificationOptionsRequest *value) {
+    return oc_clone(&oc_ShowNotificationOptionsRequest, value);
+}
+void OHAbility_ShowNotificationOptionsRequest_Clear(
+    OHAbility_ShowNotificationOptionsRequest *value) {
+    oc_clear(&oc_ShowNotificationOptionsRequest, value);
+}
+void OHAbility_ShowNotificationOptionsRequest_Destroy(
+    OHAbility_ShowNotificationOptionsRequest *value) {
+    oc_destroy(&oc_ShowNotificationOptionsRequest, value);
+}
 static const OC_Field fields_ShowNotificationRequest[] = {
     {"tag", offsetof(OHAbility_ShowNotificationRequest, tag), OC_REQUIRED, &oc_string},
     {"title", offsetof(OHAbility_ShowNotificationRequest, title), OC_REQUIRED, &oc_string},
@@ -83,6 +159,16 @@ typedef struct {
 static void completed_NotificationAcknowledgement(int status, const void *value, const char *error,
                                                   void *data) {
     Completion_NotificationAcknowledgement *ctx = data;
+    ctx->fn(status, value, error, ctx->data);
+    free(ctx);
+}
+typedef struct {
+    OHAbility_NotificationResponse_Completion fn;
+    void *data;
+} Completion_NotificationResponse;
+static void completed_NotificationResponse(int status, const void *value, const char *error,
+                                           void *data) {
+    Completion_NotificationResponse *ctx = data;
     ctx->fn(status, value, error, ctx->data);
     free(ctx);
 }
@@ -113,6 +199,61 @@ OHAbility_Notification_DismissPromise(napi_env env,
                                       const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_Dismiss, &oc_DismissNotificationRequest, request, options, 0);
 }
+static const OHAbility_BridgeMethod method_DismissAll = {"ohos.notification", "dismiss-all",
+                                                         "ohos.notification.EmptyRequest",
+                                                         "ohos.notification.Acknowledgement"};
+int OHAbility_Notification_DismissAll(const OHAbility_NotificationEmptyRequest *request,
+                                      const OHAbility_CallOptions *options,
+                                      OHAbility_NotificationAcknowledgement_Completion completion,
+                                      void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_NotificationAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_DismissAll, &oc_NotificationEmptyRequest, &oc_NotificationAcknowledgement,
+                 request, options, completed_NotificationAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Notification_DismissAllPromise(napi_env env,
+                                         const OHAbility_NotificationEmptyRequest *request,
+                                         const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_DismissAll, &oc_NotificationEmptyRequest, request, options, 0);
+}
+static const OHAbility_BridgeMethod method_ParseResponse = {"ohos.notification", "parse-response",
+                                                            "ohos.notification.ResponseRequest",
+                                                            "ohos.notification.Response"};
+int OHAbility_Notification_ParseResponse(const OHAbility_NotificationResponseRequest *request,
+                                         const OHAbility_CallOptions *options,
+                                         OHAbility_NotificationResponse_Completion completion,
+                                         void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_NotificationResponse *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_ParseResponse, &oc_NotificationResponseRequest, &oc_NotificationResponse,
+                 request, options, completed_NotificationResponse, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Notification_ParseResponsePromise(napi_env env,
+                                            const OHAbility_NotificationResponseRequest *request,
+                                            const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_ParseResponse, &oc_NotificationResponseRequest, request, options,
+                      0);
+}
 static const OHAbility_BridgeMethod method_Show = {"ohos.notification", "show",
                                                    "ohos.notification.ShowRequest",
                                                    "ohos.notification.Acknowledgement"};
@@ -138,6 +279,32 @@ napi_value OHAbility_Notification_ShowPromise(napi_env env,
                                               const OHAbility_ShowNotificationRequest *request,
                                               const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_Show, &oc_ShowNotificationRequest, request, options, 120000);
+}
+static const OHAbility_BridgeMethod method_ShowWithOptions = {
+    "ohos.notification", "show-with-options", "ohos.notification.ShowOptionsRequest",
+    "ohos.notification.Acknowledgement"};
+int OHAbility_Notification_ShowWithOptions(
+    const OHAbility_ShowNotificationOptionsRequest *request, const OHAbility_CallOptions *options,
+    OHAbility_NotificationAcknowledgement_Completion completion, void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_NotificationAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_ShowWithOptions, &oc_ShowNotificationOptionsRequest,
+                          &oc_NotificationAcknowledgement, request, options,
+                          completed_NotificationAcknowledgement, ctx, 120000);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_Notification_ShowWithOptionsPromise(
+    napi_env env, const OHAbility_ShowNotificationOptionsRequest *request,
+    const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_ShowWithOptions, &oc_ShowNotificationOptionsRequest, request,
+                      options, 120000);
 }
 static OHAbility_Notification_Handlers handlers;
 static void *handler_data;

@@ -32,8 +32,8 @@ static const OC_Type oc_WindowLimitsRequest;
 static const OC_Type oc_WindowMoveRequest;
 static const OC_Type oc_WindowMoveRequested;
 static const OC_Type oc_WindowMoveResponse;
-static const OC_Type oc_WindowPromptAnchor;
-static const OC_Type oc_WindowPromptAppearance;
+static const OC_Type oc_WindowPromptChoiceRequest;
+static const OC_Type oc_WindowPromptChoiceResponse;
 static const OC_Type oc_WindowPromptRequest;
 static const OC_Type oc_WindowPromptResponse;
 static const OC_Type oc_WindowResizeRequest;
@@ -515,61 +515,64 @@ void OHAbility_WindowMoveResponse_Clear(OHAbility_WindowMoveResponse *value) {
 void OHAbility_WindowMoveResponse_Destroy(OHAbility_WindowMoveResponse *value) {
     oc_destroy(&oc_WindowMoveResponse, value);
 }
-static const OC_Field fields_WindowPromptAnchor[] = {
-    {"x", offsetof(OHAbility_WindowPromptAnchor, x), OC_REQUIRED, &oc_f64},
-    {"y", offsetof(OHAbility_WindowPromptAnchor, y), OC_REQUIRED, &oc_f64},
+static const OC_Field fields_WindowPromptChoiceRequest[] = {
+    {"windowId", offsetof(OHAbility_WindowPromptChoiceRequest, window_id), OC_REQUIRED, &oc_i64},
+    {"message", offsetof(OHAbility_WindowPromptChoiceRequest, message), OC_REQUIRED, &oc_string},
+    {"detail", offsetof(OHAbility_WindowPromptChoiceRequest, detail),
+     offsetof(OHAbility_WindowPromptChoiceRequest, has_detail), &oc_string},
+    {"buttons", offsetof(OHAbility_WindowPromptChoiceRequest, buttons), OC_REQUIRED, &oc_strings},
+    {"cancelIndex", offsetof(OHAbility_WindowPromptChoiceRequest, cancel_index),
+     offsetof(OHAbility_WindowPromptChoiceRequest, has_cancel_index), &oc_u32},
+    {"cancelOnTouchOutside", offsetof(OHAbility_WindowPromptChoiceRequest, cancel_on_touch_outside),
+     OC_REQUIRED, &oc_bool},
+    {"checkboxLabel", offsetof(OHAbility_WindowPromptChoiceRequest, checkbox_label), OC_REQUIRED,
+     &oc_string},
+    {"checkboxChecked", offsetof(OHAbility_WindowPromptChoiceRequest, checkbox_checked),
+     OC_REQUIRED, &oc_bool},
 };
-static const OC_Type oc_WindowPromptAnchor = {OC_OBJECT, sizeof(OHAbility_WindowPromptAnchor),
-                                              fields_WindowPromptAnchor, 2, NULL};
-OHAbility_WindowPromptAnchor *
-OHAbility_WindowPromptAnchor_Clone(const OHAbility_WindowPromptAnchor *value) {
-    return oc_clone(&oc_WindowPromptAnchor, value);
+static const OC_Type oc_WindowPromptChoiceRequest = {OC_OBJECT,
+                                                     sizeof(OHAbility_WindowPromptChoiceRequest),
+                                                     fields_WindowPromptChoiceRequest, 8, NULL};
+OHAbility_WindowPromptChoiceRequest *
+OHAbility_WindowPromptChoiceRequest_Clone(const OHAbility_WindowPromptChoiceRequest *value) {
+    return oc_clone(&oc_WindowPromptChoiceRequest, value);
 }
-void OHAbility_WindowPromptAnchor_Clear(OHAbility_WindowPromptAnchor *value) {
-    oc_clear(&oc_WindowPromptAnchor, value);
+void OHAbility_WindowPromptChoiceRequest_Clear(OHAbility_WindowPromptChoiceRequest *value) {
+    oc_clear(&oc_WindowPromptChoiceRequest, value);
 }
-void OHAbility_WindowPromptAnchor_Destroy(OHAbility_WindowPromptAnchor *value) {
-    oc_destroy(&oc_WindowPromptAnchor, value);
+void OHAbility_WindowPromptChoiceRequest_Destroy(OHAbility_WindowPromptChoiceRequest *value) {
+    oc_destroy(&oc_WindowPromptChoiceRequest, value);
 }
-static const OC_Field fields_WindowPromptAppearance[] = {
-    {"background", offsetof(OHAbility_WindowPromptAppearance, background), OC_REQUIRED, &oc_u32},
-    {"foreground", offsetof(OHAbility_WindowPromptAppearance, foreground), OC_REQUIRED, &oc_u32},
-    {"mutedForeground", offsetof(OHAbility_WindowPromptAppearance, muted_foreground), OC_REQUIRED,
-     &oc_u32},
-    {"primary", offsetof(OHAbility_WindowPromptAppearance, primary), OC_REQUIRED, &oc_u32},
-    {"primaryForeground", offsetof(OHAbility_WindowPromptAppearance, primary_foreground),
-     OC_REQUIRED, &oc_u32},
-    {"border", offsetof(OHAbility_WindowPromptAppearance, border), OC_REQUIRED, &oc_u32},
-    {"focus", offsetof(OHAbility_WindowPromptAppearance, focus), OC_REQUIRED, &oc_u32},
+static const OC_Field fields_WindowPromptChoiceResponse[] = {
+    {"index", offsetof(OHAbility_WindowPromptChoiceResponse, index), OC_REQUIRED, &oc_u32},
+    {"checked", offsetof(OHAbility_WindowPromptChoiceResponse, checked), OC_REQUIRED, &oc_bool},
 };
-static const OC_Type oc_WindowPromptAppearance = {
-    OC_OBJECT, sizeof(OHAbility_WindowPromptAppearance), fields_WindowPromptAppearance, 7, NULL};
-OHAbility_WindowPromptAppearance *
-OHAbility_WindowPromptAppearance_Clone(const OHAbility_WindowPromptAppearance *value) {
-    return oc_clone(&oc_WindowPromptAppearance, value);
+static const OC_Type oc_WindowPromptChoiceResponse = {OC_OBJECT,
+                                                      sizeof(OHAbility_WindowPromptChoiceResponse),
+                                                      fields_WindowPromptChoiceResponse, 2, NULL};
+OHAbility_WindowPromptChoiceResponse *
+OHAbility_WindowPromptChoiceResponse_Clone(const OHAbility_WindowPromptChoiceResponse *value) {
+    return oc_clone(&oc_WindowPromptChoiceResponse, value);
 }
-void OHAbility_WindowPromptAppearance_Clear(OHAbility_WindowPromptAppearance *value) {
-    oc_clear(&oc_WindowPromptAppearance, value);
+void OHAbility_WindowPromptChoiceResponse_Clear(OHAbility_WindowPromptChoiceResponse *value) {
+    oc_clear(&oc_WindowPromptChoiceResponse, value);
 }
-void OHAbility_WindowPromptAppearance_Destroy(OHAbility_WindowPromptAppearance *value) {
-    oc_destroy(&oc_WindowPromptAppearance, value);
+void OHAbility_WindowPromptChoiceResponse_Destroy(OHAbility_WindowPromptChoiceResponse *value) {
+    oc_destroy(&oc_WindowPromptChoiceResponse, value);
 }
 static const OC_Field fields_WindowPromptRequest[] = {
     {"windowId", offsetof(OHAbility_WindowPromptRequest, window_id), OC_REQUIRED, &oc_i64},
     {"message", offsetof(OHAbility_WindowPromptRequest, message), OC_REQUIRED, &oc_string},
     {"detail", offsetof(OHAbility_WindowPromptRequest, detail),
      offsetof(OHAbility_WindowPromptRequest, has_detail), &oc_string},
-    {"level", offsetof(OHAbility_WindowPromptRequest, level), OC_REQUIRED, &oc_u32},
     {"buttons", offsetof(OHAbility_WindowPromptRequest, buttons), OC_REQUIRED, &oc_strings},
     {"cancelIndex", offsetof(OHAbility_WindowPromptRequest, cancel_index),
      offsetof(OHAbility_WindowPromptRequest, has_cancel_index), &oc_u32},
-    {"anchor", offsetof(OHAbility_WindowPromptRequest, anchor),
-     offsetof(OHAbility_WindowPromptRequest, has_anchor), &oc_WindowPromptAnchor},
-    {"appearance", offsetof(OHAbility_WindowPromptRequest, appearance),
-     offsetof(OHAbility_WindowPromptRequest, has_appearance), &oc_WindowPromptAppearance},
+    {"cancelOnTouchOutside", offsetof(OHAbility_WindowPromptRequest, cancel_on_touch_outside),
+     OC_REQUIRED, &oc_bool},
 };
 static const OC_Type oc_WindowPromptRequest = {OC_OBJECT, sizeof(OHAbility_WindowPromptRequest),
-                                               fields_WindowPromptRequest, 8, NULL};
+                                               fields_WindowPromptRequest, 6, NULL};
 OHAbility_WindowPromptRequest *
 OHAbility_WindowPromptRequest_Clone(const OHAbility_WindowPromptRequest *value) {
     return oc_clone(&oc_WindowPromptRequest, value);
@@ -774,6 +777,16 @@ typedef struct {
 static void completed_WindowCreateResponse(int status, const void *value, const char *error,
                                            void *data) {
     Completion_WindowCreateResponse *ctx = data;
+    ctx->fn(status, value, error, ctx->data);
+    free(ctx);
+}
+typedef struct {
+    OHAbility_WindowPromptChoiceResponse_Completion fn;
+    void *data;
+} Completion_WindowPromptChoiceResponse;
+static void completed_WindowPromptChoiceResponse(int status, const void *value, const char *error,
+                                                 void *data) {
+    Completion_WindowPromptChoiceResponse *ctx = data;
     ctx->fn(status, value, error, ctx->data);
     free(ctx);
 }
@@ -1664,6 +1677,34 @@ napi_value OHAbility_Window_ShowPromptPromise(napi_env env,
                                               const OHAbility_WindowPromptRequest *request,
                                               const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_ShowPrompt, &oc_WindowPromptRequest, request, options, 300000);
+}
+static const OHAbility_BridgeMethod method_ShowPromptChoice = {"ohos.window", "show-prompt-choice",
+                                                               "ohos.window.PromptChoiceRequest",
+                                                               "ohos.window.PromptChoiceResponse"};
+int OHAbility_Window_ShowPromptChoice(const OHAbility_WindowPromptChoiceRequest *request,
+                                      const OHAbility_CallOptions *options,
+                                      OHAbility_WindowPromptChoiceResponse_Completion completion,
+                                      void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WindowPromptChoiceResponse *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_ShowPromptChoice, &oc_WindowPromptChoiceRequest,
+                          &oc_WindowPromptChoiceResponse, request, options,
+                          completed_WindowPromptChoiceResponse, ctx, 300000);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Window_ShowPromptChoicePromise(napi_env env,
+                                         const OHAbility_WindowPromptChoiceRequest *request,
+                                         const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_ShowPromptChoice, &oc_WindowPromptChoiceRequest, request,
+                      options, 300000);
 }
 static int reply_MoveRequested(const OHAbility_WindowMoveResponse *response, void *context) {
     return oc_reply(response, context);

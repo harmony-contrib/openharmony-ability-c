@@ -15,6 +15,8 @@ typedef struct OHAbility_WebviewCallbackOptions OHAbility_WebviewCallbackOptions
 typedef struct OHAbility_WebviewCaptureResponse OHAbility_WebviewCaptureResponse;
 typedef struct OHAbility_WebviewControllerEvent OHAbility_WebviewControllerEvent;
 typedef struct OHAbility_WebviewControllerRequest OHAbility_WebviewControllerRequest;
+typedef struct OHAbility_WebviewCookie OHAbility_WebviewCookie;
+typedef struct OHAbility_WebviewCookiesResponse OHAbility_WebviewCookiesResponse;
 typedef struct OHAbility_WebviewCreateRequest OHAbility_WebviewCreateRequest;
 typedef struct OHAbility_WebviewCreateResponse OHAbility_WebviewCreateResponse;
 typedef struct OHAbility_WebviewDocumentOptionsRequest OHAbility_WebviewDocumentOptionsRequest;
@@ -40,6 +42,7 @@ typedef struct OHAbility_WebviewPickColorResponse OHAbility_WebviewPickColorResp
 typedef struct OHAbility_WebviewPrintRequest OHAbility_WebviewPrintRequest;
 typedef struct OHAbility_WebviewPrintResponse OHAbility_WebviewPrintResponse;
 typedef struct OHAbility_WebviewPrintStateEvent OHAbility_WebviewPrintStateEvent;
+typedef struct OHAbility_WebviewRegion OHAbility_WebviewRegion;
 typedef struct OHAbility_WebviewRegisterHttpsInterceptRequest
     OHAbility_WebviewRegisterHttpsInterceptRequest;
 typedef struct OHAbility_WebviewSchemeDeclaration OHAbility_WebviewSchemeDeclaration;
@@ -52,6 +55,11 @@ typedef struct OHAbility_WebviewStringResponse OHAbility_WebviewStringResponse;
 typedef struct OHAbility_WebviewStyle OHAbility_WebviewStyle;
 typedef struct OHAbility_WebviewTitleChangeEvent OHAbility_WebviewTitleChangeEvent;
 typedef struct OHAbility_WebviewUserAgentRequest OHAbility_WebviewUserAgentRequest;
+typedef struct OHAbility_WebviewViewportRequest OHAbility_WebviewViewportRequest;
+typedef struct {
+    const OHAbility_WebviewCookie *data;
+    size_t length;
+} OHAbility_WebviewCookieList;
 typedef struct {
     const OHAbility_WebviewInitializationScript *data;
     size_t length;
@@ -60,6 +68,10 @@ typedef struct {
     const OHAbility_WebviewSchemeDeclaration *data;
     size_t length;
 } OHAbility_WebviewSchemeDeclarationList;
+typedef struct {
+    const OHAbility_WebviewRegion *data;
+    size_t length;
+} OHAbility_WebviewRegionList;
 struct OHAbility_NativeWebviewControllerEvent {
     const char *id;
     uint32_t target_id;
@@ -134,6 +146,20 @@ struct OHAbility_WebviewControllerRequest {
     double width;
     bool has_height;
     double height;
+};
+struct OHAbility_WebviewCookie {
+    const char *name;
+    const char *value;
+    const char *domain;
+    const char *path;
+    bool secure;
+    bool http_only;
+    const char *same_site;
+    bool has_expires;
+    double expires;
+};
+struct OHAbility_WebviewCookiesResponse {
+    OHAbility_WebviewCookieList cookies;
 };
 struct OHAbility_WebviewCreateResponse {
     const char *id;
@@ -260,6 +286,12 @@ struct OHAbility_WebviewPrintStateEvent {
     bool has_error;
     const char *error;
 };
+struct OHAbility_WebviewRegion {
+    double x;
+    double y;
+    double width;
+    double height;
+};
 struct OHAbility_WebviewRegisterHttpsInterceptRequest {
     const char *id;
     OHAbility_StringList protocols;
@@ -360,6 +392,12 @@ struct OHAbility_WebviewPrintRequest {
     bool has_pdf_config;
     OHAbility_WebviewPdfConfig pdf_config;
 };
+struct OHAbility_WebviewViewportRequest {
+    const char *id;
+    OHAbility_WebviewRegion frame;
+    OHAbility_WebviewRegion clip;
+    OHAbility_WebviewRegionList input_regions;
+};
 struct OHAbility_WebviewNativeCreateRequest {
     uint32_t target_id;
     OHAbility_WebviewCreateRequest webview;
@@ -401,6 +439,13 @@ OHAbility_WebviewControllerRequest *
 OHAbility_WebviewControllerRequest_Clone(const OHAbility_WebviewControllerRequest *value);
 void OHAbility_WebviewControllerRequest_Clear(OHAbility_WebviewControllerRequest *value);
 void OHAbility_WebviewControllerRequest_Destroy(OHAbility_WebviewControllerRequest *value);
+OHAbility_WebviewCookie *OHAbility_WebviewCookie_Clone(const OHAbility_WebviewCookie *value);
+void OHAbility_WebviewCookie_Clear(OHAbility_WebviewCookie *value);
+void OHAbility_WebviewCookie_Destroy(OHAbility_WebviewCookie *value);
+OHAbility_WebviewCookiesResponse *
+OHAbility_WebviewCookiesResponse_Clone(const OHAbility_WebviewCookiesResponse *value);
+void OHAbility_WebviewCookiesResponse_Clear(OHAbility_WebviewCookiesResponse *value);
+void OHAbility_WebviewCookiesResponse_Destroy(OHAbility_WebviewCookiesResponse *value);
 OHAbility_WebviewCreateRequest *
 OHAbility_WebviewCreateRequest_Clone(const OHAbility_WebviewCreateRequest *value);
 void OHAbility_WebviewCreateRequest_Clear(OHAbility_WebviewCreateRequest *value);
@@ -505,6 +550,9 @@ OHAbility_WebviewPrintStateEvent *
 OHAbility_WebviewPrintStateEvent_Clone(const OHAbility_WebviewPrintStateEvent *value);
 void OHAbility_WebviewPrintStateEvent_Clear(OHAbility_WebviewPrintStateEvent *value);
 void OHAbility_WebviewPrintStateEvent_Destroy(OHAbility_WebviewPrintStateEvent *value);
+OHAbility_WebviewRegion *OHAbility_WebviewRegion_Clone(const OHAbility_WebviewRegion *value);
+void OHAbility_WebviewRegion_Clear(OHAbility_WebviewRegion *value);
+void OHAbility_WebviewRegion_Destroy(OHAbility_WebviewRegion *value);
 OHAbility_WebviewRegisterHttpsInterceptRequest *
 OHAbility_WebviewRegisterHttpsInterceptRequest_Clone(
     const OHAbility_WebviewRegisterHttpsInterceptRequest *value);
@@ -551,6 +599,10 @@ OHAbility_WebviewUserAgentRequest *
 OHAbility_WebviewUserAgentRequest_Clone(const OHAbility_WebviewUserAgentRequest *value);
 void OHAbility_WebviewUserAgentRequest_Clear(OHAbility_WebviewUserAgentRequest *value);
 void OHAbility_WebviewUserAgentRequest_Destroy(OHAbility_WebviewUserAgentRequest *value);
+OHAbility_WebviewViewportRequest *
+OHAbility_WebviewViewportRequest_Clone(const OHAbility_WebviewViewportRequest *value);
+void OHAbility_WebviewViewportRequest_Clear(OHAbility_WebviewViewportRequest *value);
+void OHAbility_WebviewViewportRequest_Destroy(OHAbility_WebviewViewportRequest *value);
 typedef void (*OHAbility_WebviewAcknowledgement_Completion)(
     int status, const OHAbility_WebviewAcknowledgement *response, const char *error,
     void *userdata);
@@ -559,6 +611,9 @@ typedef void (*OHAbility_WebviewBooleanResponse_Completion)(
     void *userdata);
 typedef void (*OHAbility_WebviewCaptureResponse_Completion)(
     int status, const OHAbility_WebviewCaptureResponse *response, const char *error,
+    void *userdata);
+typedef void (*OHAbility_WebviewCookiesResponse_Completion)(
+    int status, const OHAbility_WebviewCookiesResponse *response, const char *error,
     void *userdata);
 typedef void (*OHAbility_WebviewCreateResponse_Completion)(
     int status, const OHAbility_WebviewCreateResponse *response, const char *error, void *userdata);
@@ -604,6 +659,13 @@ napi_value
 OHAbility_Webview_ClearAllBrowsingDataPromise(napi_env env,
                                               const OHAbility_WebviewControllerRequest *request,
                                               const OHAbility_CallOptions *options);
+int OHAbility_Webview_ClearCookies(const OHAbility_WebviewControllerRequest *request,
+                                   const OHAbility_CallOptions *options,
+                                   OHAbility_WebviewAcknowledgement_Completion completion,
+                                   void *userdata);
+napi_value OHAbility_Webview_ClearCookiesPromise(napi_env env,
+                                                 const OHAbility_WebviewControllerRequest *request,
+                                                 const OHAbility_CallOptions *options);
 int OHAbility_Webview_ConfigureNative(const OHAbility_NativeWebviewSettings *request,
                                       const OHAbility_CallOptions *options,
                                       OHAbility_WebviewAcknowledgement_Completion completion,
@@ -611,6 +673,14 @@ int OHAbility_Webview_ConfigureNative(const OHAbility_NativeWebviewSettings *req
 napi_value OHAbility_Webview_ConfigureNativePromise(napi_env env,
                                                     const OHAbility_NativeWebviewSettings *request,
                                                     const OHAbility_CallOptions *options);
+int OHAbility_Webview_CookiesDetails(const OHAbility_WebviewControllerRequest *request,
+                                     const OHAbility_CallOptions *options,
+                                     OHAbility_WebviewCookiesResponse_Completion completion,
+                                     void *userdata);
+napi_value
+OHAbility_Webview_CookiesDetailsPromise(napi_env env,
+                                        const OHAbility_WebviewControllerRequest *request,
+                                        const OHAbility_CallOptions *options);
 int OHAbility_Webview_CookiesWithUrl(const OHAbility_WebviewControllerRequest *request,
                                      const OHAbility_CallOptions *options,
                                      OHAbility_WebviewStringResponse_Completion completion,
@@ -750,6 +820,13 @@ int OHAbility_Webview_SetUserAgent(const OHAbility_WebviewUserAgentRequest *requ
 napi_value OHAbility_Webview_SetUserAgentPromise(napi_env env,
                                                  const OHAbility_WebviewUserAgentRequest *request,
                                                  const OHAbility_CallOptions *options);
+int OHAbility_Webview_SetViewport(const OHAbility_WebviewViewportRequest *request,
+                                  const OHAbility_CallOptions *options,
+                                  OHAbility_WebviewAcknowledgement_Completion completion,
+                                  void *userdata);
+napi_value OHAbility_Webview_SetViewportPromise(napi_env env,
+                                                const OHAbility_WebviewViewportRequest *request,
+                                                const OHAbility_CallOptions *options);
 int OHAbility_Webview_SetVisible(const OHAbility_WebviewControllerRequest *request,
                                  const OHAbility_CallOptions *options,
                                  OHAbility_WebviewAcknowledgement_Completion completion,
