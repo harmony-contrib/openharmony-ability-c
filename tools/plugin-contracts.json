@@ -2692,6 +2692,42 @@
           }
         ]
       },
+      "PreventSleepRequest": {
+        "fields": [
+          {
+            "name": "reason",
+            "js_name": "reason",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "PreventSleepResponse": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "ReleaseSleepRequest": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "ReleaseSleepResponse": {
+        "fields": [
+          {
+            "name": "accepted",
+            "js_name": "accepted",
+            "rust_type": "bool"
+          }
+        ]
+      },
       "SystemStateChangedEvent": {
         "fields": [
           {
@@ -2726,6 +2762,10 @@
       "GetDisplaysResponse": "ohos.system-state.GetDisplaysResponse",
       "GetThermalLevelRequest": "ohos.system-state.GetThermalLevelRequest",
       "GetThermalLevelResponse": "ohos.system-state.GetThermalLevelResponse",
+      "PreventSleepRequest": "ohos.system-state.PreventSleepRequest",
+      "PreventSleepResponse": "ohos.system-state.PreventSleepResponse",
+      "ReleaseSleepRequest": "ohos.system-state.ReleaseSleepRequest",
+      "ReleaseSleepResponse": "ohos.system-state.ReleaseSleepResponse",
       "SystemStateChangedEvent": "ohos.system-state.ChangedEvent"
     },
     "calls": [
@@ -2736,6 +2776,24 @@
           "SystemStateBridgePlugin",
           "GetThermalLevelRequest",
           "GetThermalLevelResponse"
+        ]
+      },
+      {
+        "method": "call_async",
+        "action": "prevent-sleep",
+        "types": [
+          "SystemStateBridgePlugin",
+          "PreventSleepRequest",
+          "PreventSleepResponse"
+        ]
+      },
+      {
+        "method": "call_async",
+        "action": "release-sleep",
+        "types": [
+          "SystemStateBridgePlugin",
+          "ReleaseSleepRequest",
+          "ReleaseSleepResponse"
         ]
       },
       {
@@ -2789,6 +2847,18 @@
         "action": "get-thermal-level",
         "request": "GetThermalLevelRequest",
         "response": "GetThermalLevelResponse",
+        "timeout_ms": 0
+      },
+      {
+        "action": "prevent-sleep",
+        "request": "PreventSleepRequest",
+        "response": "PreventSleepResponse",
+        "timeout_ms": 0
+      },
+      {
+        "action": "release-sleep",
+        "request": "ReleaseSleepRequest",
+        "response": "ReleaseSleepResponse",
         "timeout_ms": 0
       }
     ],

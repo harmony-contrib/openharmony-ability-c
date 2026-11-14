@@ -200,6 +200,8 @@ ID: `ohos.system-state`. Execution: `AsyncBridge`. Header: `oh_ability_system_st
 | `get-bundle-code-dir` | `OHAbility_GetBundleCodeDirRequest` | `OHAbility_GetBundleCodeDirResponse` | host default |
 | `get-displays` | `OHAbility_GetDisplaysRequest` | `OHAbility_GetDisplaysResponse` | host default |
 | `get-thermal-level` | `OHAbility_GetThermalLevelRequest` | `OHAbility_GetThermalLevelResponse` | host default |
+| `prevent-sleep` | `OHAbility_PreventSleepRequest` | `OHAbility_PreventSleepResponse` | host default |
+| `release-sleep` | `OHAbility_ReleaseSleepRequest` | `OHAbility_ReleaseSleepResponse` | host default |
 
 | Reverse event | Native request | Native response |
 |---|---|---|

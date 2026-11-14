@@ -15,6 +15,10 @@ typedef struct OHAbility_GetDisplaysRequest OHAbility_GetDisplaysRequest;
 typedef struct OHAbility_GetDisplaysResponse OHAbility_GetDisplaysResponse;
 typedef struct OHAbility_GetThermalLevelRequest OHAbility_GetThermalLevelRequest;
 typedef struct OHAbility_GetThermalLevelResponse OHAbility_GetThermalLevelResponse;
+typedef struct OHAbility_PreventSleepRequest OHAbility_PreventSleepRequest;
+typedef struct OHAbility_PreventSleepResponse OHAbility_PreventSleepResponse;
+typedef struct OHAbility_ReleaseSleepRequest OHAbility_ReleaseSleepRequest;
+typedef struct OHAbility_ReleaseSleepResponse OHAbility_ReleaseSleepResponse;
 typedef struct OHAbility_SystemStateChangedEvent OHAbility_SystemStateChangedEvent;
 typedef struct {
     const OHAbility_DisplaySnapshot *data;
@@ -46,6 +50,18 @@ struct OHAbility_GetThermalLevelRequest {
 };
 struct OHAbility_GetThermalLevelResponse {
     int32_t level;
+};
+struct OHAbility_PreventSleepRequest {
+    const char *reason;
+};
+struct OHAbility_PreventSleepResponse {
+    const char *id;
+};
+struct OHAbility_ReleaseSleepRequest {
+    const char *id;
+};
+struct OHAbility_ReleaseSleepResponse {
+    bool accepted;
 };
 struct OHAbility_DisplaySnapshot {
     int64_t id;
@@ -108,6 +124,22 @@ OHAbility_GetThermalLevelResponse *
 OHAbility_GetThermalLevelResponse_Clone(const OHAbility_GetThermalLevelResponse *value);
 void OHAbility_GetThermalLevelResponse_Clear(OHAbility_GetThermalLevelResponse *value);
 void OHAbility_GetThermalLevelResponse_Destroy(OHAbility_GetThermalLevelResponse *value);
+OHAbility_PreventSleepRequest *
+OHAbility_PreventSleepRequest_Clone(const OHAbility_PreventSleepRequest *value);
+void OHAbility_PreventSleepRequest_Clear(OHAbility_PreventSleepRequest *value);
+void OHAbility_PreventSleepRequest_Destroy(OHAbility_PreventSleepRequest *value);
+OHAbility_PreventSleepResponse *
+OHAbility_PreventSleepResponse_Clone(const OHAbility_PreventSleepResponse *value);
+void OHAbility_PreventSleepResponse_Clear(OHAbility_PreventSleepResponse *value);
+void OHAbility_PreventSleepResponse_Destroy(OHAbility_PreventSleepResponse *value);
+OHAbility_ReleaseSleepRequest *
+OHAbility_ReleaseSleepRequest_Clone(const OHAbility_ReleaseSleepRequest *value);
+void OHAbility_ReleaseSleepRequest_Clear(OHAbility_ReleaseSleepRequest *value);
+void OHAbility_ReleaseSleepRequest_Destroy(OHAbility_ReleaseSleepRequest *value);
+OHAbility_ReleaseSleepResponse *
+OHAbility_ReleaseSleepResponse_Clone(const OHAbility_ReleaseSleepResponse *value);
+void OHAbility_ReleaseSleepResponse_Clear(OHAbility_ReleaseSleepResponse *value);
+void OHAbility_ReleaseSleepResponse_Destroy(OHAbility_ReleaseSleepResponse *value);
 OHAbility_SystemStateChangedEvent *
 OHAbility_SystemStateChangedEvent_Clone(const OHAbility_SystemStateChangedEvent *value);
 void OHAbility_SystemStateChangedEvent_Clear(OHAbility_SystemStateChangedEvent *value);
@@ -123,6 +155,10 @@ typedef void (*OHAbility_GetDisplaysResponse_Completion)(
 typedef void (*OHAbility_GetThermalLevelResponse_Completion)(
     int status, const OHAbility_GetThermalLevelResponse *response, const char *error,
     void *userdata);
+typedef void (*OHAbility_PreventSleepResponse_Completion)(
+    int status, const OHAbility_PreventSleepResponse *response, const char *error, void *userdata);
+typedef void (*OHAbility_ReleaseSleepResponse_Completion)(
+    int status, const OHAbility_ReleaseSleepResponse *response, const char *error, void *userdata);
 int OHAbility_SystemState_GetAvailableArea(const OHAbility_GetAvailableAreaRequest *request,
                                            const OHAbility_CallOptions *options,
                                            OHAbility_GetAvailableAreaResponse_Completion completion,
@@ -154,6 +190,20 @@ napi_value
 OHAbility_SystemState_GetThermalLevelPromise(napi_env env,
                                              const OHAbility_GetThermalLevelRequest *request,
                                              const OHAbility_CallOptions *options);
+int OHAbility_SystemState_PreventSleep(const OHAbility_PreventSleepRequest *request,
+                                       const OHAbility_CallOptions *options,
+                                       OHAbility_PreventSleepResponse_Completion completion,
+                                       void *userdata);
+napi_value OHAbility_SystemState_PreventSleepPromise(napi_env env,
+                                                     const OHAbility_PreventSleepRequest *request,
+                                                     const OHAbility_CallOptions *options);
+int OHAbility_SystemState_ReleaseSleep(const OHAbility_ReleaseSleepRequest *request,
+                                       const OHAbility_CallOptions *options,
+                                       OHAbility_ReleaseSleepResponse_Completion completion,
+                                       void *userdata);
+napi_value OHAbility_SystemState_ReleaseSleepPromise(napi_env env,
+                                                     const OHAbility_ReleaseSleepRequest *request,
+                                                     const OHAbility_CallOptions *options);
 /* Handlers run synchronously on the N-API main thread. Reply exactly once before returning.
  * Request/reply context are borrowed until return; Clone a request to retain native data.
  * NULL handlers use conservative defaults (downloads/new windows denied, navigation allowed). */

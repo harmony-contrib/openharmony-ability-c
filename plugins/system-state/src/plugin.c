@@ -13,6 +13,10 @@ static const OC_Type oc_GetDisplaysRequest;
 static const OC_Type oc_GetDisplaysResponse;
 static const OC_Type oc_GetThermalLevelRequest;
 static const OC_Type oc_GetThermalLevelResponse;
+static const OC_Type oc_PreventSleepRequest;
+static const OC_Type oc_PreventSleepResponse;
+static const OC_Type oc_ReleaseSleepRequest;
+static const OC_Type oc_ReleaseSleepResponse;
 static const OC_Type oc_SystemStateChangedEvent;
 static const OC_Type oc_list_VecDisplaySnapshot = {OC_LIST, sizeof(OHAbility_DisplaySnapshotList),
                                                    NULL, 0, &oc_DisplaySnapshot};
@@ -166,6 +170,66 @@ void OHAbility_GetThermalLevelResponse_Clear(OHAbility_GetThermalLevelResponse *
 void OHAbility_GetThermalLevelResponse_Destroy(OHAbility_GetThermalLevelResponse *value) {
     oc_destroy(&oc_GetThermalLevelResponse, value);
 }
+static const OC_Field fields_PreventSleepRequest[] = {
+    {"reason", offsetof(OHAbility_PreventSleepRequest, reason), OC_REQUIRED, &oc_string},
+};
+static const OC_Type oc_PreventSleepRequest = {OC_OBJECT, sizeof(OHAbility_PreventSleepRequest),
+                                               fields_PreventSleepRequest, 1, NULL};
+OHAbility_PreventSleepRequest *
+OHAbility_PreventSleepRequest_Clone(const OHAbility_PreventSleepRequest *value) {
+    return oc_clone(&oc_PreventSleepRequest, value);
+}
+void OHAbility_PreventSleepRequest_Clear(OHAbility_PreventSleepRequest *value) {
+    oc_clear(&oc_PreventSleepRequest, value);
+}
+void OHAbility_PreventSleepRequest_Destroy(OHAbility_PreventSleepRequest *value) {
+    oc_destroy(&oc_PreventSleepRequest, value);
+}
+static const OC_Field fields_PreventSleepResponse[] = {
+    {"id", offsetof(OHAbility_PreventSleepResponse, id), OC_REQUIRED, &oc_string},
+};
+static const OC_Type oc_PreventSleepResponse = {OC_OBJECT, sizeof(OHAbility_PreventSleepResponse),
+                                                fields_PreventSleepResponse, 1, NULL};
+OHAbility_PreventSleepResponse *
+OHAbility_PreventSleepResponse_Clone(const OHAbility_PreventSleepResponse *value) {
+    return oc_clone(&oc_PreventSleepResponse, value);
+}
+void OHAbility_PreventSleepResponse_Clear(OHAbility_PreventSleepResponse *value) {
+    oc_clear(&oc_PreventSleepResponse, value);
+}
+void OHAbility_PreventSleepResponse_Destroy(OHAbility_PreventSleepResponse *value) {
+    oc_destroy(&oc_PreventSleepResponse, value);
+}
+static const OC_Field fields_ReleaseSleepRequest[] = {
+    {"id", offsetof(OHAbility_ReleaseSleepRequest, id), OC_REQUIRED, &oc_string},
+};
+static const OC_Type oc_ReleaseSleepRequest = {OC_OBJECT, sizeof(OHAbility_ReleaseSleepRequest),
+                                               fields_ReleaseSleepRequest, 1, NULL};
+OHAbility_ReleaseSleepRequest *
+OHAbility_ReleaseSleepRequest_Clone(const OHAbility_ReleaseSleepRequest *value) {
+    return oc_clone(&oc_ReleaseSleepRequest, value);
+}
+void OHAbility_ReleaseSleepRequest_Clear(OHAbility_ReleaseSleepRequest *value) {
+    oc_clear(&oc_ReleaseSleepRequest, value);
+}
+void OHAbility_ReleaseSleepRequest_Destroy(OHAbility_ReleaseSleepRequest *value) {
+    oc_destroy(&oc_ReleaseSleepRequest, value);
+}
+static const OC_Field fields_ReleaseSleepResponse[] = {
+    {"accepted", offsetof(OHAbility_ReleaseSleepResponse, accepted), OC_REQUIRED, &oc_bool},
+};
+static const OC_Type oc_ReleaseSleepResponse = {OC_OBJECT, sizeof(OHAbility_ReleaseSleepResponse),
+                                                fields_ReleaseSleepResponse, 1, NULL};
+OHAbility_ReleaseSleepResponse *
+OHAbility_ReleaseSleepResponse_Clone(const OHAbility_ReleaseSleepResponse *value) {
+    return oc_clone(&oc_ReleaseSleepResponse, value);
+}
+void OHAbility_ReleaseSleepResponse_Clear(OHAbility_ReleaseSleepResponse *value) {
+    oc_clear(&oc_ReleaseSleepResponse, value);
+}
+void OHAbility_ReleaseSleepResponse_Destroy(OHAbility_ReleaseSleepResponse *value) {
+    oc_destroy(&oc_ReleaseSleepResponse, value);
+}
 static const OC_Field fields_SystemStateChangedEvent[] = {
     {"kind", offsetof(OHAbility_SystemStateChangedEvent, kind), OC_REQUIRED, &oc_string},
     {"thermalLevel", offsetof(OHAbility_SystemStateChangedEvent, thermal_level),
@@ -224,6 +288,26 @@ typedef struct {
 static void completed_GetThermalLevelResponse(int status, const void *value, const char *error,
                                               void *data) {
     Completion_GetThermalLevelResponse *ctx = data;
+    ctx->fn(status, value, error, ctx->data);
+    free(ctx);
+}
+typedef struct {
+    OHAbility_PreventSleepResponse_Completion fn;
+    void *data;
+} Completion_PreventSleepResponse;
+static void completed_PreventSleepResponse(int status, const void *value, const char *error,
+                                           void *data) {
+    Completion_PreventSleepResponse *ctx = data;
+    ctx->fn(status, value, error, ctx->data);
+    free(ctx);
+}
+typedef struct {
+    OHAbility_ReleaseSleepResponse_Completion fn;
+    void *data;
+} Completion_ReleaseSleepResponse;
+static void completed_ReleaseSleepResponse(int status, const void *value, const char *error,
+                                           void *data) {
+    Completion_ReleaseSleepResponse *ctx = data;
     ctx->fn(status, value, error, ctx->data);
     free(ctx);
 }
@@ -335,6 +419,56 @@ OHAbility_SystemState_GetThermalLevelPromise(napi_env env,
                                              const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_GetThermalLevel, &oc_GetThermalLevelRequest, request, options,
                       0);
+}
+static const OHAbility_BridgeMethod method_PreventSleep = {
+    "ohos.system-state", "prevent-sleep", "ohos.system-state.PreventSleepRequest",
+    "ohos.system-state.PreventSleepResponse"};
+int OHAbility_SystemState_PreventSleep(const OHAbility_PreventSleepRequest *request,
+                                       const OHAbility_CallOptions *options,
+                                       OHAbility_PreventSleepResponse_Completion completion,
+                                       void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_PreventSleepResponse *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_PreventSleep, &oc_PreventSleepRequest, &oc_PreventSleepResponse,
+                          request, options, completed_PreventSleepResponse, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_SystemState_PreventSleepPromise(napi_env env,
+                                                     const OHAbility_PreventSleepRequest *request,
+                                                     const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_PreventSleep, &oc_PreventSleepRequest, request, options, 0);
+}
+static const OHAbility_BridgeMethod method_ReleaseSleep = {
+    "ohos.system-state", "release-sleep", "ohos.system-state.ReleaseSleepRequest",
+    "ohos.system-state.ReleaseSleepResponse"};
+int OHAbility_SystemState_ReleaseSleep(const OHAbility_ReleaseSleepRequest *request,
+                                       const OHAbility_CallOptions *options,
+                                       OHAbility_ReleaseSleepResponse_Completion completion,
+                                       void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_ReleaseSleepResponse *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_ReleaseSleep, &oc_ReleaseSleepRequest, &oc_ReleaseSleepResponse,
+                          request, options, completed_ReleaseSleepResponse, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_SystemState_ReleaseSleepPromise(napi_env env,
+                                                     const OHAbility_ReleaseSleepRequest *request,
+                                                     const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_ReleaseSleep, &oc_ReleaseSleepRequest, request, options, 0);
 }
 static int reply_StateChanged(const bool *response, void *context) {
     return oc_reply(response, context);
