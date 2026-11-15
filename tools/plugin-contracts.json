@@ -4076,6 +4076,54 @@
           }
         ]
       },
+      "WebviewPointerEvent": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          },
+          {
+            "name": "native_tag",
+            "js_name": "nativeTag",
+            "rust_type": "String"
+          },
+          {
+            "name": "x",
+            "js_name": "x",
+            "rust_type": "f64"
+          },
+          {
+            "name": "y",
+            "js_name": "y",
+            "rust_type": "f64"
+          },
+          {
+            "name": "button",
+            "js_name": "button",
+            "rust_type": "i32"
+          },
+          {
+            "name": "modifiers",
+            "js_name": "modifiers",
+            "rust_type": "u32"
+          }
+        ]
+      },
+      "WebviewPointerEventsRequest": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          },
+          {
+            "name": "enabled",
+            "js_name": "enabled",
+            "rust_type": "bool"
+          }
+        ]
+      },
       "WebviewPrintRequest": {
         "fields": [
           {
@@ -4383,6 +4431,8 @@
       "WebviewNewWindowResponse": "ohos.webview.NewWindowResponse",
       "WebviewPageEvent": "ohos.webview.PageEvent",
       "WebviewPickColorResponse": "ohos.webview.PickColorResponse",
+      "WebviewPointerEvent": "ohos.webview.PointerEvent",
+      "WebviewPointerEventsRequest": "ohos.webview.PointerEventsRequest",
       "WebviewPrintRequest": "ohos.webview.PrintRequest",
       "WebviewPrintResponse": "ohos.webview.PrintResponse",
       "WebviewPrintStateEvent": "ohos.webview.PrintStateEvent",
@@ -4524,6 +4574,14 @@
         "method": "acknowledge",
         "action": "reload",
         "types": []
+      },
+      {
+        "method": "call",
+        "action": "set-pointer-events",
+        "types": [
+          "WebviewPointerEventsRequest",
+          "WebviewAcknowledgement"
+        ]
       },
       {
         "method": "acknowledge",
@@ -4877,6 +4935,12 @@
         "timeout_ms": 0
       },
       {
+        "action": "set-pointer-events",
+        "request": "WebviewPointerEventsRequest",
+        "response": "WebviewAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
         "action": "set-user-agent",
         "request": "WebviewUserAgentRequest",
         "response": "WebviewAcknowledgement",
@@ -4994,6 +5058,11 @@
       {
         "event": "drag-drop",
         "request": "WebviewDropEvent",
+        "response": "WebviewEventAcknowledgement"
+      },
+      {
+        "event": "pointer-down",
+        "request": "WebviewPointerEvent",
         "response": "WebviewEventAcknowledgement"
       },
       {

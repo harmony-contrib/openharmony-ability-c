@@ -39,6 +39,8 @@ static const OC_Type oc_WebviewNewWindowResponse;
 static const OC_Type oc_WebviewPageEvent;
 static const OC_Type oc_WebviewPdfConfig;
 static const OC_Type oc_WebviewPickColorResponse;
+static const OC_Type oc_WebviewPointerEvent;
+static const OC_Type oc_WebviewPointerEventsRequest;
 static const OC_Type oc_WebviewPrintRequest;
 static const OC_Type oc_WebviewPrintResponse;
 static const OC_Type oc_WebviewPrintStateEvent;
@@ -779,6 +781,43 @@ void OHAbility_WebviewPickColorResponse_Clear(OHAbility_WebviewPickColorResponse
 }
 void OHAbility_WebviewPickColorResponse_Destroy(OHAbility_WebviewPickColorResponse *value) {
     oc_destroy(&oc_WebviewPickColorResponse, value);
+}
+static const OC_Field fields_WebviewPointerEvent[] = {
+    {"id", offsetof(OHAbility_WebviewPointerEvent, id), OC_REQUIRED, &oc_string},
+    {"nativeTag", offsetof(OHAbility_WebviewPointerEvent, native_tag), OC_REQUIRED, &oc_string},
+    {"x", offsetof(OHAbility_WebviewPointerEvent, x), OC_REQUIRED, &oc_f64},
+    {"y", offsetof(OHAbility_WebviewPointerEvent, y), OC_REQUIRED, &oc_f64},
+    {"button", offsetof(OHAbility_WebviewPointerEvent, button), OC_REQUIRED, &oc_i32},
+    {"modifiers", offsetof(OHAbility_WebviewPointerEvent, modifiers), OC_REQUIRED, &oc_u32},
+};
+static const OC_Type oc_WebviewPointerEvent = {OC_OBJECT, sizeof(OHAbility_WebviewPointerEvent),
+                                               fields_WebviewPointerEvent, 6, NULL};
+OHAbility_WebviewPointerEvent *
+OHAbility_WebviewPointerEvent_Clone(const OHAbility_WebviewPointerEvent *value) {
+    return oc_clone(&oc_WebviewPointerEvent, value);
+}
+void OHAbility_WebviewPointerEvent_Clear(OHAbility_WebviewPointerEvent *value) {
+    oc_clear(&oc_WebviewPointerEvent, value);
+}
+void OHAbility_WebviewPointerEvent_Destroy(OHAbility_WebviewPointerEvent *value) {
+    oc_destroy(&oc_WebviewPointerEvent, value);
+}
+static const OC_Field fields_WebviewPointerEventsRequest[] = {
+    {"id", offsetof(OHAbility_WebviewPointerEventsRequest, id), OC_REQUIRED, &oc_string},
+    {"enabled", offsetof(OHAbility_WebviewPointerEventsRequest, enabled), OC_REQUIRED, &oc_bool},
+};
+static const OC_Type oc_WebviewPointerEventsRequest = {
+    OC_OBJECT, sizeof(OHAbility_WebviewPointerEventsRequest), fields_WebviewPointerEventsRequest, 2,
+    NULL};
+OHAbility_WebviewPointerEventsRequest *
+OHAbility_WebviewPointerEventsRequest_Clone(const OHAbility_WebviewPointerEventsRequest *value) {
+    return oc_clone(&oc_WebviewPointerEventsRequest, value);
+}
+void OHAbility_WebviewPointerEventsRequest_Clear(OHAbility_WebviewPointerEventsRequest *value) {
+    oc_clear(&oc_WebviewPointerEventsRequest, value);
+}
+void OHAbility_WebviewPointerEventsRequest_Destroy(OHAbility_WebviewPointerEventsRequest *value) {
+    oc_destroy(&oc_WebviewPointerEventsRequest, value);
 }
 static const OC_Field fields_WebviewPrintRequest[] = {
     {"id", offsetof(OHAbility_WebviewPrintRequest, id), OC_REQUIRED, &oc_string},
@@ -1992,6 +2031,34 @@ napi_value OHAbility_Webview_SetCookiePromise(napi_env env,
                                               const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_SetCookie, &oc_WebviewSetCookieRequest, request, options, 0);
 }
+static const OHAbility_BridgeMethod method_SetPointerEvents = {"ohos.webview", "set-pointer-events",
+                                                               "ohos.webview.PointerEventsRequest",
+                                                               "ohos.webview.Acknowledgement"};
+int OHAbility_Webview_SetPointerEvents(const OHAbility_WebviewPointerEventsRequest *request,
+                                       const OHAbility_CallOptions *options,
+                                       OHAbility_WebviewAcknowledgement_Completion completion,
+                                       void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WebviewAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_SetPointerEvents, &oc_WebviewPointerEventsRequest,
+                          &oc_WebviewAcknowledgement, request, options,
+                          completed_WebviewAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Webview_SetPointerEventsPromise(napi_env env,
+                                          const OHAbility_WebviewPointerEventsRequest *request,
+                                          const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_SetPointerEvents, &oc_WebviewPointerEventsRequest, request,
+                      options, 0);
+}
 static const OHAbility_BridgeMethod method_SetUserAgent = {"ohos.webview", "set-user-agent",
                                                            "ohos.webview.UserAgentRequest",
                                                            "ohos.webview.Acknowledgement"};
@@ -2250,6 +2317,9 @@ static int reply_DragLeave(const OHAbility_WebviewEventAcknowledgement *response
     return oc_reply(response, context);
 }
 static int reply_DragDrop(const OHAbility_WebviewEventAcknowledgement *response, void *context) {
+    return oc_reply(response, context);
+}
+static int reply_PointerDown(const OHAbility_WebviewEventAcknowledgement *response, void *context) {
     return oc_reply(response, context);
 }
 static int reply_PageBegin(const OHAbility_WebviewEventAcknowledgement *response, void *context) {
@@ -2650,6 +2720,30 @@ static int on_event(napi_env env, const char *event, const char *request_type, n
             oc_reply(&response, &reply);
         }
         oc_clear(&oc_WebviewDropEvent, &request);
+        if (!reply.replied)
+            return OH_ABILITY_ERROR_BRIDGE;
+        *out = reply.value;
+        return reply.status;
+    }
+    if (!strcmp(event, "pointer-down")) {
+        if (!oc_named(request_type, response_type, "ohos.webview.PointerEvent",
+                      "ohos.webview.EventAcknowledgement"))
+            return OH_ABILITY_ERROR_INVALID_ARG;
+        OHAbility_WebviewPointerEvent request = {0};
+        int status = oc_decode(env, &oc_WebviewPointerEvent, value, &request);
+        if (status)
+            return status;
+        OC_Reply reply = {
+            .env = env, .type = &oc_WebviewEventAcknowledgement, .status = OH_ABILITY_ERROR_BRIDGE};
+        bool dispatch = oc_webview_is_current(request.id, request.native_tag);
+        if (dispatch && handlers.on_pointer_down)
+            handlers.on_pointer_down(&request, reply_PointerDown, &reply, handler_data);
+        else {
+            OHAbility_WebviewEventAcknowledgement response = {0};
+            response.accepted = true;
+            oc_reply(&response, &reply);
+        }
+        oc_clear(&oc_WebviewPointerEvent, &request);
         if (!reply.replied)
             return OH_ABILITY_ERROR_BRIDGE;
         *out = reply.value;

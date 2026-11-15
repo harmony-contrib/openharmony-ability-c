@@ -270,6 +270,7 @@ ID: `ohos.webview`. Execution: `AsyncBridge`. Header: `oh_ability_webview.h`.
 | `set-background-color` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `set-bounds` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `set-cookie` | `OHAbility_WebviewSetCookieRequest` | `OHAbility_WebviewAcknowledgement` | host default |
+| `set-pointer-events` | `OHAbility_WebviewPointerEventsRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `set-user-agent` | `OHAbility_WebviewUserAgentRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `set-viewport` | `OHAbility_WebviewViewportRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `set-visible` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
@@ -295,6 +296,7 @@ ID: `ohos.webview`. Execution: `AsyncBridge`. Header: `oh_ability_webview.h`.
 | `drag-over` | `OHAbility_WebviewDragEvent` | `OHAbility_WebviewEventAcknowledgement` |
 | `drag-leave` | `OHAbility_WebviewDragEvent` | `OHAbility_WebviewEventAcknowledgement` |
 | `drag-drop` | `OHAbility_WebviewDropEvent` | `OHAbility_WebviewEventAcknowledgement` |
+| `pointer-down` | `OHAbility_WebviewPointerEvent` | `OHAbility_WebviewEventAcknowledgement` |
 | `page-begin` | `OHAbility_WebviewPageEvent` | `OHAbility_WebviewEventAcknowledgement` |
 | `page-end` | `OHAbility_WebviewPageEvent` | `OHAbility_WebviewEventAcknowledgement` |
 | `download-start` | `OHAbility_WebviewDownloadStartRequest` | `OHAbility_WebviewDownloadStartResponse` |

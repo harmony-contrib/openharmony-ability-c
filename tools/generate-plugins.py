@@ -43,6 +43,7 @@ EVENTS = {
 ('drag-over','WebviewDragEvent','WebviewEventAcknowledgement'),
 ('drag-leave','WebviewDragEvent','WebviewEventAcknowledgement'),
 ('drag-drop','WebviewDropEvent','WebviewEventAcknowledgement'),
+('pointer-down','WebviewPointerEvent','WebviewEventAcknowledgement'),
 ('page-begin','WebviewPageEvent','WebviewEventAcknowledgement'),
 ('page-end','WebviewPageEvent','WebviewEventAcknowledgement'),
 ('download-start','WebviewDownloadStartRequest','WebviewDownloadStartResponse'),

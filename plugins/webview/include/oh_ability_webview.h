@@ -41,6 +41,8 @@ typedef struct OHAbility_WebviewNewWindowResponse OHAbility_WebviewNewWindowResp
 typedef struct OHAbility_WebviewPageEvent OHAbility_WebviewPageEvent;
 typedef struct OHAbility_WebviewPdfConfig OHAbility_WebviewPdfConfig;
 typedef struct OHAbility_WebviewPickColorResponse OHAbility_WebviewPickColorResponse;
+typedef struct OHAbility_WebviewPointerEvent OHAbility_WebviewPointerEvent;
+typedef struct OHAbility_WebviewPointerEventsRequest OHAbility_WebviewPointerEventsRequest;
 typedef struct OHAbility_WebviewPrintRequest OHAbility_WebviewPrintRequest;
 typedef struct OHAbility_WebviewPrintResponse OHAbility_WebviewPrintResponse;
 typedef struct OHAbility_WebviewPrintStateEvent OHAbility_WebviewPrintStateEvent;
@@ -285,6 +287,18 @@ struct OHAbility_WebviewPickColorResponse {
     uint32_t g;
     uint32_t b;
     uint32_t a;
+};
+struct OHAbility_WebviewPointerEvent {
+    const char *id;
+    const char *native_tag;
+    double x;
+    double y;
+    int32_t button;
+    uint32_t modifiers;
+};
+struct OHAbility_WebviewPointerEventsRequest {
+    const char *id;
+    bool enabled;
 };
 struct OHAbility_WebviewPrintResponse {
     bool success;
@@ -557,6 +571,14 @@ OHAbility_WebviewPickColorResponse *
 OHAbility_WebviewPickColorResponse_Clone(const OHAbility_WebviewPickColorResponse *value);
 void OHAbility_WebviewPickColorResponse_Clear(OHAbility_WebviewPickColorResponse *value);
 void OHAbility_WebviewPickColorResponse_Destroy(OHAbility_WebviewPickColorResponse *value);
+OHAbility_WebviewPointerEvent *
+OHAbility_WebviewPointerEvent_Clone(const OHAbility_WebviewPointerEvent *value);
+void OHAbility_WebviewPointerEvent_Clear(OHAbility_WebviewPointerEvent *value);
+void OHAbility_WebviewPointerEvent_Destroy(OHAbility_WebviewPointerEvent *value);
+OHAbility_WebviewPointerEventsRequest *
+OHAbility_WebviewPointerEventsRequest_Clone(const OHAbility_WebviewPointerEventsRequest *value);
+void OHAbility_WebviewPointerEventsRequest_Clear(OHAbility_WebviewPointerEventsRequest *value);
+void OHAbility_WebviewPointerEventsRequest_Destroy(OHAbility_WebviewPointerEventsRequest *value);
 OHAbility_WebviewPrintRequest *
 OHAbility_WebviewPrintRequest_Clone(const OHAbility_WebviewPrintRequest *value);
 void OHAbility_WebviewPrintRequest_Clear(OHAbility_WebviewPrintRequest *value);
@@ -878,6 +900,14 @@ int OHAbility_Webview_SetCookie(const OHAbility_WebviewSetCookieRequest *request
 napi_value OHAbility_Webview_SetCookiePromise(napi_env env,
                                               const OHAbility_WebviewSetCookieRequest *request,
                                               const OHAbility_CallOptions *options);
+int OHAbility_Webview_SetPointerEvents(const OHAbility_WebviewPointerEventsRequest *request,
+                                       const OHAbility_CallOptions *options,
+                                       OHAbility_WebviewAcknowledgement_Completion completion,
+                                       void *userdata);
+napi_value
+OHAbility_Webview_SetPointerEventsPromise(napi_env env,
+                                          const OHAbility_WebviewPointerEventsRequest *request,
+                                          const OHAbility_CallOptions *options);
 int OHAbility_Webview_SetUserAgent(const OHAbility_WebviewUserAgentRequest *request,
                                    const OHAbility_CallOptions *options,
                                    OHAbility_WebviewAcknowledgement_Completion completion,
@@ -966,6 +996,8 @@ typedef int (*OHAbility_Webview_DragLeaveReply)(
     const OHAbility_WebviewEventAcknowledgement *response, void *reply_context);
 typedef int (*OHAbility_Webview_DragDropReply)(
     const OHAbility_WebviewEventAcknowledgement *response, void *reply_context);
+typedef int (*OHAbility_Webview_PointerDownReply)(
+    const OHAbility_WebviewEventAcknowledgement *response, void *reply_context);
 typedef int (*OHAbility_Webview_PageBeginReply)(
     const OHAbility_WebviewEventAcknowledgement *response, void *reply_context);
 typedef int (*OHAbility_Webview_PageEndReply)(const OHAbility_WebviewEventAcknowledgement *response,
@@ -1023,6 +1055,9 @@ typedef struct OHAbility_Webview_Handlers {
     void (*on_drag_drop)(const OHAbility_WebviewDropEvent *request,
                          OHAbility_Webview_DragDropReply reply, void *reply_context,
                          void *userdata);
+    void (*on_pointer_down)(const OHAbility_WebviewPointerEvent *request,
+                            OHAbility_Webview_PointerDownReply reply, void *reply_context,
+                            void *userdata);
     void (*on_page_begin)(const OHAbility_WebviewPageEvent *request,
                           OHAbility_Webview_PageBeginReply reply, void *reply_context,
                           void *userdata);
