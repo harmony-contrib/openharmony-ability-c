@@ -10,6 +10,7 @@
 option(OH_ABILITY_ENABLE_IME "Enable IME support (links ohinputmethod)" ON)
 option(OH_ABILITY_ENABLE_DISPLAY "Enable display density queries (links native_display_manager)" ON)
 option(OH_ABILITY_PLUGIN_NODE "Enable the built-in ohos.node surface plugin" ON)
+option(OH_ABILITY_ENABLE_VIDEO "Enable AVPlayer video frame consumers (API 20+)" OFF)
 
 set(OH_ABILITY_SOURCES
     src/state.c
@@ -25,6 +26,9 @@ set(OH_ABILITY_SOURCES
     src/audio.c
     src/configuration.c
 )
+if(OH_ABILITY_ENABLE_VIDEO)
+    list(APPEND OH_ABILITY_SOURCES src/video.c src/video_pixels.c)
+endif()
 if(OH_ABILITY_ENABLE_IME)
     list(APPEND OH_ABILITY_SOURCES src/ime.c)
 endif()
@@ -71,3 +75,9 @@ foreach(native_lib udmf pixelmap asset_ndk ohaudio)
     ohos_find_library(OHOS_${native_lib}_LIB ${native_lib})
     target_link_libraries(oh_ability PUBLIC ${OHOS_${native_lib}_LIB})
 endforeach()
+if(OH_ABILITY_ENABLE_VIDEO)
+    foreach(video_lib avplayer native_media_core native_image native_buffer)
+        ohos_find_library(OHOS_${video_lib}_LIB ${video_lib})
+        target_link_libraries(oh_ability PUBLIC ${OHOS_${video_lib}_LIB})
+    endforeach()
+endif()
