@@ -126,6 +126,24 @@ int OHAbility_VideoNativeFrameImportGL(OHAbility_VideoNativeFrame *source,
     return rc;
 }
 
+int OHAbility_VideoNativeFrameGetColorInfo(OHAbility_VideoNativeFrame *source,
+                                           OHAbility_VideoColorInfo *out) {
+    if (!out)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    memset(out, 0, sizeof(*out));
+    if (!source)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    int matrix = 0, transfer = 0;
+    pthread_mutex_lock(&source->access_lock);
+    int rc = oh_video_native_color(source, &matrix, &transfer);
+    pthread_mutex_unlock(&source->access_lock);
+    if (!rc) {
+        out->transfer = transfer;
+        out->gamut = matrix >= 6 ? 2 : matrix >= 4 ? 1 : 0;
+    }
+    return rc;
+}
+
 int OHAbility_VideoGLFrameGetInfo(const OHAbility_VideoGLFrame *view,
                                   OHAbility_VideoGLFrameInfo *out) {
     if (!out)

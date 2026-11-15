@@ -134,6 +134,24 @@ int main(void) {
         .window_buffer = (OHNativeWindowBuffer *)4, .width = 6, .height = 3};
     atomic_init(&frame.refs, 1);
     pthread_mutex_init(&frame.access_lock, NULL);
+    OHAbility_VideoColorInfo color = {99, 99};
+    assert(OHAbility_VideoNativeFrameGetColorInfo(&frame, NULL) == OH_ABILITY_ERROR_INVALID_ARG);
+    assert(OHAbility_VideoNativeFrameGetColorInfo(NULL, &color) == OH_ABILITY_ERROR_INVALID_ARG);
+    assert(!color.transfer && !color.gamut);
+    current_context = EGL_NO_CONTEXT;
+    assert(!OHAbility_VideoNativeFrameGetColorInfo(&frame, &color));
+    assert(color.transfer == 1 && color.gamut == 1 && !images && !textures);
+    color_matrix = 7;
+    color_transfer = 2;
+    assert(!OHAbility_VideoNativeFrameGetColorInfo(&frame, &color));
+    assert(color.transfer == 2 && color.gamut == 2);
+    fail = 7;
+    assert(OHAbility_VideoNativeFrameGetColorInfo(&frame, &color) == 82);
+    assert(!color.transfer && !color.gamut);
+    fail = 0;
+    color_matrix = 5;
+    color_transfer = 1;
+    current_context = (EGLContext)2;
     OHAbility_VideoGLFrame *view = (void *)99;
     assert(OHAbility_VideoNativeFrameImportGL(NULL, &view) == OH_ABILITY_ERROR_INVALID_ARG &&
            !view);

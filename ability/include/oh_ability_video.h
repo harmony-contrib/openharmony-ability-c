@@ -54,6 +54,35 @@ int OHAbility_VideoNativeFrameCopyRGBA(OHAbility_VideoNativeFrame *frame,
                                        OHAbility_VideoFrame *out);
 int OHAbility_VideoNativeFrameUploadGL(OHAbility_VideoNativeFrame *frame, uint32_t texture);
 
+typedef enum OHAbility_VideoGLColorOutput {
+    OH_ABILITY_VIDEO_GL_SDR = 0,
+    OH_ABILITY_VIDEO_GL_EXTENDED_SRGB = 1
+} OHAbility_VideoGLColorOutput;
+typedef struct OHAbility_VideoGLUploadOptions {
+    OHAbility_VideoGLColorOutput output;
+    float reference_white_nits; /* SDR white represented by RGB 1; 1..10000. */
+    float hlg_peak_nits;        /* HLG reference display peak; 400..10000. */
+} OHAbility_VideoGLUploadOptions;
+/* Extended output requires a renderable RGBA16F (or RGBA32F) destination of the
+ * frame size. It preserves negative/out-of-range sRGB-encoded components and HDR
+ * luminance, with premultiplied alpha. There is no tone mapping or gamut clipping.
+ * The caller must negotiate and convert to its display's output color space;
+ * this operation alone does not enable HDR presentation. SDR uses the existing
+ * tone mapper. UploadGL is equivalent to SDR with white 203 and HLG peak 1000.
+ * All options are required. Failure never silently falls back to SDR. */
+int OHAbility_VideoNativeFrameUploadGLWithOptions(OHAbility_VideoNativeFrame *frame,
+                                                  uint32_t texture,
+                                                  const OHAbility_VideoGLUploadOptions *options);
+
+typedef struct OHAbility_VideoColorInfo {
+    int32_t transfer; /* Same transfer/gamut enums as VideoGLFrameInfo below. */
+    int32_t gamut;
+} OHAbility_VideoColorInfo;
+/* Reads color metadata without a GL context or a pixel map. The frame remains
+ * owned by the caller. Output is cleared on failure; unknown is not HDR. */
+int OHAbility_VideoNativeFrameGetColorInfo(OHAbility_VideoNativeFrame *frame,
+                                           OHAbility_VideoColorInfo *out);
+
 /* A direct GLES3 view of one decoder buffer. Import does not map pixels, draw,
  * or allocate an intermediate color buffer. The returned texture is an
  * external OES sampler (target 0x8D65), not GL_TEXTURE_2D. Its sampled RGB is

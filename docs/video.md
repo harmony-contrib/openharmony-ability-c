@@ -21,7 +21,7 @@ volume. Mute is volume zero; a host should retain the requested unmuted volume.
 
 Native frames are reference-counted decoder-buffer leases: `AcquireFrame` returns
 one reference, and `Retain`/`Release` balance every owner. A retained frame remains
-valid after closing the player. Consumers choose one of three paths:
+valid after closing the player. Consumers choose one of these paths:
 
 - `CopyRGBA` / `ReadFrame` map and copy into tightly packed premultiplied RGBA8;
   free the returned pixels. They validate allocation sizes, planes and strides,
@@ -31,6 +31,18 @@ valid after closing the player. Consumers choose one of three paths:
 - `UploadGL` imports an EGLImage/external OES texture and converts it into the
   caller's existing RGBA8 texture. It avoids CPU pixel copies but uses a GPU
   conversion pass. This compatibility path still outputs SDR.
+- `UploadGLWithOptions` with `EXTENDED_SRGB` writes premultiplied extended
+  sRGB into a renderable RGBA16F/RGBA32F texture. It preserves HDR luminance and
+  negative/out-of-range components from gamut conversion. An 8-bit or integer
+  destination is rejected. `reference_white_nits` (1–10000) defines what RGB 1
+  means; 203 is the default here. `hlg_peak_nits` (400–10000) selects the HLG
+  reference display, using the luminance-dependent OOTF and system gamma in
+  [BT.2100-3, Table 5 / Note 5f](https://www.itu.int/rec/R-REC-BT.2100).
+  HLG uses reference black zero; this converts into the working space and does
+  not adjust to a physical display's black level. There is no output tone
+  mapping or gamut clipping. PQ input is bounded to its nominal [0,1] domain;
+  HLG, sRGB and linear inputs retain signed range headroom. The caller still
+  has to negotiate the window format and convert/tag its presentation buffer.
 - `ImportGL` returns an owned `VideoGLFrame` for direct GLES3 sampling, without
   allocating a color buffer or drawing a conversion pass. `GetInfo` supplies the
   external texture name/target, visible size, crop, orientation, transfer, gamut
@@ -41,6 +53,10 @@ valid after closing the player. Consumers choose one of three paths:
   wrong-context release returns NOT_READY without consuming the handle; restore
   the creating context and retry. Import preserves GL bindings; release deletes
   the returned texture, so callers must restore any bindings they changed.
+
+`VideoNativeFrameGetColorInfo` reads the same transfer/gamut metadata without
+requiring a GL context or mapping pixels, so an adapter can choose its output
+before importing a frame. It reports errors separately from an SDR result.
 
 Dimensions are limited to 4096 per axis. When color metadata is absent, the
 fallback is limited-range BT.709 at 720 lines or higher, BT.601 otherwise. The
@@ -59,6 +75,13 @@ state restoration, metadata, context mismatch and release after the original
 frame is dropped. These host checks do not validate the
 device media service. The Ability Go integration example supplies separate real
 decoded-pixel and MyGo UI probes; consult its recorded artifact/runtime results.
+
+`tests/video_shader.py --libraries <ANGLE directory> --sdk-native <native SDK>`
+also executes the C upload against real host GLES with a test-only 2D importer.
+It checks floating-point output, rejection of normalized destinations, GL state
+restoration and cleanup. The shader reference checks cover PQ/HLG, wide primaries,
+signed components, alpha, reference-white/HLG-peak boundaries and SDR regressions.
+This does not validate external OES, an OHOS allocator, or HDR presentation.
 
 The lifecycle follows the platform's [AVPlayer video guide](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/using-ndk-avplayer-for-video-playback/)
 and [native resource ownership guidance](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/native-common-mistakes/).

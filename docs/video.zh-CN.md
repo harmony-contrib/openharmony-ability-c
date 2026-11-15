@@ -2,6 +2,25 @@
 
 [English](video.md) | 简体中文
 
+新增 `VideoNativeFrameGetColorInfo`，无需 GL 上下文或像素映射即可读取传递函数与色域，
+供宿主在导入帧之前选择呈现格式。错误与 SDR 元数据分别返回。
+
+`VideoNativeFrameUploadGLWithOptions` 的 `EXTENDED_SRGB` 输出写入已有的
+RGBA16F／RGBA32F 纹理，保留 HDR 亮度和色域转换后的负值／超出 1 的分量，采用
+预乘 alpha。8-bit／整数目标明确拒绝，不能静默截断高光。`reference_white_nits`
+范围为 1–10000，定义 RGB 1 对应的亮度；`hlg_peak_nits` 范围为 400–10000，定义
+HLG 参考显示峰值。HLG 使用零参考黑位和
+[BT.2100-3 表 5／注 5f](https://www.itu.int/rec/R-REC-BT.2100) 的亮度 OOTF 与 gamma。
+输出没有色调映射或色域裁剪；PQ 输入限定在标称 [0,1]，HLG／sRGB／线性输入保留
+有符号的范围余量。原 `UploadGL` 继续输出 SDR，使用 203 nit 参考白和 1000 nit
+HLG 参考峰值。宿主仍须协商窗口缓冲格式、转换并标记输出颜色空间；新增转换接口
+本身不等于 HDR 显示已经接通。
+
+`tests/video_shader.py --libraries <ANGLE目录> --sdk-native <native SDK>` 会在真实
+宿主 GLES 执行转换与 C 上传函数，检查浮点高光、宽色域、alpha、参考亮度边界、
+目标格式拒绝、状态恢复和释放。导入器／external sampler 使用仅测试的 2D 替身，
+这些结果不证明 OHOS allocator、external OES 或设备 HDR 呈现。
+
 启用 `OH_ABILITY_ENABLE_VIDEO` 并包含 `oh_ability_video.h`。该可选能力链接
 AVPlayer、NativeImage、NativeBuffer 和 native media core；调用
 `OHAbility_VideoOpen` 前不创建播放器或定时器，无需 ArkTS 插件。
