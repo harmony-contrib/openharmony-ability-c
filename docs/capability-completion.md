@@ -4,7 +4,7 @@
 
 These additions support the Viva/MyGo adapters without importing either framework into Ability C.
 The paired Rust/ArkTS contracts are the source of truth; regeneration now covers 23 plugins,
-223 named objects, 146 actions and 32 events. Existing notification and cookie actions remain intact.
+225 named objects, 149 actions and 32 events. Existing notification and cookie actions remain intact.
 
 The follow-up uses Ability commit `e0f8fa8` ([PR #128](https://github.com/harmony-contrib/openharmony-ability/pull/128)) for the new default-store actions.
 
@@ -21,7 +21,7 @@ The follow-up uses Ability commit `e0f8fa8` ([PR #128](https://github.com/harmon
 | Native video frames | `VideoAcquireFrame` yields a reference-counted consumer-buffer lease, valid after player close. `CopyRGBA` supports 8-bit, P010/P010-VU and RGB10A2; PQ/HLG and wide-gamut input converts to the SDR RGBA8 contract. `UploadGL` imports an EGLImage/external texture and converts on GPU, with no CPU pixel mapping; it is a GPU copy, not end-to-end zero-copy or HDR display preservation. GL state is restored, and GPU reads finish before imported resources are destroyed. CPU fallback remains available. |
 | Generated default Web data | Separate resource-cache (RAM/disk, API 18), JavaScript storage and HTTP-auth operations. They do not promise CacheStorage, HSTS, DRM, service-worker removal or a selective data-kind mask. No controller is required. |
 | Generated system-state | PAC evaluation of the system configuration, full preferred language list. Consumers must preserve PAC directive order. |
-| Generated notification | Numeric badge count, separate avatar action preserving the old ABI. Actual silent flags require API 23+. Avatar is an image, not an OS conversation identity. |
+| Generated notification | Numeric badge count and separate avatar action preserve the old ABI. `ShowSocial` reuses the avatar request (avatar optional) and selects SOCIAL_COMMUNICATION through the paired Ability action. Actual silent flags require API 23+. Category and image do not establish an OS conversation identity. |
 | Generated WebView | Default-cookie list/set/clear actions work without a controller. They use the application default store, not independent named profiles. |
 
 Enable only the needed CMake plugin options. `system-state` links `ohinput` and `net_connection`;
@@ -71,3 +71,5 @@ Transfer functions follow [ITU-R BT.2100](https://www.itu.int/rec/R-REC-BT.2100/
 The fixed SDR tone-map policy uses a 203-nit input reference and 1000-nit shoulder; it does not
 claim dynamic HDR metadata or display calibration. Native import uses the public
 [OHOS EGLImage path](https://developer.huawei.com/consumer/en/doc/harmonyos-references/egl/).
+
+`ShowSocial` requires the matching Ability `show-social` action in PR #128. Generated facade/codec ASAN checks and the Go integration arm64 native link passed; notification UI/device validation remains pending.

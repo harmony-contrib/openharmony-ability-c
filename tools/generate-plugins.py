@@ -53,7 +53,7 @@ EVENTS = {
 }
 # Reviewed Rust BridgeCallOptions policies; interactive calls must not use 15s.
 TIMEOUTS = {('account','login'):300000, ('permission','request'):60000,
-            ('files','file-dialog'):300000, ('notification','show'):120000, ('notification','show-with-options'):120000, ('notification','show-with-avatar'):120000,
+            ('files','file-dialog'):300000, ('notification','show'):120000, ('notification','show-with-options'):120000, ('notification','show-with-avatar'):120000, ('notification','show-social'):120000,
             ('window','show-prompt'):300000, ('window','show-prompt-choice'):300000,
             **{('webview',action):60000 for action in ['web-page-snapshot','capture-webview','pick-color']}}
 WEB_REQUEST = {'create-native':('WebviewNativeCreateRequest','WebviewCreateResponse'),

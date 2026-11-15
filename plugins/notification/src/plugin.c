@@ -340,6 +340,34 @@ napi_value OHAbility_Notification_ShowPromise(napi_env env,
                                               const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_Show, &oc_ShowNotificationRequest, request, options, 120000);
 }
+static const OHAbility_BridgeMethod method_ShowSocial = {"ohos.notification", "show-social",
+                                                         "ohos.notification.ShowAvatarRequest",
+                                                         "ohos.notification.Acknowledgement"};
+int OHAbility_Notification_ShowSocial(const OHAbility_ShowNotificationAvatarRequest *request,
+                                      const OHAbility_CallOptions *options,
+                                      OHAbility_NotificationAcknowledgement_Completion completion,
+                                      void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_NotificationAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_ShowSocial, &oc_ShowNotificationAvatarRequest,
+                          &oc_NotificationAcknowledgement, request, options,
+                          completed_NotificationAcknowledgement, ctx, 120000);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Notification_ShowSocialPromise(napi_env env,
+                                         const OHAbility_ShowNotificationAvatarRequest *request,
+                                         const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_ShowSocial, &oc_ShowNotificationAvatarRequest, request, options,
+                      120000);
+}
 static const OHAbility_BridgeMethod method_ShowWithAvatar = {
     "ohos.notification", "show-with-avatar", "ohos.notification.ShowAvatarRequest",
     "ohos.notification.Acknowledgement"};

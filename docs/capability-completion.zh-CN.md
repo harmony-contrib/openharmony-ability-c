@@ -3,7 +3,7 @@
 [English](capability-completion.md) · [开发说明](development.zh-CN.md)
 
 本次能力供 Viva／MyGo 适配器复用，Ability C 不依赖这两个框架。以成对的 Rust／ArkTS
-具名契约生成 C facade，当前为 23 个插件、223 个对象、143 个 action、32 个事件。
+具名契约生成 C facade，当前为 23 个插件、225 个对象、143 个 action、32 个事件。
 原有通知和 Cookie action 的 ABI 保持不变。
 
 | 能力 | 行为与边界 |
@@ -14,7 +14,7 @@
 | `OHAbility_Webview_BindStream` | API 20，URL／方法／重复头／上传数据／取消回调；scheme 在引擎及控制器创建前注册。绑定和 userdata 生命周期为整个原生模块。 |
 | `OHAbility_WebStream_*` | 回复头、每次不超过 64 KiB 的数据、结束／失败。失效 token 报错；回调参数仅在回调期间借用。上传采用原生总容量 64 MiB、同时 32 请求的限制；最多 1024 个头、总计 1 MiB。响应不在本层整包累积，但不保证 ArkWeb 内部缓存和网络背压。HEAD／204／304 不发送响应体。 |
 | system-state facade | 查询系统配置 PAC、完整首选语言列表。上层必须保留 PAC 优先级，不得把解析错误当成 DIRECT。 |
-| notification facade | 数字角标、独立头像 action；静音使用 API 23+ 声音／振动关闭标记；头像仅为图片展示，不代表系统会话身份。 |
+| notification facade | 数字角标、独立头像 action；`ShowSocial` 复用可空头像请求，映射到社交通信分类；静音使用 API 23+ 声音／振动关闭标记；分类和头像不代表系统会话身份。 |
 | WebView facade | 默认 Cookie 查询／设置／清空无需已有控制器；不提供独立命名存储。 |
 
 仅启用需要的 CMake 选项。system-state 自带 ohinput／net_connection 依赖，WebView 自带
@@ -47,3 +47,5 @@ full／trimmed／core-only arm64 编译。覆盖上传分块、重复头、MIME�
 这些条目更新上文历史阶段的对应能力边界，完整新接口语义见[英文记录](capability-completion.md)。
 
 拖放补充：文本、文件 URI、超链接、HTML 和自定义格式均保留 UDMF record 分组；结构化格式优先于旧摘要，避免重复记录。原始 URI 列表保留多 URL 和注释，单个文件／链接另附原生类型。最多 1024 个 item、4096 个表示和 16 MiB 总数据，保留原先 1024 文件的范围。宿主边界测试及 Go 分组回归通过不等于真机跨应用验收。
+
+`ShowSocial` 依赖 Ability PR #128 中对应的 `show-social` action。生成 facade／codec 的 ASAN 检查及 Go integration arm64 原生链接通过；通知 UI 和设备回归尚未完成。

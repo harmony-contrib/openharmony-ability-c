@@ -148,6 +148,14 @@ int OHAbility_Notification_Show(const OHAbility_ShowNotificationRequest *request
 napi_value OHAbility_Notification_ShowPromise(napi_env env,
                                               const OHAbility_ShowNotificationRequest *request,
                                               const OHAbility_CallOptions *options);
+int OHAbility_Notification_ShowSocial(const OHAbility_ShowNotificationAvatarRequest *request,
+                                      const OHAbility_CallOptions *options,
+                                      OHAbility_NotificationAcknowledgement_Completion completion,
+                                      void *userdata);
+napi_value
+OHAbility_Notification_ShowSocialPromise(napi_env env,
+                                         const OHAbility_ShowNotificationAvatarRequest *request,
+                                         const OHAbility_CallOptions *options);
 int OHAbility_Notification_ShowWithAvatar(
     const OHAbility_ShowNotificationAvatarRequest *request, const OHAbility_CallOptions *options,
     OHAbility_NotificationAcknowledgement_Completion completion, void *userdata);

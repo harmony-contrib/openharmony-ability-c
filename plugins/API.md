@@ -144,6 +144,7 @@ ID: `ohos.notification`. Execution: `AsyncBridge`. Header: `oh_ability_notificat
 | `parse-response` | `OHAbility_NotificationResponseRequest` | `OHAbility_NotificationResponse` | host default |
 | `set-badge` | `OHAbility_SetBadgeRequest` | `OHAbility_NotificationAcknowledgement` | host default |
 | `show` | `OHAbility_ShowNotificationRequest` | `OHAbility_NotificationAcknowledgement` | 120s |
+| `show-social` | `OHAbility_ShowNotificationAvatarRequest` | `OHAbility_NotificationAcknowledgement` | 120s |
 | `show-with-avatar` | `OHAbility_ShowNotificationAvatarRequest` | `OHAbility_NotificationAcknowledgement` | 120s |
 | `show-with-options` | `OHAbility_ShowNotificationOptionsRequest` | `OHAbility_NotificationAcknowledgement` | 120s |
 

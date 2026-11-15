@@ -1946,6 +1946,15 @@
       },
       {
         "method": "call_async",
+        "action": "show-social",
+        "types": [
+          "NotificationBridgePlugin",
+          "ShowNotificationAvatarRequest",
+          "NotificationAcknowledgement"
+        ]
+      },
+      {
+        "method": "call_async",
         "action": "parse-response",
         "types": [
           "NotificationBridgePlugin",
@@ -2000,6 +2009,12 @@
       {
         "action": "show",
         "request": "ShowNotificationRequest",
+        "response": "NotificationAcknowledgement",
+        "timeout_ms": 120000
+      },
+      {
+        "action": "show-social",
+        "request": "ShowNotificationAvatarRequest",
         "response": "NotificationAcknowledgement",
         "timeout_ms": 120000
       },
