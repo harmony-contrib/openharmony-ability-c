@@ -8,7 +8,7 @@
 
 | 能力 | 行为与边界 |
 | --- | --- |
-| `OHAbility_StartDragWithEntries` | 按实际窗口挂载节点发起拖放；自定义二进制数据携带类型和 item 索引，最多 128 项、总计 16 MiB、类型名 255 字节，源 item 小于 128。HTML 使用 UDMF 具名 HTML 类型。保留旧 `StartDrag`。 |
+| `OHAbility_StartDragWithEntries` | 按实际窗口挂载节点发起拖放；自定义二进制数据携带类型和 item 索引，最多 4096 项、总计 16 MiB、类型名 255 字节，源 item 小于 1024。HTML 使用 UDMF 具名 HTML 类型。保留旧 `StartDrag`。 |
 | 拖放事件 | 深拷贝类型和二进制数据，支持零字节；用现有事件清理 API 释放。自定义格式保留 record 分组，旧文本／文件摘要仍可用。 |
 | `OHAbility_SystemPointer_Get` | API 20，返回显示器 ID 和鼠标坐标；不可用或非有限值报错。需要物理鼠标及系统允许的焦点状态，不虚构多显示器虚拟桌面原点。 |
 | `OHAbility_Webview_BindStream` | API 20，URL／方法／重复头／上传数据／取消回调；scheme 在引擎及控制器创建前注册。绑定和 userdata 生命周期为整个原生模块。 |
@@ -45,3 +45,5 @@ full／trimmed／core-only arm64 编译。覆盖上传分块、重复头、MIME�
 - C ASAN/UBSAN 覆盖大上传、40 请求、取消和晚到回调、播放器先关闭的帧生命周期及 10-bit 像素转换。宿主 GLES/Metal 验证着色器的 12 种变换、透明度、PQ/HLG 转换；OHOS 原生缓冲区导入仍须签名 HAP 真机验收。
 
 这些条目更新上文历史阶段的对应能力边界，完整新接口语义见[英文记录](capability-completion.md)。
+
+拖放补充：文本、文件 URI、超链接、HTML 和自定义格式均保留 UDMF record 分组；结构化格式优先于旧摘要，避免重复记录。原始 URI 列表保留多 URL 和注释，单个文件／链接另附原生类型。最多 1024 个 item、4096 个表示和 16 MiB 总数据，保留原先 1024 文件的范围。宿主边界测试及 Go 分组回归通过不等于真机跨应用验收。

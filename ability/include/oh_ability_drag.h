@@ -6,6 +6,8 @@ extern "C" {
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#define OH_ABILITY_DRAG_MAX_ITEMS 1024
+#define OH_ABILITY_DRAG_MAX_ENTRIES 4096
 /* All inputs are borrowed for StartDrag; the framework retains native copies.
  * URIs are newline-separated file:// URIs. Preview is tightly packed RGBA8888.
  * pointer_id identifies the active touch/mouse pointer initiating the drag. */
@@ -15,8 +17,13 @@ typedef struct OHAbility_DragEntry {
     size_t length;
     uint32_t item;
 } OHAbility_DragEntry;
-/* Binary entries: at most 128, 16 MiB total, nonempty type IDs <=255 bytes.
- * Native events deep-copy entries; item identifies the source UDMF record. */
+/* Entries: at most OH_ABILITY_DRAG_MAX_ENTRIES, 16 MiB total, type IDs <=255 bytes.
+ * Item indices are below OH_ABILITY_DRAG_MAX_ITEMS.
+ * Native events deep-copy entries; item identifies the source UDMF record.
+ * Plain text, HTML, single file URIs and hyperlinks use typed UDMF records;
+ * other formats (including lossless text/uri-list) use general entries.
+ * Structured text/URI entries supersede the corresponding legacy summaries
+ * when starting a drag, so alternate formats stay in the same record. */
 typedef struct OHAbility_DragData {
     const char *text;
     const char *uris_newline;

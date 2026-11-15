@@ -32,7 +32,7 @@ static int event_copy_strings(const OHAbility_Event *src, OHAbility_Event *dst) 
         }
         if (src->data.drag.entry_count) {
             size_t count = src->data.drag.entry_count, total = 0;
-            if (count > 128 || !src->data.drag.entries) {
+            if (count > OH_ABILITY_DRAG_MAX_ENTRIES || !src->data.drag.entries) {
                 oh_event_free_strings(dst);
                 return OH_ABILITY_ERROR_INVALID_ARG;
             }

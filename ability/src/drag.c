@@ -77,26 +77,56 @@ static void drag_payload(ArkUI_DragEvent *drag, OHAbility_Event *event) {
     OH_UdmfData *data = OH_UdmfData_Create();
     OH_UdsPlainText *plain = OH_UdsPlainText_Create();
     OH_UdsFileUri *file = OH_UdsFileUri_Create();
+    OH_UdsHyperlink *link = OH_UdsHyperlink_Create();
     char *text = NULL, *uris = NULL;
-    OHAbility_DragEntry *entries = calloc(128, sizeof(*entries));
+    OHAbility_DragEntry *entries = calloc(OH_ABILITY_DRAG_MAX_ENTRIES, sizeof(*entries));
     size_t entry_count = 0, total = 0;
     if (data && plain && file && !OH_ArkUI_DragEvent_GetUdmfData(drag, data)) {
         unsigned int count = 0;
         OH_UdmfRecord **records = OH_UdmfData_GetRecords(data, &count);
-        if (records && count <= 1024) {
+        if (records && count <= OH_ABILITY_DRAG_MAX_ITEMS) {
             for (unsigned int i = 0; i < count; ++i) {
                 unsigned int type_count = 0;
                 char **types = OH_UdmfRecord_GetTypes(records[i], &type_count);
-                for (unsigned int j = 0;
-                     entries && types && j < type_count && j < 128 && entry_count < 128; ++j) {
-                    if (!types[j] || strlen(types[j]) > 255 ||
-                        !strcmp(types[j], "general.plain-text") ||
-                        !strcmp(types[j], "general.file-uri"))
+                bool raw_uris = false;
+                for (unsigned int k = 0; types && k < type_count && k < 128; ++k)
+                    if (types[k] && !strcmp(types[k], "text/uri-list"))
+                        raw_uris = true;
+                for (unsigned int j = 0; entries && types && j < type_count && j < 128 &&
+                                         entry_count < OH_ABILITY_DRAG_MAX_ENTRIES;
+                     ++j) {
+                    if (!types[j] || !*types[j] || strlen(types[j]) > 255 ||
+                        strpbrk(types[j], "\r\n"))
+                        continue;
+                    /* A raw URI list preserves multiple URLs and comments. Prefer it
+                     * over the typed single-URI alias on this same record. */
+                    if (raw_uris && (!strcmp(types[j], "general.file-uri") ||
+                                     !strcmp(types[j], "general.hyperlink")))
                         continue;
                     unsigned char *bytes = NULL;
                     unsigned int length = 0;
                     OH_UdsHtml *html = NULL;
-                    if (!strcmp(types[j], "general.html")) {
+                    if (!strcmp(types[j], "general.plain-text")) {
+                        if (OH_UdmfRecord_GetPlainText(records[i], plain))
+                            continue;
+                        bytes = (unsigned char *)OH_UdsPlainText_GetContent(plain);
+                        length = bytes ? (unsigned int)strlen((char *)bytes) : 0;
+                    } else if (!strcmp(types[j], "general.file-uri")) {
+                        if (OH_UdmfRecord_GetFileUri(records[i], file))
+                            continue;
+                        bytes = (unsigned char *)OH_UdsFileUri_GetFileUri(file);
+                        if (!bytes || strncmp((char *)bytes, "file://", 7) ||
+                            strpbrk((char *)bytes, "\r\n"))
+                            continue;
+                        length = (unsigned int)strlen((char *)bytes);
+                    } else if (!strcmp(types[j], "general.hyperlink")) {
+                        if (!link || OH_UdmfRecord_GetHyperlink(records[i], link))
+                            continue;
+                        bytes = (unsigned char *)OH_UdsHyperlink_GetUrl(link);
+                        if (!bytes || strpbrk((char *)bytes, "\r\n"))
+                            continue;
+                        length = (unsigned int)strlen((char *)bytes);
+                    } else if (!strcmp(types[j], "general.html")) {
                         html = OH_UdsHtml_Create();
                         if (!html || OH_UdmfRecord_GetHtml(records[i], html)) {
                             if (html)
@@ -141,6 +171,8 @@ static void drag_payload(ArkUI_DragEvent *drag, OHAbility_Event *event) {
             }
         }
     }
+    if (link)
+        OH_UdsHyperlink_Destroy(link);
     if (plain)
         OH_UdsPlainText_Destroy(plain);
     if (file)
@@ -332,18 +364,37 @@ int OHAbility_StartDrag(const OHAbility_DragData *data) {
 int OHAbility_StartDragWithEntries(uint32_t window_id, const OHAbility_DragData *data,
                                    const OHAbility_DragEntry *entries, size_t count) {
     int rc = validate_drag(data, count);
-    if (count > 128 || (count && !entries))
+    if (count > OH_ABILITY_DRAG_MAX_ENTRIES || (count && !entries))
         return OH_ABILITY_ERROR_INVALID_ARG;
     size_t total = 0;
+    bool has_text = false, has_uris = false;
     for (size_t i = 0; i < count; ++i) {
         if (!entries[i].type || !*entries[i].type || strlen(entries[i].type) > 255 ||
             (entries[i].length && !entries[i].data) ||
-            entries[i].length > 16 * 1024 * 1024 - total || entries[i].item >= 128)
+            entries[i].length > 16 * 1024 * 1024 - total ||
+            entries[i].item >= OH_ABILITY_DRAG_MAX_ITEMS || strpbrk(entries[i].type, "\r\n"))
             return OH_ABILITY_ERROR_INVALID_ARG;
+        const char *type = entries[i].type;
+        bool typed_text = !strcmp(type, "general.plain-text") || !strcmp(type, "general.html") ||
+                          !strcmp(type, "general.file-uri") || !strcmp(type, "general.hyperlink");
+        if (typed_text && entries[i].length && memchr(entries[i].data, 0, entries[i].length))
+            return OH_ABILITY_ERROR_INVALID_ARG;
+        if (!strcmp(type, "general.file-uri") &&
+            (entries[i].length <= 7 || memcmp(entries[i].data, "file://", 7) ||
+             memchr(entries[i].data, '\r', entries[i].length) ||
+             memchr(entries[i].data, '\n', entries[i].length)))
+            return OH_ABILITY_ERROR_INVALID_ARG;
+        has_text |= !strcmp(type, "general.plain-text");
+        has_uris |= !strcmp(type, "general.file-uri") || !strcmp(type, "text/uri-list");
+        for (size_t j = 0; j < i; ++j)
+            if (entries[j].item == entries[i].item && !strcmp(entries[j].type, type))
+                return OH_ABILITY_ERROR_INVALID_ARG;
         total += entries[i].length;
     }
     if (rc)
         return rc;
+    (void)has_text;
+    (void)has_uris;
 #ifdef __OHOS__
     ArkUI_NodeHandle node;
     rc = drag_node(&node);
@@ -364,7 +415,7 @@ int OHAbility_StartDragWithEntries(uint32_t window_id, const OHAbility_DragData 
     source.records = calloc(1025 + count, sizeof(*source.records));
     if (!source.data || !source.action || !source.records)
         goto fail;
-    if (data->text && *data->text) {
+    if (!has_text && data->text && *data->text) {
         OH_UdsPlainText *plain = OH_UdsPlainText_Create();
         OH_UdmfRecord *record = OH_UdmfRecord_Create();
         if (record)
@@ -381,7 +432,7 @@ int OHAbility_StartDragWithEntries(uint32_t window_id, const OHAbility_DragData 
         if (rc)
             goto fail;
     }
-    const char *p = data->uris_newline ? data->uris_newline : "";
+    const char *p = !has_uris && data->uris_newline ? data->uris_newline : "";
     while (*p) {
         const char *end = strchr(p, '\n');
         size_t n = end ? (size_t)(end - p) : strlen(p);
@@ -407,7 +458,7 @@ int OHAbility_StartDragWithEntries(uint32_t window_id, const OHAbility_DragData 
             goto fail;
         p += n + (end != NULL);
     }
-    OH_UdmfRecord *custom[128] = {0};
+    OH_UdmfRecord *custom[OH_ABILITY_DRAG_MAX_ITEMS] = {0};
     for (size_t i = 0; i < count; ++i) {
         uint32_t item = entries[i].item;
         if (!custom[item]) {
@@ -416,33 +467,53 @@ int OHAbility_StartDragWithEntries(uint32_t window_id, const OHAbility_DragData 
                 goto fail;
             source.records[source.count++] = custom[item];
         }
-        if (!strcmp(entries[i].type, "general.html")) {
-            if (entries[i].length && memchr(entries[i].data, 0, entries[i].length))
-                goto fail;
-            OH_UdsHtml *html = OH_UdsHtml_Create();
+        const char *type = entries[i].type;
+        if (!strcmp(type, "general.html") || !strcmp(type, "general.plain-text") ||
+            !strcmp(type, "general.file-uri") || !strcmp(type, "general.hyperlink")) {
             char *content = malloc(entries[i].length + 1);
-            if (!html || !content) {
-                if (html)
-                    OH_UdsHtml_Destroy(html);
-                free(content);
+            if (!content)
                 goto fail;
-            }
             if (entries[i].length)
                 memcpy(content, entries[i].data, entries[i].length);
             content[entries[i].length] = 0;
-            rc = OH_UdsHtml_SetContent(html, content);
-            if (!rc)
-                rc = OH_UdmfRecord_AddHtml(custom[item], html);
+            if (!strcmp(type, "general.html")) {
+                OH_UdsHtml *html = OH_UdsHtml_Create();
+                rc = html ? OH_UdsHtml_SetContent(html, content) : -1;
+                if (!rc)
+                    rc = OH_UdmfRecord_AddHtml(custom[item], html);
+                if (html)
+                    OH_UdsHtml_Destroy(html);
+            } else if (!strcmp(type, "general.plain-text")) {
+                OH_UdsPlainText *plain = OH_UdsPlainText_Create();
+                rc = plain ? OH_UdsPlainText_SetContent(plain, content) : -1;
+                if (!rc)
+                    rc = OH_UdmfRecord_AddPlainText(custom[item], plain);
+                if (plain)
+                    OH_UdsPlainText_Destroy(plain);
+            } else if (!strcmp(type, "general.file-uri")) {
+                OH_UdsFileUri *file = OH_UdsFileUri_Create();
+                rc = file ? OH_UdsFileUri_SetFileUri(file, content) : -1;
+                if (!rc)
+                    rc = OH_UdmfRecord_AddFileUri(custom[item], file);
+                if (file)
+                    OH_UdsFileUri_Destroy(file);
+            } else {
+                OH_UdsHyperlink *link = OH_UdsHyperlink_Create();
+                rc = link ? OH_UdsHyperlink_SetUrl(link, content) : -1;
+                if (!rc)
+                    rc = OH_UdmfRecord_AddHyperlink(custom[item], link);
+                if (link)
+                    OH_UdsHyperlink_Destroy(link);
+            }
             free(content);
-            OH_UdsHtml_Destroy(html);
             if (rc)
                 goto fail;
-        } else if (OH_UdmfRecord_AddGeneralEntry(custom[item], entries[i].type,
+        } else if (OH_UdmfRecord_AddGeneralEntry(custom[item], type,
                                                  (unsigned char *)entries[i].data,
                                                  (unsigned int)entries[i].length))
             goto fail;
     }
-    for (size_t i = 0; i < 128; ++i) {
+    for (size_t i = 0; i < OH_ABILITY_DRAG_MAX_ITEMS; ++i) {
         if (custom[i] && OH_UdmfData_AddRecord(source.data, custom[i]))
             goto fail;
     }

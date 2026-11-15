@@ -419,6 +419,44 @@ void oh_test_native(void) {
     assert(OHAbility_StartDrag(&drag) == OH_ABILITY_ERROR_INVALID_ARG);
     drag.uris_newline = "file:///one\nfile:///two";
     assert(OHAbility_StartDrag(&drag) == OH_ABILITY_ERROR_NOT_READY);
+    OHAbility_DragData grouped_drag = {0};
+    uint8_t text[] = {'a', 0, 'b'};
+    OHAbility_DragEntry entry = {"general.plain-text", text, sizeof(text), 0};
+    assert(OHAbility_StartDragWithEntries(0, &grouped_drag, &entry, 1) ==
+           OH_ABILITY_ERROR_INVALID_ARG);
+    entry.length = 1;
+    assert(OHAbility_StartDragWithEntries(0, &grouped_drag, &entry, 1) ==
+           OH_ABILITY_ERROR_NOT_READY);
+    OHAbility_DragEntry duplicate[] = {entry, entry};
+    assert(OHAbility_StartDragWithEntries(0, &grouped_drag, duplicate, 2) ==
+           OH_ABILITY_ERROR_INVALID_ARG);
+    duplicate[1].item = 1;
+    assert(OHAbility_StartDragWithEntries(0, &grouped_drag, duplicate, 2) ==
+           OH_ABILITY_ERROR_NOT_READY);
+    entry.type = "general.file-uri";
+    assert(OHAbility_StartDragWithEntries(0, &grouped_drag, &entry, 1) ==
+           OH_ABILITY_ERROR_INVALID_ARG);
+    entry.type = "application/x-binary";
+    entry.length = sizeof(text);
+    assert(OHAbility_StartDragWithEntries(0, &grouped_drag, &entry, 1) ==
+           OH_ABILITY_ERROR_NOT_READY);
+    entry.type = "bad\nformat";
+    assert(OHAbility_StartDragWithEntries(0, &grouped_drag, &entry, 1) ==
+           OH_ABILITY_ERROR_INVALID_ARG);
+    OHAbility_DragEntry *many = calloc(OH_ABILITY_DRAG_MAX_ITEMS * 3, sizeof(*many));
+    assert(many);
+    for (unsigned int i = 0; i < OH_ABILITY_DRAG_MAX_ITEMS; ++i) {
+        many[3 * i] = (OHAbility_DragEntry){"text/uri-list", (uint8_t *)"file:///a", 9, i};
+        many[3 * i + 1] =
+            (OHAbility_DragEntry){"application/x-files", (uint8_t *)"file:///a", 9, i};
+        many[3 * i + 2] = (OHAbility_DragEntry){"general.file-uri", (uint8_t *)"file:///a", 9, i};
+    }
+    assert(OHAbility_StartDragWithEntries(0, &grouped_drag, many, OH_ABILITY_DRAG_MAX_ITEMS * 3) ==
+           OH_ABILITY_ERROR_NOT_READY);
+    many[0].item = OH_ABILITY_DRAG_MAX_ITEMS;
+    assert(OHAbility_StartDragWithEntries(0, &grouped_drag, many, 1) ==
+           OH_ABILITY_ERROR_INVALID_ARG);
+    free(many);
     assert(OHAbility_SetDropOperation(9) == OH_ABILITY_ERROR_INVALID_ARG);
     fprintf(stderr, "C native: event ownership, per-window accessors, concurrent secrets/tree "
                     "snapshots, accessibility "
