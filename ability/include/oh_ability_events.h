@@ -1,3 +1,4 @@
+#include "oh_ability_drag.h"
 /*
  * Pure C event surface for the openharmony-ability bridge.
  *
@@ -308,6 +309,8 @@ typedef struct OHAbility_Event {
             const char *text;
             const char *uris_newline;
             int32_t operation, result;
+            const OHAbility_DragEntry *entries;
+            size_t entry_count;
         } drag;
         struct {
             int64_t node_id;

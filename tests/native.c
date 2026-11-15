@@ -106,16 +106,26 @@ static void drain(void) {
 static void test_events(void) {
     for (int kind = OH_ABILITY_EVENT_DRAG_ENTER; kind <= OH_ABILITY_EVENT_DRAG_END; ++kind) {
         char text[] = "drag text", uris[] = "file:///a\nfile:///b";
+        uint8_t bytes[] = {0, 255, 1};
+        char type[] = "application/x-ability-test";
+        OHAbility_DragEntry entry = {type, bytes, sizeof(bytes), 7};
         OHAbility_Event event = {.kind = (OHAbility_EventKind)kind};
+        event.data.drag.entries = &entry;
+        event.data.drag.entry_count = 1;
         event.data.drag.text = text;
         event.data.drag.uris_newline = uris;
         event.data.drag.x = 17.5f;
         event.data.drag.operation = 1;
         assert(!OHAbility_PostEvent(&event));
-        text[0] = uris[0] = 'X';
+        text[0] = uris[0] = type[0] = 'X';
+        bytes[0] = 9;
         assert(oh_event_try_pop_batch(&event, 1) == 1);
         assert(!strcmp(event.data.drag.text, "drag text"));
         assert(!strcmp(event.data.drag.uris_newline, "file:///a\nfile:///b"));
+        assert(event.data.drag.entry_count == 1 && event.data.drag.entries[0].item == 7);
+        assert(!strcmp(event.data.drag.entries[0].type, "application/x-ability-test"));
+        assert(event.data.drag.entries[0].length == 3 && event.data.drag.entries[0].data[0] == 0 &&
+               event.data.drag.entries[0].data[1] == 255);
         assert(event.data.drag.x == 17.5f && event.data.drag.operation == 1);
         OHAbility_FreeEvent(&event);
         OHAbility_FreeEvent(&event);
@@ -410,6 +420,7 @@ void oh_test_native(void) {
     drag.uris_newline = "file:///one\nfile:///two";
     assert(OHAbility_StartDrag(&drag) == OH_ABILITY_ERROR_NOT_READY);
     assert(OHAbility_SetDropOperation(9) == OH_ABILITY_ERROR_INVALID_ARG);
-    fprintf(stderr, "C native: event ownership, per-window accessors, concurrent secrets/tree snapshots, accessibility "
+    fprintf(stderr, "C native: event ownership, per-window accessors, concurrent secrets/tree "
+                    "snapshots, accessibility "
                     "queries/actions, PCM clipping/wrap/underrun passed\n");
 }

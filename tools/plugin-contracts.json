@@ -1804,6 +1804,29 @@
           }
         ]
       },
+      "SetBadgeRequest": {
+        "fields": [
+          {
+            "name": "count",
+            "js_name": "count",
+            "rust_type": "u32"
+          }
+        ]
+      },
+      "ShowNotificationAvatarRequest": {
+        "fields": [
+          {
+            "name": "options",
+            "js_name": "options",
+            "rust_type": "ShowNotificationOptionsRequest"
+          },
+          {
+            "name": "avatar",
+            "js_name": "avatar",
+            "rust_type": "Vec<u8>"
+          }
+        ]
+      },
       "ShowNotificationOptionsRequest": {
         "fields": [
           {
@@ -1879,10 +1902,21 @@
       "NotificationEmptyRequest": "ohos.notification.EmptyRequest",
       "NotificationResponse": "ohos.notification.Response",
       "NotificationResponseRequest": "ohos.notification.ResponseRequest",
+      "SetBadgeRequest": "ohos.notification.SetBadgeRequest",
+      "ShowNotificationAvatarRequest": "ohos.notification.ShowAvatarRequest",
       "ShowNotificationOptionsRequest": "ohos.notification.ShowOptionsRequest",
       "ShowNotificationRequest": "ohos.notification.ShowRequest"
     },
     "calls": [
+      {
+        "method": "call_async",
+        "action": "set-badge",
+        "types": [
+          "NotificationBridgePlugin",
+          "SetBadgeRequest",
+          "NotificationAcknowledgement"
+        ]
+      },
       {
         "method": "call_async",
         "action": "show",
@@ -1898,6 +1932,15 @@
         "types": [
           "NotificationBridgePlugin",
           "ShowNotificationOptionsRequest",
+          "NotificationAcknowledgement"
+        ]
+      },
+      {
+        "method": "call_async",
+        "action": "show-with-avatar",
+        "types": [
+          "NotificationBridgePlugin",
+          "ShowNotificationAvatarRequest",
           "NotificationAcknowledgement"
         ]
       },
@@ -1949,8 +1992,20 @@
         "timeout_ms": 0
       },
       {
+        "action": "set-badge",
+        "request": "SetBadgeRequest",
+        "response": "NotificationAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
         "action": "show",
         "request": "ShowNotificationRequest",
+        "response": "NotificationAcknowledgement",
+        "timeout_ms": 120000
+      },
+      {
+        "action": "show-with-avatar",
+        "request": "ShowNotificationAvatarRequest",
         "response": "NotificationAcknowledgement",
         "timeout_ms": 120000
       },
@@ -2692,6 +2747,18 @@
           }
         ]
       },
+      "PreferredLanguagesRequest": {
+        "fields": []
+      },
+      "PreferredLanguagesResponse": {
+        "fields": [
+          {
+            "name": "languages",
+            "js_name": "languages",
+            "rust_type": "Vec<String>"
+          }
+        ]
+      },
       "PreventSleepRequest": {
         "fields": [
           {
@@ -2725,6 +2792,24 @@
             "name": "accepted",
             "js_name": "accepted",
             "rust_type": "bool"
+          }
+        ]
+      },
+      "ResolveProxyRequest": {
+        "fields": [
+          {
+            "name": "url",
+            "js_name": "url",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "ResolveProxyResponse": {
+        "fields": [
+          {
+            "name": "directives",
+            "js_name": "directives",
+            "rust_type": "String"
           }
         ]
       },
@@ -2762,13 +2847,35 @@
       "GetDisplaysResponse": "ohos.system-state.GetDisplaysResponse",
       "GetThermalLevelRequest": "ohos.system-state.GetThermalLevelRequest",
       "GetThermalLevelResponse": "ohos.system-state.GetThermalLevelResponse",
+      "PreferredLanguagesRequest": "ohos.system-state.PreferredLanguagesRequest",
+      "PreferredLanguagesResponse": "ohos.system-state.PreferredLanguagesResponse",
       "PreventSleepRequest": "ohos.system-state.PreventSleepRequest",
       "PreventSleepResponse": "ohos.system-state.PreventSleepResponse",
       "ReleaseSleepRequest": "ohos.system-state.ReleaseSleepRequest",
       "ReleaseSleepResponse": "ohos.system-state.ReleaseSleepResponse",
+      "ResolveProxyRequest": "ohos.system-state.ResolveProxyRequest",
+      "ResolveProxyResponse": "ohos.system-state.ResolveProxyResponse",
       "SystemStateChangedEvent": "ohos.system-state.ChangedEvent"
     },
     "calls": [
+      {
+        "method": "call_async",
+        "action": "preferred-languages",
+        "types": [
+          "SystemStateBridgePlugin",
+          "PreferredLanguagesRequest",
+          "PreferredLanguagesResponse"
+        ]
+      },
+      {
+        "method": "call_async",
+        "action": "resolve-proxy",
+        "types": [
+          "SystemStateBridgePlugin",
+          "ResolveProxyRequest",
+          "ResolveProxyResponse"
+        ]
+      },
       {
         "method": "call_async",
         "action": "get-thermal-level",
@@ -2850,6 +2957,12 @@
         "timeout_ms": 0
       },
       {
+        "action": "preferred-languages",
+        "request": "PreferredLanguagesRequest",
+        "response": "PreferredLanguagesResponse",
+        "timeout_ms": 0
+      },
+      {
         "action": "prevent-sleep",
         "request": "PreventSleepRequest",
         "response": "PreventSleepResponse",
@@ -2859,6 +2972,12 @@
         "action": "release-sleep",
         "request": "ReleaseSleepRequest",
         "response": "ReleaseSleepResponse",
+        "timeout_ms": 0
+      },
+      {
+        "action": "resolve-proxy",
+        "request": "ResolveProxyRequest",
+        "response": "ResolveProxyResponse",
         "timeout_ms": 0
       }
     ],
@@ -3519,6 +3638,23 @@
             "rust_type": "String"
           }
         ]
+      },
+      "WebviewDefaultSetCookieRequest": {
+        "fields": [
+          {
+            "name": "url",
+            "js_name": "url",
+            "rust_type": "String"
+          },
+          {
+            "name": "value",
+            "js_name": "value",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "WebviewDefaultStoreRequest": {
+        "fields": []
       },
       "WebviewDocumentOptionsRequest": {
         "fields": [
@@ -4212,6 +4348,8 @@
       "WebviewCookiesResponse": "ohos.webview.CookiesResponse",
       "WebviewCreateRequest": "ohos.webview.CreateRequest",
       "WebviewCreateResponse": "ohos.webview.CreateResponse",
+      "WebviewDefaultSetCookieRequest": "ohos.webview.DefaultSetCookieRequest",
+      "WebviewDefaultStoreRequest": "ohos.webview.DefaultStoreRequest",
       "WebviewDocumentOptionsRequest": "ohos.webview.DocumentOptionsRequest",
       "WebviewDownloadEndEvent": "ohos.webview.DownloadEndEvent",
       "WebviewDownloadStartRequest": "ohos.webview.DownloadStartRequest",
@@ -4246,6 +4384,33 @@
       "WebviewViewportRequest": "ohos.webview.ViewportRequest"
     },
     "calls": [
+      {
+        "method": "call_async",
+        "action": "default-cookies",
+        "types": [
+          "WebviewBridgePlugin",
+          "WebviewDefaultStoreRequest",
+          "WebviewCookiesResponse"
+        ]
+      },
+      {
+        "method": "call_async",
+        "action": "default-clear-cookies",
+        "types": [
+          "WebviewBridgePlugin",
+          "WebviewDefaultStoreRequest",
+          "WebviewAcknowledgement"
+        ]
+      },
+      {
+        "method": "call_async",
+        "action": "default-set-cookie",
+        "types": [
+          "WebviewBridgePlugin",
+          "WebviewDefaultSetCookieRequest",
+          "WebviewAcknowledgement"
+        ]
+      },
       {
         "method": "call",
         "action": "create-native",
@@ -4541,6 +4706,24 @@
         "action": "create-pdf",
         "request": "WebviewPrintRequest",
         "response": "WebviewPrintResponse",
+        "timeout_ms": 0
+      },
+      {
+        "action": "default-clear-cookies",
+        "request": "WebviewDefaultStoreRequest",
+        "response": "WebviewAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "default-cookies",
+        "request": "WebviewDefaultStoreRequest",
+        "response": "WebviewCookiesResponse",
+        "timeout_ms": 0
+      },
+      {
+        "action": "default-set-cookie",
+        "request": "WebviewDefaultSetCookieRequest",
+        "response": "WebviewAcknowledgement",
         "timeout_ms": 0
       },
       {

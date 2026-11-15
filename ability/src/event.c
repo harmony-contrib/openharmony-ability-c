@@ -22,16 +22,53 @@ static int event_copy_strings(const OHAbility_Event *src, OHAbility_Event *dst) 
     case OH_ABILITY_EVENT_DRAG_LEAVE:
     case OH_ABILITY_EVENT_DRAG_DROP:
     case OH_ABILITY_EVENT_DRAG_END:
+        dst->data.drag.entries = NULL;
+        dst->data.drag.entry_count = 0;
         dst->data.drag.text = oh_strdup(src->data.drag.text);
         dst->data.drag.uris_newline = oh_strdup(src->data.drag.uris_newline);
         if (!dst->data.drag.text || !dst->data.drag.uris_newline) {
             oh_event_free_strings(dst);
             return OH_ABILITY_ERROR_BRIDGE;
         }
+        if (src->data.drag.entry_count) {
+            size_t count = src->data.drag.entry_count, total = 0;
+            if (count > 128 || !src->data.drag.entries) {
+                oh_event_free_strings(dst);
+                return OH_ABILITY_ERROR_INVALID_ARG;
+            }
+            OHAbility_DragEntry *entries = calloc(count, sizeof(*entries));
+            if (!entries) {
+                oh_event_free_strings(dst);
+                return OH_ABILITY_ERROR_BRIDGE;
+            }
+            dst->data.drag.entries = entries;
+            dst->data.drag.entry_count = count;
+            for (size_t i = 0; i < count; ++i) {
+                const OHAbility_DragEntry *entry = &src->data.drag.entries[i];
+                if (!entry->type || !*entry->type || strlen(entry->type) > 255 ||
+                    entry->length > 16 * 1024 * 1024 - total || (entry->length && !entry->data)) {
+                    oh_event_free_strings(dst);
+                    return OH_ABILITY_ERROR_INVALID_ARG;
+                }
+                total += entry->length;
+                entries[i].type = oh_strdup(entry->type);
+                entries[i].data = malloc(entry->length ? entry->length : 1);
+                entries[i].length = entry->length;
+                entries[i].item = entry->item;
+                if (!entries[i].type || !entries[i].data) {
+                    oh_event_free_strings(dst);
+                    return OH_ABILITY_ERROR_BRIDGE;
+                }
+                if (entry->length)
+                    memcpy((void *)entries[i].data, entry->data, entry->length);
+            }
+        }
         break;
     case OH_ABILITY_EVENT_ACCESSIBILITY_ACTION:
-        dst->data.accessibility_action.argument = oh_strdup(src->data.accessibility_action.argument);
-        if (!dst->data.accessibility_action.argument) return OH_ABILITY_ERROR_BRIDGE;
+        dst->data.accessibility_action.argument =
+            oh_strdup(src->data.accessibility_action.argument);
+        if (!dst->data.accessibility_action.argument)
+            return OH_ABILITY_ERROR_BRIDGE;
         break;
 
     case OH_ABILITY_EVENT_CREATE_WITH_WANT:
@@ -86,6 +123,13 @@ void oh_event_free_strings(OHAbility_Event *event) {
         free((char *)event->data.drag.text);
         free((char *)event->data.drag.uris_newline);
         event->data.drag.text = event->data.drag.uris_newline = NULL;
+        for (size_t i = 0; i < event->data.drag.entry_count; ++i) {
+            free((void *)event->data.drag.entries[i].type);
+            free((void *)event->data.drag.entries[i].data);
+        }
+        free((void *)event->data.drag.entries);
+        event->data.drag.entries = NULL;
+        event->data.drag.entry_count = 0;
         break;
     case OH_ABILITY_EVENT_ACCESSIBILITY_ACTION:
         free((char *)event->data.accessibility_action.argument);

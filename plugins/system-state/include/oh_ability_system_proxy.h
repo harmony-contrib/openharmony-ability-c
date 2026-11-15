@@ -15,6 +15,12 @@ typedef struct OHAbility_SystemProxy {
     char exclusions[256][256];
     char pac_url[1024];
 } OHAbility_SystemProxy;
+typedef struct OHAbility_PointerLocation {
+    int32_t display_id;
+    double x, y;
+} OHAbility_PointerLocation;
+/* API20+, focused app and connected mouse required. Does not synthesize stale coordinates. */
+int OHAbility_SystemPointer_Get(OHAbility_PointerLocation *out);
 int OHAbility_SystemProxy_Get(OHAbility_SystemProxy *out);
 #ifdef __cplusplus
 }

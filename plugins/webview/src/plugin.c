@@ -17,6 +17,8 @@ static const OC_Type oc_WebviewCookie;
 static const OC_Type oc_WebviewCookiesResponse;
 static const OC_Type oc_WebviewCreateRequest;
 static const OC_Type oc_WebviewCreateResponse;
+static const OC_Type oc_WebviewDefaultSetCookieRequest;
+static const OC_Type oc_WebviewDefaultStoreRequest;
 static const OC_Type oc_WebviewDocumentOptionsRequest;
 static const OC_Type oc_WebviewDownloadEndEvent;
 static const OC_Type oc_WebviewDownloadStartRequest;
@@ -357,6 +359,37 @@ void OHAbility_WebviewCreateResponse_Clear(OHAbility_WebviewCreateResponse *valu
 }
 void OHAbility_WebviewCreateResponse_Destroy(OHAbility_WebviewCreateResponse *value) {
     oc_destroy(&oc_WebviewCreateResponse, value);
+}
+static const OC_Field fields_WebviewDefaultSetCookieRequest[] = {
+    {"url", offsetof(OHAbility_WebviewDefaultSetCookieRequest, url), OC_REQUIRED, &oc_string},
+    {"value", offsetof(OHAbility_WebviewDefaultSetCookieRequest, value), OC_REQUIRED, &oc_string},
+};
+static const OC_Type oc_WebviewDefaultSetCookieRequest = {
+    OC_OBJECT, sizeof(OHAbility_WebviewDefaultSetCookieRequest),
+    fields_WebviewDefaultSetCookieRequest, 2, NULL};
+OHAbility_WebviewDefaultSetCookieRequest *OHAbility_WebviewDefaultSetCookieRequest_Clone(
+    const OHAbility_WebviewDefaultSetCookieRequest *value) {
+    return oc_clone(&oc_WebviewDefaultSetCookieRequest, value);
+}
+void OHAbility_WebviewDefaultSetCookieRequest_Clear(
+    OHAbility_WebviewDefaultSetCookieRequest *value) {
+    oc_clear(&oc_WebviewDefaultSetCookieRequest, value);
+}
+void OHAbility_WebviewDefaultSetCookieRequest_Destroy(
+    OHAbility_WebviewDefaultSetCookieRequest *value) {
+    oc_destroy(&oc_WebviewDefaultSetCookieRequest, value);
+}
+static const OC_Type oc_WebviewDefaultStoreRequest = {
+    OC_OBJECT, sizeof(OHAbility_WebviewDefaultStoreRequest), NULL, 0, NULL};
+OHAbility_WebviewDefaultStoreRequest *
+OHAbility_WebviewDefaultStoreRequest_Clone(const OHAbility_WebviewDefaultStoreRequest *value) {
+    return oc_clone(&oc_WebviewDefaultStoreRequest, value);
+}
+void OHAbility_WebviewDefaultStoreRequest_Clear(OHAbility_WebviewDefaultStoreRequest *value) {
+    oc_clear(&oc_WebviewDefaultStoreRequest, value);
+}
+void OHAbility_WebviewDefaultStoreRequest_Destroy(OHAbility_WebviewDefaultStoreRequest *value) {
+    oc_destroy(&oc_WebviewDefaultStoreRequest, value);
 }
 static const OC_Field fields_WebviewDocumentOptionsRequest[] = {
     {"id", offsetof(OHAbility_WebviewDocumentOptionsRequest, id), OC_REQUIRED, &oc_string},
@@ -1417,6 +1450,90 @@ napi_value OHAbility_Webview_CreatePdfPromise(napi_env env,
                                               const OHAbility_WebviewPrintRequest *request,
                                               const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_CreatePdf, &oc_WebviewPrintRequest, request, options, 0);
+}
+static const OHAbility_BridgeMethod method_DefaultClearCookies = {
+    "ohos.webview", "default-clear-cookies", "ohos.webview.DefaultStoreRequest",
+    "ohos.webview.Acknowledgement"};
+int OHAbility_Webview_DefaultClearCookies(const OHAbility_WebviewDefaultStoreRequest *request,
+                                          const OHAbility_CallOptions *options,
+                                          OHAbility_WebviewAcknowledgement_Completion completion,
+                                          void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WebviewAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_DefaultClearCookies, &oc_WebviewDefaultStoreRequest,
+                          &oc_WebviewAcknowledgement, request, options,
+                          completed_WebviewAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Webview_DefaultClearCookiesPromise(napi_env env,
+                                             const OHAbility_WebviewDefaultStoreRequest *request,
+                                             const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_DefaultClearCookies, &oc_WebviewDefaultStoreRequest, request,
+                      options, 0);
+}
+static const OHAbility_BridgeMethod method_DefaultCookies = {"ohos.webview", "default-cookies",
+                                                             "ohos.webview.DefaultStoreRequest",
+                                                             "ohos.webview.CookiesResponse"};
+int OHAbility_Webview_DefaultCookies(const OHAbility_WebviewDefaultStoreRequest *request,
+                                     const OHAbility_CallOptions *options,
+                                     OHAbility_WebviewCookiesResponse_Completion completion,
+                                     void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WebviewCookiesResponse *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_DefaultCookies, &oc_WebviewDefaultStoreRequest, &oc_WebviewCookiesResponse,
+                 request, options, completed_WebviewCookiesResponse, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Webview_DefaultCookiesPromise(napi_env env,
+                                        const OHAbility_WebviewDefaultStoreRequest *request,
+                                        const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_DefaultCookies, &oc_WebviewDefaultStoreRequest, request, options,
+                      0);
+}
+static const OHAbility_BridgeMethod method_DefaultSetCookie = {
+    "ohos.webview", "default-set-cookie", "ohos.webview.DefaultSetCookieRequest",
+    "ohos.webview.Acknowledgement"};
+int OHAbility_Webview_DefaultSetCookie(const OHAbility_WebviewDefaultSetCookieRequest *request,
+                                       const OHAbility_CallOptions *options,
+                                       OHAbility_WebviewAcknowledgement_Completion completion,
+                                       void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WebviewAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_DefaultSetCookie, &oc_WebviewDefaultSetCookieRequest,
+                          &oc_WebviewAcknowledgement, request, options,
+                          completed_WebviewAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Webview_DefaultSetCookiePromise(napi_env env,
+                                          const OHAbility_WebviewDefaultSetCookieRequest *request,
+                                          const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_DefaultSetCookie, &oc_WebviewDefaultSetCookieRequest, request,
+                      options, 0);
 }
 static const OHAbility_BridgeMethod method_EvaluateScript = {
     "ohos.webview", "evaluate-script", "ohos.webview.ScriptRequest", "ohos.webview.ScriptResponse"};

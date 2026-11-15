@@ -24,7 +24,6 @@ static pthread_mutex_t drag_lock = PTHREAD_MUTEX_INITIALIZER;
 static uintptr_t drag_generation;
 static ArkUI_NodeHandle source_node;
 static uint32_t source_window_id;
-static const char *drop_types[] = {"general.plain-text", "general.file-uri"};
 
 static int drag_node(ArkUI_NodeHandle *node) {
     oh_state_lock();
@@ -79,11 +78,57 @@ static void drag_payload(ArkUI_DragEvent *drag, OHAbility_Event *event) {
     OH_UdsPlainText *plain = OH_UdsPlainText_Create();
     OH_UdsFileUri *file = OH_UdsFileUri_Create();
     char *text = NULL, *uris = NULL;
+    OHAbility_DragEntry *entries = calloc(128, sizeof(*entries));
+    size_t entry_count = 0, total = 0;
     if (data && plain && file && !OH_ArkUI_DragEvent_GetUdmfData(drag, data)) {
         unsigned int count = 0;
         OH_UdmfRecord **records = OH_UdmfData_GetRecords(data, &count);
         if (records && count <= 1024) {
             for (unsigned int i = 0; i < count; ++i) {
+                unsigned int type_count = 0;
+                char **types = OH_UdmfRecord_GetTypes(records[i], &type_count);
+                for (unsigned int j = 0;
+                     entries && types && j < type_count && j < 128 && entry_count < 128; ++j) {
+                    if (!types[j] || strlen(types[j]) > 255 ||
+                        !strcmp(types[j], "general.plain-text") ||
+                        !strcmp(types[j], "general.file-uri"))
+                        continue;
+                    unsigned char *bytes = NULL;
+                    unsigned int length = 0;
+                    OH_UdsHtml *html = NULL;
+                    if (!strcmp(types[j], "general.html")) {
+                        html = OH_UdsHtml_Create();
+                        if (!html || OH_UdmfRecord_GetHtml(records[i], html)) {
+                            if (html)
+                                OH_UdsHtml_Destroy(html);
+                            continue;
+                        }
+                        const char *content = OH_UdsHtml_GetContent(html);
+                        bytes = (unsigned char *)content;
+                        length = content ? (unsigned int)strlen(content) : 0;
+                    } else if (OH_UdmfRecord_GetGeneralEntry(records[i], types[j], &bytes, &length))
+                        continue;
+                    if (length > 16 * 1024 * 1024 - total || (length && !bytes)) {
+                        if (html)
+                            OH_UdsHtml_Destroy(html);
+                        continue;
+                    }
+                    char *type = strdup(types[j]);
+                    unsigned char *copy = malloc(length ? length : 1);
+                    if (!type || !copy) {
+                        free(type);
+                        free(copy);
+                        if (html)
+                            OH_UdsHtml_Destroy(html);
+                        continue;
+                    }
+                    if (length)
+                        memcpy(copy, bytes, length);
+                    if (html)
+                        OH_UdsHtml_Destroy(html);
+                    entries[entry_count++] = (OHAbility_DragEntry){type, copy, length, i};
+                    total += length;
+                }
                 if (!OH_UdmfRecord_GetPlainText(records[i], plain) &&
                     append_text(&text, OH_UdsPlainText_GetContent(plain)))
                     break;
@@ -102,6 +147,8 @@ static void drag_payload(ArkUI_DragEvent *drag, OHAbility_Event *event) {
         OH_UdsFileUri_Destroy(file);
     if (data)
         OH_UdmfData_Destroy(data);
+    event->data.drag.entries = entries;
+    event->data.drag.entry_count = entry_count;
     event->data.drag.text = text;
     event->data.drag.uris_newline = uris;
 }
@@ -124,8 +171,7 @@ static void post_drag(ArkUI_DragEvent *drag, OHAbility_EventKind kind, uint32_t 
     if (kind == OH_ABILITY_EVENT_DRAG_DROP)
         OH_ArkUI_DragEvent_SetDragResult(drag, rc ? ARKUI_DRAG_RESULT_FAILED
                                                   : ARKUI_DRAG_RESULT_SUCCESSFUL);
-    free((char *)event.data.drag.text);
-    free((char *)event.data.drag.uris_newline);
+    oh_event_free_strings(&event);
 }
 
 static void drag_event(ArkUI_NodeEvent *event) {
@@ -163,7 +209,8 @@ static void drag_status(ArkUI_DragAndDropInfo *info, void *generation) {
     /* A retired listener cannot complete a later drag, even if ArkUI reuses
      * the mounted node's address. No caller-owned memory reaches this callback. */
     if (current && node && node == OHAbility_GetMountedNodeFor(window_id))
-        post_drag(OH_ArkUI_DragAndDropInfo_GetDragEvent(info), OH_ABILITY_EVENT_DRAG_END, window_id);
+        post_drag(OH_ArkUI_DragAndDropInfo_GetDragEvent(info), OH_ABILITY_EVENT_DRAG_END,
+                  window_id);
 }
 
 int oh_drag_attach(ArkUI_NodeHandle node, ArkUI_NativeNodeAPI_1 *api) {
@@ -179,7 +226,7 @@ int oh_drag_attach(ArkUI_NodeHandle node, ArkUI_NativeNodeAPI_1 *api) {
             return OH_ABILITY_ERROR_BRIDGE;
         }
     }
-    rc = drop_enabled ? OH_ArkUI_SetNodeAllowedDropDataTypes(node, drop_types, 2)
+    rc = drop_enabled ? OH_ArkUI_AllowNodeAllDropDataTypes(node)
                       : OH_ArkUI_DisallowNodeAnyDropDataTypes(node);
     if (rc) {
         oh_drag_detach(node);
@@ -221,7 +268,7 @@ int OHAbility_SetDropEnabled(bool enabled) {
     oh_state_unlock();
     bool failed = false;
     for (size_t i = 0; i < count; ++i) {
-        rc = enabled ? OH_ArkUI_SetNodeAllowedDropDataTypes(nodes[i], drop_types, 2)
+        rc = enabled ? OH_ArkUI_AllowNodeAllDropDataTypes(nodes[i])
                      : OH_ArkUI_DisallowNodeAnyDropDataTypes(nodes[i]);
         failed |= rc != 0;
     }
@@ -249,8 +296,10 @@ int OHAbility_SetDropOperation(int32_t operation) {
 #endif
 }
 
-static int validate_drag(const OHAbility_DragData *data) {
-    if (!data || ((!data->text || !*data->text) && (!data->uris_newline || !*data->uris_newline)) ||
+static int validate_drag(const OHAbility_DragData *data, size_t custom_count) {
+    if (!data ||
+        ((!data->text || !*data->text) && (!data->uris_newline || !*data->uris_newline) &&
+         !custom_count) ||
         data->pointer_id < 0 || !isfinite(data->preview_touch_x) ||
         !isfinite(data->preview_touch_y))
         return OH_ABILITY_ERROR_INVALID_ARG;
@@ -278,7 +327,21 @@ static int validate_drag(const OHAbility_DragData *data) {
 }
 
 int OHAbility_StartDrag(const OHAbility_DragData *data) {
-    int rc = validate_drag(data);
+    return OHAbility_StartDragWithEntries(0, data, NULL, 0);
+}
+int OHAbility_StartDragWithEntries(uint32_t window_id, const OHAbility_DragData *data,
+                                   const OHAbility_DragEntry *entries, size_t count) {
+    int rc = validate_drag(data, count);
+    if (count > 128 || (count && !entries))
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    size_t total = 0;
+    for (size_t i = 0; i < count; ++i) {
+        if (!entries[i].type || !*entries[i].type || strlen(entries[i].type) > 255 ||
+            (entries[i].length && !entries[i].data) ||
+            entries[i].length > 16 * 1024 * 1024 - total || entries[i].item >= 128)
+            return OH_ABILITY_ERROR_INVALID_ARG;
+        total += entries[i].length;
+    }
     if (rc)
         return rc;
 #ifdef __OHOS__
@@ -286,6 +349,9 @@ int OHAbility_StartDrag(const OHAbility_DragData *data) {
     rc = drag_node(&node);
     if (rc)
         return rc;
+    node = OHAbility_GetMountedNodeFor(window_id);
+    if (!node)
+        return OH_ABILITY_ERROR_NOT_READY;
     pthread_mutex_lock(&drag_lock);
     bool busy = source.action && !source.finished;
     pthread_mutex_unlock(&drag_lock);
@@ -295,7 +361,7 @@ int OHAbility_StartDrag(const OHAbility_DragData *data) {
     source_clear();
     source.data = OH_UdmfData_Create();
     source.action = OH_ArkUI_CreateDragActionWithNode(node);
-    source.records = calloc(1025, sizeof(*source.records));
+    source.records = calloc(1025 + count, sizeof(*source.records));
     if (!source.data || !source.action || !source.records)
         goto fail;
     if (data->text && *data->text) {
@@ -341,6 +407,45 @@ int OHAbility_StartDrag(const OHAbility_DragData *data) {
             goto fail;
         p += n + (end != NULL);
     }
+    OH_UdmfRecord *custom[128] = {0};
+    for (size_t i = 0; i < count; ++i) {
+        uint32_t item = entries[i].item;
+        if (!custom[item]) {
+            custom[item] = OH_UdmfRecord_Create();
+            if (!custom[item])
+                goto fail;
+            source.records[source.count++] = custom[item];
+        }
+        if (!strcmp(entries[i].type, "general.html")) {
+            if (entries[i].length && memchr(entries[i].data, 0, entries[i].length))
+                goto fail;
+            OH_UdsHtml *html = OH_UdsHtml_Create();
+            char *content = malloc(entries[i].length + 1);
+            if (!html || !content) {
+                if (html)
+                    OH_UdsHtml_Destroy(html);
+                free(content);
+                goto fail;
+            }
+            if (entries[i].length)
+                memcpy(content, entries[i].data, entries[i].length);
+            content[entries[i].length] = 0;
+            rc = OH_UdsHtml_SetContent(html, content);
+            if (!rc)
+                rc = OH_UdmfRecord_AddHtml(custom[item], html);
+            free(content);
+            OH_UdsHtml_Destroy(html);
+            if (rc)
+                goto fail;
+        } else if (OH_UdmfRecord_AddGeneralEntry(custom[item], entries[i].type,
+                                                 (unsigned char *)entries[i].data,
+                                                 (unsigned int)entries[i].length))
+            goto fail;
+    }
+    for (size_t i = 0; i < 128; ++i) {
+        if (custom[i] && OH_UdmfData_AddRecord(source.data, custom[i]))
+            goto fail;
+    }
     if (data->preview_rgba) {
         OH_Pixelmap_InitializationOptions *options = NULL;
         rc = OH_PixelmapInitializationOptions_Create(&options);
@@ -382,6 +487,7 @@ fail:
     source_clear();
     return OH_ABILITY_ERROR_BRIDGE;
 #else
+    (void)window_id;
     return OH_ABILITY_ERROR_NOT_READY;
 #endif
 }

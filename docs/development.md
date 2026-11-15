@@ -258,3 +258,7 @@ concurrency, tree ownership/query/action/backpressure, and PCM clipping, wrap an
 silence using small NDK output doubles. `scripts/test.sh --asan` adds sanitizer
 coverage. Device checks are still required for actual drag gestures, screen-reader
 integration, Asset permissions/persistence and audible output.
+
+## 2026-11-15
+
+[Capability additions and runtime boundaries](capability-completion.md).

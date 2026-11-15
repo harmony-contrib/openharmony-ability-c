@@ -9,6 +9,8 @@ static const OC_Type oc_NotificationAction;
 static const OC_Type oc_NotificationEmptyRequest;
 static const OC_Type oc_NotificationResponse;
 static const OC_Type oc_NotificationResponseRequest;
+static const OC_Type oc_SetBadgeRequest;
+static const OC_Type oc_ShowNotificationAvatarRequest;
 static const OC_Type oc_ShowNotificationOptionsRequest;
 static const OC_Type oc_ShowNotificationRequest;
 static const OC_Type oc_list_VecNotificationAction = {
@@ -105,6 +107,39 @@ void OHAbility_NotificationResponseRequest_Clear(OHAbility_NotificationResponseR
 }
 void OHAbility_NotificationResponseRequest_Destroy(OHAbility_NotificationResponseRequest *value) {
     oc_destroy(&oc_NotificationResponseRequest, value);
+}
+static const OC_Field fields_SetBadgeRequest[] = {
+    {"count", offsetof(OHAbility_SetBadgeRequest, count), OC_REQUIRED, &oc_u32},
+};
+static const OC_Type oc_SetBadgeRequest = {OC_OBJECT, sizeof(OHAbility_SetBadgeRequest),
+                                           fields_SetBadgeRequest, 1, NULL};
+OHAbility_SetBadgeRequest *OHAbility_SetBadgeRequest_Clone(const OHAbility_SetBadgeRequest *value) {
+    return oc_clone(&oc_SetBadgeRequest, value);
+}
+void OHAbility_SetBadgeRequest_Clear(OHAbility_SetBadgeRequest *value) {
+    oc_clear(&oc_SetBadgeRequest, value);
+}
+void OHAbility_SetBadgeRequest_Destroy(OHAbility_SetBadgeRequest *value) {
+    oc_destroy(&oc_SetBadgeRequest, value);
+}
+static const OC_Field fields_ShowNotificationAvatarRequest[] = {
+    {"options", offsetof(OHAbility_ShowNotificationAvatarRequest, options), OC_REQUIRED,
+     &oc_ShowNotificationOptionsRequest},
+    {"avatar", offsetof(OHAbility_ShowNotificationAvatarRequest, avatar), OC_REQUIRED, &oc_bytes},
+};
+static const OC_Type oc_ShowNotificationAvatarRequest = {
+    OC_OBJECT, sizeof(OHAbility_ShowNotificationAvatarRequest),
+    fields_ShowNotificationAvatarRequest, 2, NULL};
+OHAbility_ShowNotificationAvatarRequest *OHAbility_ShowNotificationAvatarRequest_Clone(
+    const OHAbility_ShowNotificationAvatarRequest *value) {
+    return oc_clone(&oc_ShowNotificationAvatarRequest, value);
+}
+void OHAbility_ShowNotificationAvatarRequest_Clear(OHAbility_ShowNotificationAvatarRequest *value) {
+    oc_clear(&oc_ShowNotificationAvatarRequest, value);
+}
+void OHAbility_ShowNotificationAvatarRequest_Destroy(
+    OHAbility_ShowNotificationAvatarRequest *value) {
+    oc_destroy(&oc_ShowNotificationAvatarRequest, value);
 }
 static const OC_Field fields_ShowNotificationOptionsRequest[] = {
     {"tag", offsetof(OHAbility_ShowNotificationOptionsRequest, tag), OC_REQUIRED, &oc_string},
@@ -254,6 +289,31 @@ OHAbility_Notification_ParseResponsePromise(napi_env env,
     return oc_promise(env, &method_ParseResponse, &oc_NotificationResponseRequest, request, options,
                       0);
 }
+static const OHAbility_BridgeMethod method_SetBadge = {"ohos.notification", "set-badge",
+                                                       "ohos.notification.SetBadgeRequest",
+                                                       "ohos.notification.Acknowledgement"};
+int OHAbility_Notification_SetBadge(const OHAbility_SetBadgeRequest *request,
+                                    const OHAbility_CallOptions *options,
+                                    OHAbility_NotificationAcknowledgement_Completion completion,
+                                    void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_NotificationAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_SetBadge, &oc_SetBadgeRequest, &oc_NotificationAcknowledgement,
+                          request, options, completed_NotificationAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_Notification_SetBadgePromise(napi_env env,
+                                                  const OHAbility_SetBadgeRequest *request,
+                                                  const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_SetBadge, &oc_SetBadgeRequest, request, options, 0);
+}
 static const OHAbility_BridgeMethod method_Show = {"ohos.notification", "show",
                                                    "ohos.notification.ShowRequest",
                                                    "ohos.notification.Acknowledgement"};
@@ -279,6 +339,33 @@ napi_value OHAbility_Notification_ShowPromise(napi_env env,
                                               const OHAbility_ShowNotificationRequest *request,
                                               const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_Show, &oc_ShowNotificationRequest, request, options, 120000);
+}
+static const OHAbility_BridgeMethod method_ShowWithAvatar = {
+    "ohos.notification", "show-with-avatar", "ohos.notification.ShowAvatarRequest",
+    "ohos.notification.Acknowledgement"};
+int OHAbility_Notification_ShowWithAvatar(
+    const OHAbility_ShowNotificationAvatarRequest *request, const OHAbility_CallOptions *options,
+    OHAbility_NotificationAcknowledgement_Completion completion, void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_NotificationAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_ShowWithAvatar, &oc_ShowNotificationAvatarRequest,
+                          &oc_NotificationAcknowledgement, request, options,
+                          completed_NotificationAcknowledgement, ctx, 120000);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Notification_ShowWithAvatarPromise(napi_env env,
+                                             const OHAbility_ShowNotificationAvatarRequest *request,
+                                             const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_ShowWithAvatar, &oc_ShowNotificationAvatarRequest, request,
+                      options, 120000);
 }
 static const OHAbility_BridgeMethod method_ShowWithOptions = {
     "ohos.notification", "show-with-options", "ohos.notification.ShowOptionsRequest",

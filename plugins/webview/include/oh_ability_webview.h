@@ -19,6 +19,8 @@ typedef struct OHAbility_WebviewCookie OHAbility_WebviewCookie;
 typedef struct OHAbility_WebviewCookiesResponse OHAbility_WebviewCookiesResponse;
 typedef struct OHAbility_WebviewCreateRequest OHAbility_WebviewCreateRequest;
 typedef struct OHAbility_WebviewCreateResponse OHAbility_WebviewCreateResponse;
+typedef struct OHAbility_WebviewDefaultSetCookieRequest OHAbility_WebviewDefaultSetCookieRequest;
+typedef struct OHAbility_WebviewDefaultStoreRequest OHAbility_WebviewDefaultStoreRequest;
 typedef struct OHAbility_WebviewDocumentOptionsRequest OHAbility_WebviewDocumentOptionsRequest;
 typedef struct OHAbility_WebviewDownloadEndEvent OHAbility_WebviewDownloadEndEvent;
 typedef struct OHAbility_WebviewDownloadStartRequest OHAbility_WebviewDownloadStartRequest;
@@ -163,6 +165,13 @@ struct OHAbility_WebviewCookiesResponse {
 };
 struct OHAbility_WebviewCreateResponse {
     const char *id;
+};
+struct OHAbility_WebviewDefaultSetCookieRequest {
+    const char *url;
+    const char *value;
+};
+struct OHAbility_WebviewDefaultStoreRequest {
+    uint8_t reserved; /* Empty named object: initialize to zero. */
 };
 struct OHAbility_WebviewDocumentOptionsRequest {
     const char *id;
@@ -454,6 +463,16 @@ OHAbility_WebviewCreateResponse *
 OHAbility_WebviewCreateResponse_Clone(const OHAbility_WebviewCreateResponse *value);
 void OHAbility_WebviewCreateResponse_Clear(OHAbility_WebviewCreateResponse *value);
 void OHAbility_WebviewCreateResponse_Destroy(OHAbility_WebviewCreateResponse *value);
+OHAbility_WebviewDefaultSetCookieRequest *OHAbility_WebviewDefaultSetCookieRequest_Clone(
+    const OHAbility_WebviewDefaultSetCookieRequest *value);
+void OHAbility_WebviewDefaultSetCookieRequest_Clear(
+    OHAbility_WebviewDefaultSetCookieRequest *value);
+void OHAbility_WebviewDefaultSetCookieRequest_Destroy(
+    OHAbility_WebviewDefaultSetCookieRequest *value);
+OHAbility_WebviewDefaultStoreRequest *
+OHAbility_WebviewDefaultStoreRequest_Clone(const OHAbility_WebviewDefaultStoreRequest *value);
+void OHAbility_WebviewDefaultStoreRequest_Clear(OHAbility_WebviewDefaultStoreRequest *value);
+void OHAbility_WebviewDefaultStoreRequest_Destroy(OHAbility_WebviewDefaultStoreRequest *value);
 OHAbility_WebviewDocumentOptionsRequest *
 OHAbility_WebviewDocumentOptionsRequest_Clone(const OHAbility_WebviewDocumentOptionsRequest *value);
 void OHAbility_WebviewDocumentOptionsRequest_Clear(OHAbility_WebviewDocumentOptionsRequest *value);
@@ -710,6 +729,30 @@ int OHAbility_Webview_CreatePdf(const OHAbility_WebviewPrintRequest *request,
 napi_value OHAbility_Webview_CreatePdfPromise(napi_env env,
                                               const OHAbility_WebviewPrintRequest *request,
                                               const OHAbility_CallOptions *options);
+int OHAbility_Webview_DefaultClearCookies(const OHAbility_WebviewDefaultStoreRequest *request,
+                                          const OHAbility_CallOptions *options,
+                                          OHAbility_WebviewAcknowledgement_Completion completion,
+                                          void *userdata);
+napi_value
+OHAbility_Webview_DefaultClearCookiesPromise(napi_env env,
+                                             const OHAbility_WebviewDefaultStoreRequest *request,
+                                             const OHAbility_CallOptions *options);
+int OHAbility_Webview_DefaultCookies(const OHAbility_WebviewDefaultStoreRequest *request,
+                                     const OHAbility_CallOptions *options,
+                                     OHAbility_WebviewCookiesResponse_Completion completion,
+                                     void *userdata);
+napi_value
+OHAbility_Webview_DefaultCookiesPromise(napi_env env,
+                                        const OHAbility_WebviewDefaultStoreRequest *request,
+                                        const OHAbility_CallOptions *options);
+int OHAbility_Webview_DefaultSetCookie(const OHAbility_WebviewDefaultSetCookieRequest *request,
+                                       const OHAbility_CallOptions *options,
+                                       OHAbility_WebviewAcknowledgement_Completion completion,
+                                       void *userdata);
+napi_value
+OHAbility_Webview_DefaultSetCookiePromise(napi_env env,
+                                          const OHAbility_WebviewDefaultSetCookieRequest *request,
+                                          const OHAbility_CallOptions *options);
 int OHAbility_Webview_EvaluateScript(const OHAbility_WebviewScriptRequest *request,
                                      const OHAbility_CallOptions *options,
                                      OHAbility_WebviewScriptResponse_Completion completion,

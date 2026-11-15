@@ -142,7 +142,9 @@ ID: `ohos.notification`. Execution: `AsyncBridge`. Header: `oh_ability_notificat
 | `dismiss` | `OHAbility_DismissNotificationRequest` | `OHAbility_NotificationAcknowledgement` | host default |
 | `dismiss-all` | `OHAbility_NotificationEmptyRequest` | `OHAbility_NotificationAcknowledgement` | host default |
 | `parse-response` | `OHAbility_NotificationResponseRequest` | `OHAbility_NotificationResponse` | host default |
+| `set-badge` | `OHAbility_SetBadgeRequest` | `OHAbility_NotificationAcknowledgement` | host default |
 | `show` | `OHAbility_ShowNotificationRequest` | `OHAbility_NotificationAcknowledgement` | 120s |
+| `show-with-avatar` | `OHAbility_ShowNotificationAvatarRequest` | `OHAbility_NotificationAcknowledgement` | 120s |
 | `show-with-options` | `OHAbility_ShowNotificationOptionsRequest` | `OHAbility_NotificationAcknowledgement` | 120s |
 
 ## permission
@@ -200,8 +202,10 @@ ID: `ohos.system-state`. Execution: `AsyncBridge`. Header: `oh_ability_system_st
 | `get-bundle-code-dir` | `OHAbility_GetBundleCodeDirRequest` | `OHAbility_GetBundleCodeDirResponse` | host default |
 | `get-displays` | `OHAbility_GetDisplaysRequest` | `OHAbility_GetDisplaysResponse` | host default |
 | `get-thermal-level` | `OHAbility_GetThermalLevelRequest` | `OHAbility_GetThermalLevelResponse` | host default |
+| `preferred-languages` | `OHAbility_PreferredLanguagesRequest` | `OHAbility_PreferredLanguagesResponse` | host default |
 | `prevent-sleep` | `OHAbility_PreventSleepRequest` | `OHAbility_PreventSleepResponse` | host default |
 | `release-sleep` | `OHAbility_ReleaseSleepRequest` | `OHAbility_ReleaseSleepResponse` | host default |
+| `resolve-proxy` | `OHAbility_ResolveProxyRequest` | `OHAbility_ResolveProxyResponse` | host default |
 
 | Reverse event | Native request | Native response |
 |---|---|---|
@@ -244,6 +248,9 @@ ID: `ohos.webview`. Execution: `AsyncBridge`. Header: `oh_ability_webview.h`.
 | `create` | `OHAbility_WebviewCreateRequest` | `OHAbility_WebviewCreateResponse` | host default |
 | `create-native` | `OHAbility_WebviewNativeCreateRequest` | `OHAbility_WebviewCreateResponse` | host default |
 | `create-pdf` | `OHAbility_WebviewPrintRequest` | `OHAbility_WebviewPrintResponse` | host default |
+| `default-clear-cookies` | `OHAbility_WebviewDefaultStoreRequest` | `OHAbility_WebviewAcknowledgement` | host default |
+| `default-cookies` | `OHAbility_WebviewDefaultStoreRequest` | `OHAbility_WebviewCookiesResponse` | host default |
+| `default-set-cookie` | `OHAbility_WebviewDefaultSetCookieRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `evaluate-script` | `OHAbility_WebviewScriptRequest` | `OHAbility_WebviewScriptResponse` | host default |
 | `focus` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `get-url` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewStringResponse` | host default |

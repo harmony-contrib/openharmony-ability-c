@@ -13,10 +13,14 @@ static const OC_Type oc_GetDisplaysRequest;
 static const OC_Type oc_GetDisplaysResponse;
 static const OC_Type oc_GetThermalLevelRequest;
 static const OC_Type oc_GetThermalLevelResponse;
+static const OC_Type oc_PreferredLanguagesRequest;
+static const OC_Type oc_PreferredLanguagesResponse;
 static const OC_Type oc_PreventSleepRequest;
 static const OC_Type oc_PreventSleepResponse;
 static const OC_Type oc_ReleaseSleepRequest;
 static const OC_Type oc_ReleaseSleepResponse;
+static const OC_Type oc_ResolveProxyRequest;
+static const OC_Type oc_ResolveProxyResponse;
 static const OC_Type oc_SystemStateChangedEvent;
 static const OC_Type oc_list_VecDisplaySnapshot = {OC_LIST, sizeof(OHAbility_DisplaySnapshotList),
                                                    NULL, 0, &oc_DisplaySnapshot};
@@ -170,6 +174,35 @@ void OHAbility_GetThermalLevelResponse_Clear(OHAbility_GetThermalLevelResponse *
 void OHAbility_GetThermalLevelResponse_Destroy(OHAbility_GetThermalLevelResponse *value) {
     oc_destroy(&oc_GetThermalLevelResponse, value);
 }
+static const OC_Type oc_PreferredLanguagesRequest = {
+    OC_OBJECT, sizeof(OHAbility_PreferredLanguagesRequest), NULL, 0, NULL};
+OHAbility_PreferredLanguagesRequest *
+OHAbility_PreferredLanguagesRequest_Clone(const OHAbility_PreferredLanguagesRequest *value) {
+    return oc_clone(&oc_PreferredLanguagesRequest, value);
+}
+void OHAbility_PreferredLanguagesRequest_Clear(OHAbility_PreferredLanguagesRequest *value) {
+    oc_clear(&oc_PreferredLanguagesRequest, value);
+}
+void OHAbility_PreferredLanguagesRequest_Destroy(OHAbility_PreferredLanguagesRequest *value) {
+    oc_destroy(&oc_PreferredLanguagesRequest, value);
+}
+static const OC_Field fields_PreferredLanguagesResponse[] = {
+    {"languages", offsetof(OHAbility_PreferredLanguagesResponse, languages), OC_REQUIRED,
+     &oc_strings},
+};
+static const OC_Type oc_PreferredLanguagesResponse = {OC_OBJECT,
+                                                      sizeof(OHAbility_PreferredLanguagesResponse),
+                                                      fields_PreferredLanguagesResponse, 1, NULL};
+OHAbility_PreferredLanguagesResponse *
+OHAbility_PreferredLanguagesResponse_Clone(const OHAbility_PreferredLanguagesResponse *value) {
+    return oc_clone(&oc_PreferredLanguagesResponse, value);
+}
+void OHAbility_PreferredLanguagesResponse_Clear(OHAbility_PreferredLanguagesResponse *value) {
+    oc_clear(&oc_PreferredLanguagesResponse, value);
+}
+void OHAbility_PreferredLanguagesResponse_Destroy(OHAbility_PreferredLanguagesResponse *value) {
+    oc_destroy(&oc_PreferredLanguagesResponse, value);
+}
 static const OC_Field fields_PreventSleepRequest[] = {
     {"reason", offsetof(OHAbility_PreventSleepRequest, reason), OC_REQUIRED, &oc_string},
 };
@@ -229,6 +262,36 @@ void OHAbility_ReleaseSleepResponse_Clear(OHAbility_ReleaseSleepResponse *value)
 }
 void OHAbility_ReleaseSleepResponse_Destroy(OHAbility_ReleaseSleepResponse *value) {
     oc_destroy(&oc_ReleaseSleepResponse, value);
+}
+static const OC_Field fields_ResolveProxyRequest[] = {
+    {"url", offsetof(OHAbility_ResolveProxyRequest, url), OC_REQUIRED, &oc_string},
+};
+static const OC_Type oc_ResolveProxyRequest = {OC_OBJECT, sizeof(OHAbility_ResolveProxyRequest),
+                                               fields_ResolveProxyRequest, 1, NULL};
+OHAbility_ResolveProxyRequest *
+OHAbility_ResolveProxyRequest_Clone(const OHAbility_ResolveProxyRequest *value) {
+    return oc_clone(&oc_ResolveProxyRequest, value);
+}
+void OHAbility_ResolveProxyRequest_Clear(OHAbility_ResolveProxyRequest *value) {
+    oc_clear(&oc_ResolveProxyRequest, value);
+}
+void OHAbility_ResolveProxyRequest_Destroy(OHAbility_ResolveProxyRequest *value) {
+    oc_destroy(&oc_ResolveProxyRequest, value);
+}
+static const OC_Field fields_ResolveProxyResponse[] = {
+    {"directives", offsetof(OHAbility_ResolveProxyResponse, directives), OC_REQUIRED, &oc_string},
+};
+static const OC_Type oc_ResolveProxyResponse = {OC_OBJECT, sizeof(OHAbility_ResolveProxyResponse),
+                                                fields_ResolveProxyResponse, 1, NULL};
+OHAbility_ResolveProxyResponse *
+OHAbility_ResolveProxyResponse_Clone(const OHAbility_ResolveProxyResponse *value) {
+    return oc_clone(&oc_ResolveProxyResponse, value);
+}
+void OHAbility_ResolveProxyResponse_Clear(OHAbility_ResolveProxyResponse *value) {
+    oc_clear(&oc_ResolveProxyResponse, value);
+}
+void OHAbility_ResolveProxyResponse_Destroy(OHAbility_ResolveProxyResponse *value) {
+    oc_destroy(&oc_ResolveProxyResponse, value);
 }
 static const OC_Field fields_SystemStateChangedEvent[] = {
     {"kind", offsetof(OHAbility_SystemStateChangedEvent, kind), OC_REQUIRED, &oc_string},
@@ -292,6 +355,16 @@ static void completed_GetThermalLevelResponse(int status, const void *value, con
     free(ctx);
 }
 typedef struct {
+    OHAbility_PreferredLanguagesResponse_Completion fn;
+    void *data;
+} Completion_PreferredLanguagesResponse;
+static void completed_PreferredLanguagesResponse(int status, const void *value, const char *error,
+                                                 void *data) {
+    Completion_PreferredLanguagesResponse *ctx = data;
+    ctx->fn(status, value, error, ctx->data);
+    free(ctx);
+}
+typedef struct {
     OHAbility_PreventSleepResponse_Completion fn;
     void *data;
 } Completion_PreventSleepResponse;
@@ -308,6 +381,16 @@ typedef struct {
 static void completed_ReleaseSleepResponse(int status, const void *value, const char *error,
                                            void *data) {
     Completion_ReleaseSleepResponse *ctx = data;
+    ctx->fn(status, value, error, ctx->data);
+    free(ctx);
+}
+typedef struct {
+    OHAbility_ResolveProxyResponse_Completion fn;
+    void *data;
+} Completion_ResolveProxyResponse;
+static void completed_ResolveProxyResponse(int status, const void *value, const char *error,
+                                           void *data) {
+    Completion_ResolveProxyResponse *ctx = data;
     ctx->fn(status, value, error, ctx->data);
     free(ctx);
 }
@@ -420,6 +503,33 @@ OHAbility_SystemState_GetThermalLevelPromise(napi_env env,
     return oc_promise(env, &method_GetThermalLevel, &oc_GetThermalLevelRequest, request, options,
                       0);
 }
+static const OHAbility_BridgeMethod method_PreferredLanguages = {
+    "ohos.system-state", "preferred-languages", "ohos.system-state.PreferredLanguagesRequest",
+    "ohos.system-state.PreferredLanguagesResponse"};
+int OHAbility_SystemState_PreferredLanguages(
+    const OHAbility_PreferredLanguagesRequest *request, const OHAbility_CallOptions *options,
+    OHAbility_PreferredLanguagesResponse_Completion completion, void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_PreferredLanguagesResponse *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_PreferredLanguages, &oc_PreferredLanguagesRequest,
+                          &oc_PreferredLanguagesResponse, request, options,
+                          completed_PreferredLanguagesResponse, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_SystemState_PreferredLanguagesPromise(napi_env env,
+                                                const OHAbility_PreferredLanguagesRequest *request,
+                                                const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_PreferredLanguages, &oc_PreferredLanguagesRequest, request,
+                      options, 0);
+}
 static const OHAbility_BridgeMethod method_PreventSleep = {
     "ohos.system-state", "prevent-sleep", "ohos.system-state.PreventSleepRequest",
     "ohos.system-state.PreventSleepResponse"};
@@ -469,6 +579,31 @@ napi_value OHAbility_SystemState_ReleaseSleepPromise(napi_env env,
                                                      const OHAbility_ReleaseSleepRequest *request,
                                                      const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_ReleaseSleep, &oc_ReleaseSleepRequest, request, options, 0);
+}
+static const OHAbility_BridgeMethod method_ResolveProxy = {
+    "ohos.system-state", "resolve-proxy", "ohos.system-state.ResolveProxyRequest",
+    "ohos.system-state.ResolveProxyResponse"};
+int OHAbility_SystemState_ResolveProxy(const OHAbility_ResolveProxyRequest *request,
+                                       const OHAbility_CallOptions *options,
+                                       OHAbility_ResolveProxyResponse_Completion completion,
+                                       void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_ResolveProxyResponse *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_ResolveProxy, &oc_ResolveProxyRequest, &oc_ResolveProxyResponse,
+                          request, options, completed_ResolveProxyResponse, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_SystemState_ResolveProxyPromise(napi_env env,
+                                                     const OHAbility_ResolveProxyRequest *request,
+                                                     const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_ResolveProxy, &oc_ResolveProxyRequest, request, options, 0);
 }
 static int reply_StateChanged(const bool *response, void *context) {
     return oc_reply(response, context);

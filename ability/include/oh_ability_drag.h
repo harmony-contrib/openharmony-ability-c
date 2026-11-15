@@ -9,6 +9,14 @@ extern "C" {
 /* All inputs are borrowed for StartDrag; the framework retains native copies.
  * URIs are newline-separated file:// URIs. Preview is tightly packed RGBA8888.
  * pointer_id identifies the active touch/mouse pointer initiating the drag. */
+typedef struct OHAbility_DragEntry {
+    const char *type;
+    const uint8_t *data;
+    size_t length;
+    uint32_t item;
+} OHAbility_DragEntry;
+/* Binary entries: at most 128, 16 MiB total, nonempty type IDs <=255 bytes.
+ * Native events deep-copy entries; item identifies the source UDMF record. */
 typedef struct OHAbility_DragData {
     const char *text;
     const char *uris_newline;
@@ -21,6 +29,8 @@ typedef struct OHAbility_DragData {
 int OHAbility_SetDropEnabled(bool enabled);
 int OHAbility_SetDropOperation(int32_t operation);
 int OHAbility_StartDrag(const OHAbility_DragData *data);
+int OHAbility_StartDragWithEntries(uint32_t window_id, const OHAbility_DragData *data,
+                                   const OHAbility_DragEntry *entries, size_t count);
 #ifdef __cplusplus
 }
 #endif

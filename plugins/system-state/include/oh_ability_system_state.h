@@ -15,10 +15,14 @@ typedef struct OHAbility_GetDisplaysRequest OHAbility_GetDisplaysRequest;
 typedef struct OHAbility_GetDisplaysResponse OHAbility_GetDisplaysResponse;
 typedef struct OHAbility_GetThermalLevelRequest OHAbility_GetThermalLevelRequest;
 typedef struct OHAbility_GetThermalLevelResponse OHAbility_GetThermalLevelResponse;
+typedef struct OHAbility_PreferredLanguagesRequest OHAbility_PreferredLanguagesRequest;
+typedef struct OHAbility_PreferredLanguagesResponse OHAbility_PreferredLanguagesResponse;
 typedef struct OHAbility_PreventSleepRequest OHAbility_PreventSleepRequest;
 typedef struct OHAbility_PreventSleepResponse OHAbility_PreventSleepResponse;
 typedef struct OHAbility_ReleaseSleepRequest OHAbility_ReleaseSleepRequest;
 typedef struct OHAbility_ReleaseSleepResponse OHAbility_ReleaseSleepResponse;
+typedef struct OHAbility_ResolveProxyRequest OHAbility_ResolveProxyRequest;
+typedef struct OHAbility_ResolveProxyResponse OHAbility_ResolveProxyResponse;
 typedef struct OHAbility_SystemStateChangedEvent OHAbility_SystemStateChangedEvent;
 typedef struct {
     const OHAbility_DisplaySnapshot *data;
@@ -51,6 +55,12 @@ struct OHAbility_GetThermalLevelRequest {
 struct OHAbility_GetThermalLevelResponse {
     int32_t level;
 };
+struct OHAbility_PreferredLanguagesRequest {
+    uint8_t reserved; /* Empty named object: initialize to zero. */
+};
+struct OHAbility_PreferredLanguagesResponse {
+    OHAbility_StringList languages;
+};
 struct OHAbility_PreventSleepRequest {
     const char *reason;
 };
@@ -62,6 +72,12 @@ struct OHAbility_ReleaseSleepRequest {
 };
 struct OHAbility_ReleaseSleepResponse {
     bool accepted;
+};
+struct OHAbility_ResolveProxyRequest {
+    const char *url;
+};
+struct OHAbility_ResolveProxyResponse {
+    const char *directives;
 };
 struct OHAbility_DisplaySnapshot {
     int64_t id;
@@ -124,6 +140,14 @@ OHAbility_GetThermalLevelResponse *
 OHAbility_GetThermalLevelResponse_Clone(const OHAbility_GetThermalLevelResponse *value);
 void OHAbility_GetThermalLevelResponse_Clear(OHAbility_GetThermalLevelResponse *value);
 void OHAbility_GetThermalLevelResponse_Destroy(OHAbility_GetThermalLevelResponse *value);
+OHAbility_PreferredLanguagesRequest *
+OHAbility_PreferredLanguagesRequest_Clone(const OHAbility_PreferredLanguagesRequest *value);
+void OHAbility_PreferredLanguagesRequest_Clear(OHAbility_PreferredLanguagesRequest *value);
+void OHAbility_PreferredLanguagesRequest_Destroy(OHAbility_PreferredLanguagesRequest *value);
+OHAbility_PreferredLanguagesResponse *
+OHAbility_PreferredLanguagesResponse_Clone(const OHAbility_PreferredLanguagesResponse *value);
+void OHAbility_PreferredLanguagesResponse_Clear(OHAbility_PreferredLanguagesResponse *value);
+void OHAbility_PreferredLanguagesResponse_Destroy(OHAbility_PreferredLanguagesResponse *value);
 OHAbility_PreventSleepRequest *
 OHAbility_PreventSleepRequest_Clone(const OHAbility_PreventSleepRequest *value);
 void OHAbility_PreventSleepRequest_Clear(OHAbility_PreventSleepRequest *value);
@@ -140,6 +164,14 @@ OHAbility_ReleaseSleepResponse *
 OHAbility_ReleaseSleepResponse_Clone(const OHAbility_ReleaseSleepResponse *value);
 void OHAbility_ReleaseSleepResponse_Clear(OHAbility_ReleaseSleepResponse *value);
 void OHAbility_ReleaseSleepResponse_Destroy(OHAbility_ReleaseSleepResponse *value);
+OHAbility_ResolveProxyRequest *
+OHAbility_ResolveProxyRequest_Clone(const OHAbility_ResolveProxyRequest *value);
+void OHAbility_ResolveProxyRequest_Clear(OHAbility_ResolveProxyRequest *value);
+void OHAbility_ResolveProxyRequest_Destroy(OHAbility_ResolveProxyRequest *value);
+OHAbility_ResolveProxyResponse *
+OHAbility_ResolveProxyResponse_Clone(const OHAbility_ResolveProxyResponse *value);
+void OHAbility_ResolveProxyResponse_Clear(OHAbility_ResolveProxyResponse *value);
+void OHAbility_ResolveProxyResponse_Destroy(OHAbility_ResolveProxyResponse *value);
 OHAbility_SystemStateChangedEvent *
 OHAbility_SystemStateChangedEvent_Clone(const OHAbility_SystemStateChangedEvent *value);
 void OHAbility_SystemStateChangedEvent_Clear(OHAbility_SystemStateChangedEvent *value);
@@ -155,10 +187,15 @@ typedef void (*OHAbility_GetDisplaysResponse_Completion)(
 typedef void (*OHAbility_GetThermalLevelResponse_Completion)(
     int status, const OHAbility_GetThermalLevelResponse *response, const char *error,
     void *userdata);
+typedef void (*OHAbility_PreferredLanguagesResponse_Completion)(
+    int status, const OHAbility_PreferredLanguagesResponse *response, const char *error,
+    void *userdata);
 typedef void (*OHAbility_PreventSleepResponse_Completion)(
     int status, const OHAbility_PreventSleepResponse *response, const char *error, void *userdata);
 typedef void (*OHAbility_ReleaseSleepResponse_Completion)(
     int status, const OHAbility_ReleaseSleepResponse *response, const char *error, void *userdata);
+typedef void (*OHAbility_ResolveProxyResponse_Completion)(
+    int status, const OHAbility_ResolveProxyResponse *response, const char *error, void *userdata);
 int OHAbility_SystemState_GetAvailableArea(const OHAbility_GetAvailableAreaRequest *request,
                                            const OHAbility_CallOptions *options,
                                            OHAbility_GetAvailableAreaResponse_Completion completion,
@@ -190,6 +227,13 @@ napi_value
 OHAbility_SystemState_GetThermalLevelPromise(napi_env env,
                                              const OHAbility_GetThermalLevelRequest *request,
                                              const OHAbility_CallOptions *options);
+int OHAbility_SystemState_PreferredLanguages(
+    const OHAbility_PreferredLanguagesRequest *request, const OHAbility_CallOptions *options,
+    OHAbility_PreferredLanguagesResponse_Completion completion, void *userdata);
+napi_value
+OHAbility_SystemState_PreferredLanguagesPromise(napi_env env,
+                                                const OHAbility_PreferredLanguagesRequest *request,
+                                                const OHAbility_CallOptions *options);
 int OHAbility_SystemState_PreventSleep(const OHAbility_PreventSleepRequest *request,
                                        const OHAbility_CallOptions *options,
                                        OHAbility_PreventSleepResponse_Completion completion,
@@ -203,6 +247,13 @@ int OHAbility_SystemState_ReleaseSleep(const OHAbility_ReleaseSleepRequest *requ
                                        void *userdata);
 napi_value OHAbility_SystemState_ReleaseSleepPromise(napi_env env,
                                                      const OHAbility_ReleaseSleepRequest *request,
+                                                     const OHAbility_CallOptions *options);
+int OHAbility_SystemState_ResolveProxy(const OHAbility_ResolveProxyRequest *request,
+                                       const OHAbility_CallOptions *options,
+                                       OHAbility_ResolveProxyResponse_Completion completion,
+                                       void *userdata);
+napi_value OHAbility_SystemState_ResolveProxyPromise(napi_env env,
+                                                     const OHAbility_ResolveProxyRequest *request,
                                                      const OHAbility_CallOptions *options);
 /* Handlers run synchronously on the N-API main thread. Reply exactly once before returning.
  * Request/reply context are borrowed until return; Clone a request to retain native data.

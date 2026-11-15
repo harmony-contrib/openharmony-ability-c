@@ -184,3 +184,7 @@ lease、controller generation、scheme 封闭、proxy 表复制和 continuation 
 提交/PR 聚焦具体行为并说明验证，中英文文档同步修改。手写 C/头文件使用 SDK clang-format，
 生成文件通过生成器格式化。下载、构建产物和签名凭据不入库。保留上游版权与许可，新增依赖或
 资源时更新[第三方说明](../THIRD_PARTY_NOTICES.md)。本项目自有贡献遵循 `MIT OR Apache-2.0`。
+
+## 2026-11-15
+
+[能力补齐及运行边界](capability-completion.zh-CN.md).
