@@ -249,6 +249,7 @@ ID: `ohos.webview`. Execution: `AsyncBridge`. Header: `oh_ability_webview.h`.
 | `create` | `OHAbility_WebviewCreateRequest` | `OHAbility_WebviewCreateResponse` | host default |
 | `create-native` | `OHAbility_WebviewNativeCreateRequest` | `OHAbility_WebviewCreateResponse` | host default |
 | `create-pdf` | `OHAbility_WebviewPrintRequest` | `OHAbility_WebviewPrintResponse` | host default |
+| `create-with-native-keyboard` | `OHAbility_WebviewCreateRequest` | `OHAbility_WebviewCreateResponse` | host default |
 | `default-clear-cookies` | `OHAbility_WebviewDefaultStoreRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `default-clear-http-auth` | `OHAbility_WebviewDefaultStoreRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `default-clear-resource-cache` | `OHAbility_WebviewDefaultStoreRequest` | `OHAbility_WebviewAcknowledgement` | host default |

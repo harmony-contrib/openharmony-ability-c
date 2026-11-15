@@ -4510,8 +4510,19 @@
       },
       {
         "method": "call",
+        "action": "create-with-native-keyboard",
+        "types": [
+          "WebviewCreateRequest",
+          "WebviewCreateResponse"
+        ]
+      },
+      {
+        "method": "call",
         "action": "create",
-        "types": []
+        "types": [
+          "WebviewCreateRequest",
+          "WebviewCreateResponse"
+        ]
       },
       {
         "method": "call_async",
@@ -4806,6 +4817,12 @@
         "action": "create-pdf",
         "request": "WebviewPrintRequest",
         "response": "WebviewPrintResponse",
+        "timeout_ms": 0
+      },
+      {
+        "action": "create-with-native-keyboard",
+        "request": "WebviewCreateRequest",
+        "response": "WebviewCreateResponse",
         "timeout_ms": 0
       },
       {

@@ -751,6 +751,13 @@ int OHAbility_Webview_CreatePdf(const OHAbility_WebviewPrintRequest *request,
 napi_value OHAbility_Webview_CreatePdfPromise(napi_env env,
                                               const OHAbility_WebviewPrintRequest *request,
                                               const OHAbility_CallOptions *options);
+int OHAbility_Webview_CreateWithNativeKeyboard(
+    const OHAbility_WebviewCreateRequest *request, const OHAbility_CallOptions *options,
+    OHAbility_WebviewCreateResponse_Completion completion, void *userdata);
+napi_value
+OHAbility_Webview_CreateWithNativeKeyboardPromise(napi_env env,
+                                                  const OHAbility_WebviewCreateRequest *request,
+                                                  const OHAbility_CallOptions *options);
 int OHAbility_Webview_DefaultClearCookies(const OHAbility_WebviewDefaultStoreRequest *request,
                                           const OHAbility_CallOptions *options,
                                           OHAbility_WebviewAcknowledgement_Completion completion,

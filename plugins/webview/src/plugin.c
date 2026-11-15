@@ -1490,6 +1490,33 @@ napi_value OHAbility_Webview_CreatePdfPromise(napi_env env,
                                               const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_CreatePdf, &oc_WebviewPrintRequest, request, options, 0);
 }
+static const OHAbility_BridgeMethod method_CreateWithNativeKeyboard = {
+    "ohos.webview", "create-with-native-keyboard", "ohos.webview.CreateRequest",
+    "ohos.webview.CreateResponse"};
+int OHAbility_Webview_CreateWithNativeKeyboard(
+    const OHAbility_WebviewCreateRequest *request, const OHAbility_CallOptions *options,
+    OHAbility_WebviewCreateResponse_Completion completion, void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WebviewCreateResponse *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_CreateWithNativeKeyboard, &oc_WebviewCreateRequest,
+                          &oc_WebviewCreateResponse, request, options,
+                          completed_WebviewCreateResponse, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Webview_CreateWithNativeKeyboardPromise(napi_env env,
+                                                  const OHAbility_WebviewCreateRequest *request,
+                                                  const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_CreateWithNativeKeyboard, &oc_WebviewCreateRequest, request,
+                      options, 0);
+}
 static const OHAbility_BridgeMethod method_DefaultClearCookies = {
     "ohos.webview", "default-clear-cookies", "ohos.webview.DefaultStoreRequest",
     "ohos.webview.Acknowledgement"};
