@@ -1,4 +1,4 @@
-#include "oh_ability_video.h"
+#include "video_internal.h"
 #include "video_pixels.h"
 #include <errno.h>
 #include <fcntl.h>
@@ -9,6 +9,7 @@
 #include <native_buffer/native_buffer.h>
 #include <native_image/native_image.h>
 #include <poll.h>
+#include <pthread.h>
 #include <stdatomic.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,6 +17,8 @@
 #include <unistd.h>
 
 struct OHAbility_Video {
+    atomic_uint refs;
+    pthread_mutex_t image_lock;
     OH_AVPlayer *player;
     OH_NativeImage *image;
     OHNativeWindow *window;
@@ -71,6 +74,19 @@ static int32_t read_data(OH_AVBuffer *buffer, int32_t length, int64_t position, 
     memcpy(target, v->data + position, (size_t)count);
     return (int32_t)count;
 }
+static void video_release(OHAbility_Video *v) {
+    if (atomic_fetch_sub(&v->refs, 1) != 1)
+        return;
+    if (v->window)
+        OH_NativeWindow_DestroyNativeWindow(v->window);
+    if (v->image)
+        OH_NativeImage_Destroy(&v->image);
+    if (v->fd >= 0)
+        close(v->fd);
+    free(v->data);
+    pthread_mutex_destroy(&v->image_lock);
+    free(v);
+}
 void OHAbility_VideoClose(OHAbility_Video *v) {
     if (!v)
         return;
@@ -79,14 +95,34 @@ void OHAbility_VideoClose(OHAbility_Video *v) {
         OH_AVPlayer_ReleaseSync(v->player);
     if (v->image)
         OH_NativeImage_UnsetOnFrameAvailableListener(v->image);
-    if (v->window)
-        OH_NativeWindow_DestroyNativeWindow(v->window);
-    if (v->image)
-        OH_NativeImage_Destroy(&v->image);
-    if (v->fd >= 0)
-        close(v->fd);
-    free(v->data);
-    free(v);
+    video_release(v);
+}
+void OHAbility_VideoNativeFrameRetain(OHAbility_VideoNativeFrame *f) {
+    if (f)
+        atomic_fetch_add(&f->refs, 1);
+}
+void OHAbility_VideoNativeFrameRelease(OHAbility_VideoNativeFrame *f) {
+    if (!f || atomic_fetch_sub(&f->refs, 1) != 1)
+        return;
+    OHAbility_Video *v = f->owner;
+    pthread_mutex_lock(&v->image_lock);
+    int rc = OH_NativeImage_ReleaseNativeWindowBuffer(v->image, f->window_buffer, -1);
+    pthread_mutex_unlock(&v->image_lock);
+    if (rc)
+        OH_NativeWindow_NativeObjectUnreference(f->window_buffer);
+    pthread_mutex_destroy(&f->access_lock);
+    free(f);
+    video_release(v);
+}
+int OHAbility_VideoNativeFrameSize(OHAbility_VideoNativeFrame *f, int32_t *w, int32_t *h) {
+    if (!f || !w || !h)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    *w = f->transform == 1 || f->transform == 3 || f->transform == 6 || f->transform == 7 ||
+                 f->transform == 10 || f->transform == 11
+             ? f->height
+             : f->width;
+    *h = *w == f->width ? f->height : f->width;
+    return 0;
 }
 int OHAbility_VideoOpen(const OHAbility_VideoSource *source, OHAbility_VideoWake wake,
                         uintptr_t user, OHAbility_Video **out) {
@@ -100,6 +136,8 @@ int OHAbility_VideoOpen(const OHAbility_VideoSource *source, OHAbility_VideoWake
     OHAbility_Video *v = calloc(1, sizeof(*v));
     if (!v)
         return OH_ABILITY_ERROR_NO_MEMORY;
+    atomic_init(&v->refs, 1);
+    pthread_mutex_init(&v->image_lock, NULL);
     v->fd = -1;
     v->wake = wake;
     v->user = user;
@@ -111,7 +149,8 @@ int OHAbility_VideoOpen(const OHAbility_VideoSource *source, OHAbility_VideoWake
     v->image = OH_ConsumerSurface_Create();
     if (!v->player || !v->image)
         goto fail;
-    result = OH_ConsumerSurface_SetDefaultUsage(v->image, NATIVEBUFFER_USAGE_CPU_READ |
+    result = OH_ConsumerSurface_SetDefaultUsage(v->image, NATIVEBUFFER_USAGE_HW_TEXTURE |
+                                                              NATIVEBUFFER_USAGE_CPU_READ |
                                                               NATIVEBUFFER_USAGE_CPU_READ_OFTEN);
     if (result)
         goto fail;
@@ -223,17 +262,25 @@ int OHAbility_VideoSetVolume(OHAbility_Video *v, double volume) {
                : OH_AVPlayer_SetVolume(v->player, (float)volume, (float)volume);
 }
 
-int OHAbility_VideoReadFrame(OHAbility_Video *v, OHAbility_VideoFrame *out) {
+int OHAbility_VideoAcquireFrame(OHAbility_Video *v, OHAbility_VideoNativeFrame **out) {
     if (!v || !out)
         return OH_ABILITY_ERROR_INVALID_ARG;
-    memset(out, 0, sizeof(*out));
-    OHNativeWindowBuffer *window_buffer = NULL;
+    *out = NULL;
+    OHAbility_VideoNativeFrame *f = calloc(1, sizeof(*f));
+    if (!f)
+        return OH_ABILITY_ERROR_NO_MEMORY;
     int fence = -1;
-    int result = OH_NativeImage_AcquireNativeWindowBuffer(v->image, &window_buffer, &fence);
-    if (result == 40601000)
-        return 1;
-    if (result)
-        return result;
+    pthread_mutex_lock(&v->image_lock);
+    int rc = OH_NativeImage_AcquireNativeWindowBuffer(v->image, &f->window_buffer, &fence);
+    pthread_mutex_unlock(&v->image_lock);
+    if (rc) {
+        free(f);
+        return rc == 40601000 ? 1 : rc;
+    }
+    atomic_init(&f->refs, 1);
+    pthread_mutex_init(&f->access_lock, NULL);
+    f->owner = v;
+    atomic_fetch_add(&v->refs, 1);
     if (fence >= 0) {
         struct pollfd p = {fence, POLLIN, 0};
         int ready;
@@ -241,11 +288,43 @@ int OHAbility_VideoReadFrame(OHAbility_Video *v, OHAbility_VideoFrame *out) {
             ready = poll(&p, 1, 1000);
         } while (ready < 0 && errno == EINTR);
         close(fence);
-        if (ready <= 0 || !(p.revents & POLLIN)) {
-            result = OH_ABILITY_ERROR_TIMEOUT;
-            goto release;
-        }
+        if (ready <= 0 || !(p.revents & POLLIN))
+            rc = OH_ABILITY_ERROR_TIMEOUT;
     }
+    if (!rc)
+        rc = OH_AVPlayer_GetVideoWidth(v->player, &f->width);
+    if (!rc)
+        rc = OH_AVPlayer_GetVideoHeight(v->player, &f->height);
+    if (!rc)
+        rc = OH_NativeWindow_NativeWindowHandleOpt(v->window, GET_TRANSFORM, &f->transform);
+    if (!rc && (f->width <= 0 || f->height <= 0 || f->width > 4096 || f->height > 4096 ||
+                f->transform < 0 || f->transform > 11))
+        rc = OH_ABILITY_ERROR_UNSUPPORTED;
+    if (rc) {
+        OHAbility_VideoNativeFrameRelease(f);
+        return rc;
+    }
+    *out = f;
+    return 0;
+}
+int OHAbility_VideoReadFrame(OHAbility_Video *v, OHAbility_VideoFrame *out) {
+    if (!out)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    memset(out, 0, sizeof(*out));
+    OHAbility_VideoNativeFrame *f;
+    int rc = OHAbility_VideoAcquireFrame(v, &f);
+    if (rc)
+        return rc;
+    rc = OHAbility_VideoNativeFrameCopyRGBA(f, out);
+    OHAbility_VideoNativeFrameRelease(f);
+    return rc;
+}
+static int copy_frame(OHAbility_VideoNativeFrame *f, OHAbility_VideoFrame *out) {
+    if (!f || !out)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    memset(out, 0, sizeof(*out));
+    OHNativeWindowBuffer *window_buffer = f->window_buffer;
+    int result;
     OH_NativeBuffer *buffer = NULL;
     result = OH_NativeBuffer_FromNativeWindowBuffer(window_buffer, &buffer);
     if (result)
@@ -280,40 +359,28 @@ int OHAbility_VideoReadFrame(OHAbility_Video *v, OHAbility_VideoFrame *out) {
     case NATIVEBUFFER_PIXEL_FMT_YCRCB_420_P:
         format = VIDEO_YV12;
         break;
-    default:
-        result = OH_ABILITY_ERROR_UNSUPPORTED;
-        goto release; /* HDR/10-bit not silently converted as SDR. */
-    }
-    OH_NativeBuffer_ColorSpace color = OH_COLORSPACE_NONE;
-    (void)OH_NativeBuffer_GetColorSpace(buffer, &color);
-    int matrix = config.height >= 720 ? 1 : 0;
-    switch (color) {
-    case OH_COLORSPACE_BT709_FULL:
-        matrix = 3;
+    case NATIVEBUFFER_PIXEL_FMT_YCBCR_P010:
+        format = VIDEO_P010;
         break;
-    case OH_COLORSPACE_BT709_LIMIT:
-        matrix = 1;
+    case NATIVEBUFFER_PIXEL_FMT_YCRCB_P010:
+        format = VIDEO_P010_VU;
         break;
-    case OH_COLORSPACE_BT601_EBU_FULL:
-    case OH_COLORSPACE_BT601_SMPTE_C_FULL:
-        matrix = 2;
-        break;
-    case OH_COLORSPACE_BT601_EBU_LIMIT:
-    case OH_COLORSPACE_BT601_SMPTE_C_LIMIT:
-        matrix = 0;
-        break;
-    case OH_COLORSPACE_NONE:
-    case OH_COLORSPACE_SRGB_FULL:
-    case OH_COLORSPACE_SRGB_LIMIT:
+    case NATIVEBUFFER_PIXEL_FMT_RGBA_1010102:
+        format = VIDEO_RGBA1010102;
         break;
     default:
         result = OH_ABILITY_ERROR_UNSUPPORTED;
         goto release;
     }
+    int matrix, transfer;
+    result = oh_video_native_color(f, &matrix, &transfer);
+    if (result)
+        goto release;
     void *mapped = NULL;
     OH_NativeBuffer_Planes planes = {0};
     result = OH_NativeBuffer_MapPlanes(buffer, &mapped, &planes);
-    if (result && format <= VIDEO_RGBX) {
+    bool rgb = format <= VIDEO_RGBX || format == VIDEO_RGBA1010102;
+    if (result && rgb) {
         result = OH_NativeBuffer_Map(buffer, &mapped);
         planes.planeCount = 1;
         planes.planes[0] = (OH_NativeBuffer_Plane){0, (uint32_t)config.stride, 4};
@@ -321,37 +388,140 @@ int OHAbility_VideoReadFrame(OHAbility_Video *v, OHAbility_VideoFrame *out) {
     if (result)
         goto release;
     OHAbility_VideoPlane source[3] = {0};
-    int expected = format <= VIDEO_RGBX ? 1 : format <= VIDEO_NV21 ? 2 : 3;
-    int32_t transform = 0;
-    result = OH_NativeWindow_NativeWindowHandleOpt(v->window, GET_TRANSFORM, &transform);
+    int expected = rgb ? 1 : format == VIDEO_I420 || format == VIDEO_YV12 ? 3 : 2;
+    int32_t transform = f->transform;
+    result = 0;
     if (!result && planes.planeCount >= (uint32_t)expected && planes.planeCount <= 4) {
         for (int i = 0; i < expected; ++i)
             source[i] = (OHAbility_VideoPlane){planes.planes[i].offset, planes.planes[i].rowStride,
                                                planes.planes[i].columnStride};
-        int32_t width = 0, height = 0;
-        OH_AVPlayer_GetVideoWidth(v->player, &width);
-        OH_AVPlayer_GetVideoHeight(v->player, &height);
+        int32_t width = f->width, height = f->height;
         /* Exclude decoder padding. Plane offsets/strides still describe the
          * full allocation, and are checked against its actual byte size. */
         if (width <= 0 || height <= 0 || width > config.width || height > config.height)
             result = OH_ABILITY_ERROR_UNSUPPORTED;
         else
-            result = oh_video_pixels(mapped, (size_t)handle->size, width, height, format, source,
-                                     matrix, transform, out);
+            result = oh_video_pixels_color(mapped, (size_t)handle->size, width, height, format,
+                                           source, matrix, transfer, transform, out);
     } else if (!result)
         result = OH_ABILITY_ERROR_UNSUPPORTED;
     OH_NativeBuffer_Unmap(buffer);
-release : {
-    int released = OH_NativeImage_ReleaseNativeWindowBuffer(v->image, window_buffer, -1);
-    if (released) {
-        OH_NativeWindow_NativeObjectUnreference(window_buffer);
-        if (!result)
-            result = released;
-    }
+release:
     if (result) {
         free(out->rgba);
         memset(out, 0, sizeof(*out));
     }
     return result;
 }
+
+int oh_video_native_color(OHAbility_VideoNativeFrame *f, int *matrix, int *transfer) {
+    OH_NativeBuffer *buffer = NULL;
+    int rc = OH_NativeBuffer_FromNativeWindowBuffer(f->window_buffer, &buffer);
+    if (rc)
+        return rc;
+    OH_NativeBuffer_ColorSpace color = OH_COLORSPACE_NONE;
+    rc = OH_NativeBuffer_GetColorSpace(buffer, &color);
+    if (rc)
+        return rc;
+    *matrix = f->height >= 720 ? 1 : 0;
+    *transfer = 0;
+    switch (color) {
+    case OH_COLORSPACE_BT709_FULL:
+        *matrix = 3;
+        break;
+    case OH_COLORSPACE_BT709_LIMIT:
+        *matrix = 1;
+        break;
+    case OH_COLORSPACE_BT601_EBU_FULL:
+    case OH_COLORSPACE_BT601_SMPTE_C_FULL:
+        *matrix = 2;
+        break;
+    case OH_COLORSPACE_BT601_EBU_LIMIT:
+    case OH_COLORSPACE_BT601_SMPTE_C_LIMIT:
+        *matrix = 0;
+        break;
+    case OH_COLORSPACE_BT2020_HLG_FULL:
+    case OH_COLORSPACE_DISPLAY_BT2020_HLG:
+        *matrix = 5;
+        *transfer = 2;
+        break;
+    case OH_COLORSPACE_BT2020_HLG_LIMIT:
+        *matrix = 4;
+        *transfer = 2;
+        break;
+    case OH_COLORSPACE_BT2020_PQ_FULL:
+    case OH_COLORSPACE_DISPLAY_BT2020_PQ:
+        *matrix = 5;
+        *transfer = 1;
+        break;
+    case OH_COLORSPACE_BT2020_PQ_LIMIT:
+        *matrix = 4;
+        *transfer = 1;
+        break;
+    case OH_COLORSPACE_DISPLAY_BT2020_SRGB:
+        *matrix = 5;
+        *transfer = 3;
+        break;
+    case OH_COLORSPACE_P3_FULL:
+    case OH_COLORSPACE_DISPLAY_P3_SRGB:
+        *matrix = 7;
+        *transfer = 3;
+        break;
+    case OH_COLORSPACE_P3_LIMIT:
+        *matrix = 6;
+        *transfer = 3;
+        break;
+    case OH_COLORSPACE_P3_PQ_FULL:
+    case OH_COLORSPACE_DISPLAY_P3_PQ:
+        *matrix = 7;
+        *transfer = 1;
+        break;
+    case OH_COLORSPACE_P3_PQ_LIMIT:
+        *matrix = 6;
+        *transfer = 1;
+        break;
+    case OH_COLORSPACE_P3_HLG_FULL:
+    case OH_COLORSPACE_DISPLAY_P3_HLG:
+        *matrix = 7;
+        *transfer = 2;
+        break;
+    case OH_COLORSPACE_P3_HLG_LIMIT:
+        *matrix = 6;
+        *transfer = 2;
+        break;
+    case OH_COLORSPACE_LINEAR_SRGB:
+    case OH_COLORSPACE_LINEAR_BT709:
+        *matrix = 3;
+        *transfer = 4;
+        break;
+    case OH_COLORSPACE_LINEAR_P3:
+        *matrix = 7;
+        *transfer = 4;
+        break;
+    case OH_COLORSPACE_LINEAR_BT2020:
+        *matrix = 5;
+        *transfer = 4;
+        break;
+    case OH_COLORSPACE_SRGB_FULL:
+    case OH_COLORSPACE_DISPLAY_SRGB:
+        *matrix = 3;
+        break;
+    case OH_COLORSPACE_SRGB_LIMIT:
+        *matrix = 1;
+        break;
+    case OH_COLORSPACE_NONE:
+        break;
+    default:
+        return OH_ABILITY_ERROR_UNSUPPORTED;
+    }
+    return 0;
+}
+
+int OHAbility_VideoNativeFrameCopyRGBA(OHAbility_VideoNativeFrame *f, OHAbility_VideoFrame *out) {
+    if (!f || !out)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    pthread_mutex_lock(&f->access_lock);
+    int rc = copy_frame(f, out);
+    pthread_mutex_unlock(&f->access_lock);
+    return rc;
 }

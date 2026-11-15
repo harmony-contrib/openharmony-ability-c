@@ -317,6 +317,22 @@ int main(void) {
     assert(OHAbility_VideoReadFrame(v, &f) == 1 && f.rgba == NULL);
     OHAbility_VideoClose(v);
     assert(live == 0);
+    // A renderer lease keeps the consumer/buffer alive after player teardown.
+    assert(OHAbility_VideoOpen(&source, wake, 42, &v) == 0);
+    OHAbility_VideoNativeFrame *native = NULL;
+    assert(OHAbility_VideoAcquireFrame(v, &native) == 0 && native);
+    OHAbility_VideoNativeFrameRetain(native);
+    OHAbility_VideoClose(v);
+    assert(live > 0);
+    int32_t width, height;
+    assert(OHAbility_VideoNativeFrameSize(native, &width, &height) == 0 && width == 2 &&
+           height == 1);
+    assert(OHAbility_VideoNativeFrameCopyRGBA(native, &f) == 0 && f.rgba[0] == 255);
+    free(f.rgba);
+    OHAbility_VideoNativeFrameRelease(native);
+    assert(live > 0);
+    OHAbility_VideoNativeFrameRelease(native);
+    assert(live == 0);
     char path[] = "/tmp/oh-video-native-XXXXXX";
     int fd = mkstemp(path);
     assert(fd >= 0 && write(fd, "test", 4) == 4);

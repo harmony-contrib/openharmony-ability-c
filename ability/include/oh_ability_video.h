@@ -38,6 +38,21 @@ int OHAbility_VideoOpen(const OHAbility_VideoSource *source, OHAbility_VideoWake
                         uintptr_t user, OHAbility_Video **out);
 int OHAbility_VideoGetStatus(OHAbility_Video *video, OHAbility_VideoStatus *out);
 int OHAbility_VideoReadFrame(OHAbility_Video *video, OHAbility_VideoFrame *out);
+/* Native frames retain their consumer and remain valid after VideoClose. Each
+ * Acquire returns one owned reference; Retain/Release are thread-safe. CopyRGBA
+ * and UploadGL serialize access to each frame internally. UploadGL needs a current GLES
+ * 3 context and writes an existing RGBA8 texture of the reported size, preserving
+ * GL state. It imports the decoder buffer without CPU mapping, then performs a
+ * GPU conversion; it is not end-to-end zero-copy and outputs SDR. */
+typedef struct OHAbility_VideoNativeFrame OHAbility_VideoNativeFrame;
+int OHAbility_VideoAcquireFrame(OHAbility_Video *video, OHAbility_VideoNativeFrame **out);
+void OHAbility_VideoNativeFrameRetain(OHAbility_VideoNativeFrame *frame);
+void OHAbility_VideoNativeFrameRelease(OHAbility_VideoNativeFrame *frame);
+int OHAbility_VideoNativeFrameSize(OHAbility_VideoNativeFrame *frame, int32_t *width,
+                                   int32_t *height);
+int OHAbility_VideoNativeFrameCopyRGBA(OHAbility_VideoNativeFrame *frame,
+                                       OHAbility_VideoFrame *out);
+int OHAbility_VideoNativeFrameUploadGL(OHAbility_VideoNativeFrame *frame, uint32_t texture);
 int OHAbility_VideoPlay(OHAbility_Video *video, bool playing);
 int OHAbility_VideoSeek(OHAbility_Video *video, int32_t milliseconds);
 int OHAbility_VideoSetLoop(OHAbility_Video *video, bool loop);

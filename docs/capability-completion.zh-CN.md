@@ -34,3 +34,14 @@ full／trimmed／core-only arm64 编译。覆盖上传分块、重复头、MIME�
 
 公开 SDK 尚无等价的原生拖放强制取消、剪贴板 concealed／无历史语义、独立命名 WebView
 存储。视频仍为 CPU RGBA8，不支持 HDR／10-bit 保真和 GPU 零复制。
+
+
+## 后续补齐（Ability PR #128）
+
+- 新增 `BindDuplex`/`ReadUpload`/`CloseUpload`：每请求一个 64 KiB 缓冲，按需拉取；不再受总上传 64 MiB 和 32 个请求上限限制。旧 `BindStream` 保持兼容。
+- 原生视频帧用引用计数持有 consumer buffer，播放器关闭后仍可安全读取并释放。支持 P010/P010-VU、RGB10A2，以及 PQ/HLG 转 SDR；GPU 导入通过 EGLImage 和 external texture 完成，不经过 CPU 像素映射。
+- GPU 路径仍有一次 GPU 转换，不等于全链路零复制，也不等于 HDR 显示保真；不能把尚未实现的更高规格输出说成系统不支持。
+- 新增资源缓存、JavaScript 存储、HTTP 认证缓存三个精确默认存储操作，来自 [Ability PR #128](https://github.com/harmony-contrib/openharmony-ability/pull/128)，不依赖活跃控制器；它们不等于 MyGo `SiteDataAll` 或各数据类型精确掩码。
+- C ASAN/UBSAN 覆盖大上传、40 请求、取消和晚到回调、播放器先关闭的帧生命周期及 10-bit 像素转换。宿主 GLES/Metal 验证着色器的 12 种变换、透明度、PQ/HLG 转换；OHOS 原生缓冲区导入仍须签名 HAP 真机验收。
+
+这些条目更新上文历史阶段的对应能力边界，完整新接口语义见[英文记录](capability-completion.md)。

@@ -1479,6 +1479,88 @@ OHAbility_Webview_DefaultClearCookiesPromise(napi_env env,
     return oc_promise(env, &method_DefaultClearCookies, &oc_WebviewDefaultStoreRequest, request,
                       options, 0);
 }
+static const OHAbility_BridgeMethod method_DefaultClearHttpAuth = {
+    "ohos.webview", "default-clear-http-auth", "ohos.webview.DefaultStoreRequest",
+    "ohos.webview.Acknowledgement"};
+int OHAbility_Webview_DefaultClearHttpAuth(const OHAbility_WebviewDefaultStoreRequest *request,
+                                           const OHAbility_CallOptions *options,
+                                           OHAbility_WebviewAcknowledgement_Completion completion,
+                                           void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WebviewAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_DefaultClearHttpAuth, &oc_WebviewDefaultStoreRequest,
+                          &oc_WebviewAcknowledgement, request, options,
+                          completed_WebviewAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Webview_DefaultClearHttpAuthPromise(napi_env env,
+                                              const OHAbility_WebviewDefaultStoreRequest *request,
+                                              const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_DefaultClearHttpAuth, &oc_WebviewDefaultStoreRequest, request,
+                      options, 0);
+}
+static const OHAbility_BridgeMethod method_DefaultClearResourceCache = {
+    "ohos.webview", "default-clear-resource-cache", "ohos.webview.DefaultStoreRequest",
+    "ohos.webview.Acknowledgement"};
+int OHAbility_Webview_DefaultClearResourceCache(
+    const OHAbility_WebviewDefaultStoreRequest *request, const OHAbility_CallOptions *options,
+    OHAbility_WebviewAcknowledgement_Completion completion, void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WebviewAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_DefaultClearResourceCache, &oc_WebviewDefaultStoreRequest,
+                          &oc_WebviewAcknowledgement, request, options,
+                          completed_WebviewAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_Webview_DefaultClearResourceCachePromise(
+    napi_env env, const OHAbility_WebviewDefaultStoreRequest *request,
+    const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_DefaultClearResourceCache, &oc_WebviewDefaultStoreRequest,
+                      request, options, 0);
+}
+static const OHAbility_BridgeMethod method_DefaultClearWebStorage = {
+    "ohos.webview", "default-clear-web-storage", "ohos.webview.DefaultStoreRequest",
+    "ohos.webview.Acknowledgement"};
+int OHAbility_Webview_DefaultClearWebStorage(const OHAbility_WebviewDefaultStoreRequest *request,
+                                             const OHAbility_CallOptions *options,
+                                             OHAbility_WebviewAcknowledgement_Completion completion,
+                                             void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WebviewAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_DefaultClearWebStorage, &oc_WebviewDefaultStoreRequest,
+                          &oc_WebviewAcknowledgement, request, options,
+                          completed_WebviewAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Webview_DefaultClearWebStoragePromise(napi_env env,
+                                                const OHAbility_WebviewDefaultStoreRequest *request,
+                                                const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_DefaultClearWebStorage, &oc_WebviewDefaultStoreRequest, request,
+                      options, 0);
+}
 static const OHAbility_BridgeMethod method_DefaultCookies = {"ohos.webview", "default-cookies",
                                                              "ohos.webview.DefaultStoreRequest",
                                                              "ohos.webview.CookiesResponse"};

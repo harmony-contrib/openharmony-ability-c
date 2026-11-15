@@ -9,6 +9,7 @@
 
 typedef struct Binding {
     OHAbility_WebStreamCallbacks callbacks;
+    OHAbility_WebDuplexCallbacks duplex;
 } Binding;
 typedef struct Pending {
     uint64_t token;
@@ -22,6 +23,9 @@ typedef struct Pending {
     uint8_t *body, buffer[CHUNK];
     size_t size, capacity;
     int stopped, responded, finishing, refs, driving, again, no_body;
+    pthread_cond_t upload_changed;
+    size_t upload_offset, upload_length;
+    int upload_ready, upload_eof, upload_reading, upload_closed;
     struct Pending *next;
 } Pending;
 static pthread_once_t once = PTHREAD_ONCE_INIT;
@@ -58,11 +62,13 @@ static void release(Pending *p) {
     free(p->headers);
     body_capacity -= p->capacity;
     free(p->body);
+    pthread_cond_destroy(&p->upload_changed);
     free(p);
 }
 static void fail(Pending *p) {
     if (!p->stopped && !p->finishing) {
         p->finishing = 1;
+        pthread_cond_broadcast(&p->upload_changed);
         OH_ArkWebResourceHandler_DidFailWithErrorV2(p->handler, ARKWEB_ERR_ABORTED, true);
     }
 }
@@ -80,6 +86,22 @@ static void read_next(Pending *p);
 static void body_read(const ArkWeb_HttpBodyStream *stream, uint8_t *buffer, int count) {
     pthread_mutex_lock(&lock);
     Pending *p = OH_ArkWebHttpBodyStream_GetUserData(stream);
+    if (p->binding->duplex.on_request) {
+        p->upload_reading = 0;
+        if (!p->stopped && !p->finishing && !p->upload_closed) {
+            if (count < 0 || count > CHUNK || (!count && !OH_ArkWebHttpBodyStream_IsEof(stream)))
+                fail(p);
+            else {
+                p->upload_length = (size_t)count;
+                p->upload_offset = 0;
+                p->upload_eof = OH_ArkWebHttpBodyStream_IsEof(stream);
+            }
+        }
+        pthread_cond_broadcast(&p->upload_changed);
+        release(p);
+        pthread_mutex_unlock(&lock);
+        return;
+    }
     if (!p->stopped && !p->finishing) {
         if (count < 0 || count > CHUNK || (size_t)count > BODY_LIMIT - p->size ||
             (!count && !OH_ArkWebHttpBodyStream_IsEof(stream))) {
@@ -133,7 +155,15 @@ static void body_init(const ArkWeb_HttpBodyStream *stream, ArkWeb_NetError rc) {
     pthread_mutex_lock(&lock);
     Pending *p = OH_ArkWebHttpBodyStream_GetUserData(stream);
     if (!p->stopped && !p->finishing) {
-        if (rc || OH_ArkWebHttpBodyStream_GetSize(stream) > BODY_LIMIT)
+        if (p->binding->duplex.on_request) {
+            if (rc || OH_ArkWebHttpBodyStream_SetAsyncReadCallback(p->stream, body_read))
+                fail(p);
+            else {
+                p->upload_ready = 1;
+                p->upload_eof = OH_ArkWebHttpBodyStream_IsEof(stream);
+            }
+            pthread_cond_broadcast(&p->upload_changed);
+        } else if (rc || OH_ArkWebHttpBodyStream_GetSize(stream) > BODY_LIMIT)
             fail(p);
         else if (OH_ArkWebHttpBodyStream_IsEof(stream))
             deliver(p);
@@ -155,7 +185,10 @@ static void stopped(const char *id, const ArkWeb_ResourceRequest *request, void 
         if (p->request == request) {
             *link = p->next;
             p->stopped = 1;
+            pthread_cond_broadcast(&p->upload_changed);
             active_count--;
+            if (p->binding->duplex.on_stop)
+                p->binding->duplex.on_stop(p->token, p->binding->duplex.userdata);
             if (p->binding->callbacks.on_stop)
                 p->binding->callbacks.on_stop(p->token, p->binding->callbacks.userdata);
             release(p);
@@ -169,7 +202,7 @@ static void start(const char *id, ArkWeb_ResourceRequest *request,
                   const ArkWeb_ResourceHandler *handler, bool *intercept, void *userdata) {
     (void)id;
     pthread_mutex_lock(&lock);
-    if (active_count >= 32) {
+    if (!((Binding *)userdata)->duplex.on_request && active_count >= 32) {
         pthread_mutex_unlock(&lock);
         return;
     }
@@ -178,6 +211,7 @@ static void start(const char *id, ArkWeb_ResourceRequest *request,
         pthread_mutex_unlock(&lock);
         return;
     }
+    pthread_cond_init(&p->upload_changed, NULL);
     active_count++;
     p->request = request;
     p->handler = handler;
@@ -217,9 +251,21 @@ static void start(const char *id, ArkWeb_ResourceRequest *request,
         }
     }
     OH_ArkWebResourceRequest_GetHttpBodyStream(request, &p->stream);
-    if (!p->stream)
-        deliver(p);
-    else {
+    if (p->binding->duplex.on_request &&
+        !p->binding->duplex.on_request(p->token, p->url, p->method, p->headers, p->header_count,
+                                       p->binding->duplex.userdata)) {
+        fail(p);
+        goto done;
+    }
+    if (p->stopped || p->finishing)
+        goto done;
+    if (!p->stream) {
+        if (p->binding->duplex.on_request) {
+            p->upload_ready = p->upload_eof = 1;
+            pthread_cond_broadcast(&p->upload_changed);
+        } else
+            deliver(p);
+    } else {
         if (OH_ArkWebHttpBodyStream_SetUserData(p->stream, p)) {
             fail(p);
             goto done;
@@ -241,7 +287,7 @@ int OHAbility_Webview_BindStream(const char *id, const char *scheme,
     if (!callbacks || !callbacks->on_request)
         return OH_ABILITY_ERROR_INVALID_ARG;
     pthread_once(&once, init_lock);
-    Binding *b = malloc(sizeof(*b));
+    Binding *b = calloc(1, sizeof(*b));
     if (!b)
         return OH_ABILITY_ERROR_NO_MEMORY;
     b->callbacks = *callbacks;
@@ -250,6 +296,69 @@ int OHAbility_Webview_BindStream(const char *id, const char *scheme,
     if (rc)
         free(b);
     return rc;
+}
+int OHAbility_Webview_BindDuplex(const char *id, const char *scheme,
+                                 const OHAbility_WebDuplexCallbacks *callbacks) {
+    if (!callbacks || !callbacks->on_request)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    pthread_once(&once, init_lock);
+    Binding *b = calloc(1, sizeof(*b));
+    if (!b)
+        return OH_ABILITY_ERROR_NO_MEMORY;
+    b->duplex = *callbacks;
+    OHAbility_WebviewProtocol protocol = {start, stopped, b};
+    int rc = OHAbility_Webview_BindProtocol(id, scheme, &protocol);
+    if (rc)
+        free(b);
+    return rc;
+}
+int OHAbility_WebStream_ReadUpload(uint64_t token, uint8_t *data, size_t capacity, size_t *read) {
+    if (!read || (capacity && !data))
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    *read = 0;
+    if (!capacity)
+        return 0;
+    pthread_once(&once, init_lock);
+    pthread_mutex_lock(&lock);
+    Pending *p = find(token);
+    if (!p || !p->binding->duplex.on_request) {
+        pthread_mutex_unlock(&lock);
+        return OH_ABILITY_ERROR_NOT_FOUND;
+    }
+    p->refs++;
+    while (!p->upload_length && !p->upload_eof && !p->upload_closed && !p->stopped &&
+           !p->finishing) {
+        if (p->upload_ready && !p->upload_reading) {
+            p->upload_reading = 1;
+            p->refs++;
+            OH_ArkWebHttpBodyStream_AsyncRead(p->stream, p->buffer, CHUNK);
+        }
+        if (!p->upload_length && !p->upload_eof && !p->upload_closed && !p->stopped &&
+            !p->finishing)
+            pthread_cond_wait(&p->upload_changed, &lock);
+    }
+    int rc = p->stopped || p->finishing ? OH_ABILITY_ERROR_NOT_FOUND : 0;
+    if (!rc && !p->upload_closed) {
+        *read = p->upload_length < capacity ? p->upload_length : capacity;
+        if (*read)
+            memcpy(data, p->buffer + p->upload_offset, *read);
+        p->upload_offset += *read;
+        p->upload_length -= *read;
+    }
+    release(p);
+    pthread_mutex_unlock(&lock);
+    return rc;
+}
+void OHAbility_WebStream_CloseUpload(uint64_t token) {
+    pthread_once(&once, init_lock);
+    pthread_mutex_lock(&lock);
+    Pending *p = find(token);
+    if (p) {
+        p->upload_closed = 1;
+        p->upload_length = 0;
+        pthread_cond_broadcast(&p->upload_changed);
+    }
+    pthread_mutex_unlock(&lock);
 }
 static bool valid_header(const char *name, const char *value) {
     if (!name || !*name || !value || strchr(value, '\r') || strchr(value, '\n'))
@@ -381,6 +490,7 @@ static int finish(uint64_t token, bool success) {
         return OH_ABILITY_ERROR_NOT_FOUND;
     p->refs++;
     p->finishing = 1;
+    pthread_cond_broadcast(&p->upload_changed);
     int rc =
         success && p->responded
             ? OH_ArkWebResourceHandler_DidFinish(p->handler)

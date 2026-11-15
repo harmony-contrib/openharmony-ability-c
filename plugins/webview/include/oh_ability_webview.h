@@ -737,6 +737,28 @@ napi_value
 OHAbility_Webview_DefaultClearCookiesPromise(napi_env env,
                                              const OHAbility_WebviewDefaultStoreRequest *request,
                                              const OHAbility_CallOptions *options);
+int OHAbility_Webview_DefaultClearHttpAuth(const OHAbility_WebviewDefaultStoreRequest *request,
+                                           const OHAbility_CallOptions *options,
+                                           OHAbility_WebviewAcknowledgement_Completion completion,
+                                           void *userdata);
+napi_value
+OHAbility_Webview_DefaultClearHttpAuthPromise(napi_env env,
+                                              const OHAbility_WebviewDefaultStoreRequest *request,
+                                              const OHAbility_CallOptions *options);
+int OHAbility_Webview_DefaultClearResourceCache(
+    const OHAbility_WebviewDefaultStoreRequest *request, const OHAbility_CallOptions *options,
+    OHAbility_WebviewAcknowledgement_Completion completion, void *userdata);
+napi_value OHAbility_Webview_DefaultClearResourceCachePromise(
+    napi_env env, const OHAbility_WebviewDefaultStoreRequest *request,
+    const OHAbility_CallOptions *options);
+int OHAbility_Webview_DefaultClearWebStorage(const OHAbility_WebviewDefaultStoreRequest *request,
+                                             const OHAbility_CallOptions *options,
+                                             OHAbility_WebviewAcknowledgement_Completion completion,
+                                             void *userdata);
+napi_value
+OHAbility_Webview_DefaultClearWebStoragePromise(napi_env env,
+                                                const OHAbility_WebviewDefaultStoreRequest *request,
+                                                const OHAbility_CallOptions *options);
 int OHAbility_Webview_DefaultCookies(const OHAbility_WebviewDefaultStoreRequest *request,
                                      const OHAbility_CallOptions *options,
                                      OHAbility_WebviewCookiesResponse_Completion completion,

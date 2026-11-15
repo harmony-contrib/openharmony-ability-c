@@ -1,6 +1,7 @@
 #include "oh_ability_webview_native.h"
 #include "oh_ability_webview_stream.h"
 #include <assert.h>
+#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -11,6 +12,8 @@ struct ArkWeb_HttpBodyStream_ {
     ArkWeb_HttpBodyStreamAsyncReadCallback read;
     uint8_t *buffer;
     int length, eof;
+    size_t remaining, produced;
+    int automatic;
 };
 struct ArkWeb_ResourceRequest_ {
     const char *method;
@@ -35,6 +38,17 @@ static uint64_t token;
 static int requests, stops, finished, failed, destroyed_handler, destroyed_body, headers_received;
 static size_t received_bytes;
 static int stop_on_response;
+static pthread_mutex_t test_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t test_changed = PTHREAD_COND_INITIALIZER;
+static int read_started;
+static int read_result;
+static void *blocked_reader(void *unused) {
+    (void)unused;
+    uint8_t bytes[32];
+    size_t n;
+    read_result = OHAbility_WebStream_ReadUpload(token, bytes, sizeof(bytes), &n);
+    return NULL;
+}
 static void stop(void) { protocol.on_stop("w", &request, protocol.userdata); }
 int OHAbility_Webview_BindProtocol(const char *id, const char *scheme,
                                    const OHAbility_WebviewProtocol *p) {
@@ -98,6 +112,21 @@ void OH_ArkWebHttpBodyStream_AsyncRead(const ArkWeb_HttpBodyStream *s, uint8_t *
                                        int length) {
     ((ArkWeb_HttpBodyStream *)s)->buffer = buffer;
     ((ArkWeb_HttpBodyStream *)s)->length = length;
+    if (s->automatic) {
+        ArkWeb_HttpBodyStream *mutable = (ArkWeb_HttpBodyStream *)s;
+        size_t n = mutable->remaining < (size_t)length ? mutable->remaining : (size_t)length;
+        for (size_t i = 0; i < n; ++i)
+            buffer[i] = (uint8_t)(mutable->produced + i);
+        mutable->produced += n;
+        mutable->remaining -= n;
+        mutable->eof = mutable->remaining == 0;
+        mutable->read(s, buffer, (int)n);
+    } else {
+        pthread_mutex_lock(&test_lock);
+        read_started = 1;
+        pthread_cond_broadcast(&test_changed);
+        pthread_mutex_unlock(&test_lock);
+    }
 }
 int32_t OH_ArkWebResourceHandler_Destroy(const ArkWeb_ResourceHandler *h) {
     (void)h;
@@ -166,6 +195,13 @@ static int receive(uint64_t t, const char *url, const char *method,
         assert(length == 3 && body[0] == 0 && body[1] == 255 && body[2] == 1);
     } else
         assert(length == 0);
+    token = t;
+    requests++;
+    return 1;
+}
+static int receive_duplex(uint64_t t, const char *url, const char *method,
+                          const OHAbility_WebHeader *headers, size_t count, void *u) {
+    assert(u == (void *)42 && url && method && count == 2 && headers);
     token = t;
     requests++;
     return 1;
@@ -239,6 +275,56 @@ int main(void) {
     OHAbility_WebStream_CancelAll();
     assert(failed == 1);
     OHAbility_WebStream_CancelAll();
+    OHAbility_WebDuplexCallbacks duplex = {receive_duplex, canceled, (void *)42};
+    assert(!OHAbility_Webview_BindDuplex("w", "app", &duplex));
+    begin("POST", true);
+    stream.automatic = 1;
+    stream.remaining = 80u * 1024u * 1024u + 7;
+    stream.init(&stream, ARKWEB_NET_OK);
+    uint8_t upload[17003];
+    size_t n, total = 0;
+    do {
+        assert(!OHAbility_WebStream_ReadUpload(token, upload, sizeof(upload), &n));
+        for (size_t i = 0; i < n; ++i)
+            assert(upload[i] == (uint8_t)(total + i));
+        total += n;
+    } while (n);
+    assert(total == 80u * 1024u * 1024u + 7);
+    OHAbility_WebStream_CloseUpload(token);
+    assert(!OHAbility_WebStream_Respond(token, 204, NULL, 0));
+    assert(!OHAbility_WebStream_Finish(token));
+    /* Cancel an outstanding asynchronous read, then deliver its late callback. */
+    begin("POST", true);
+    stream.init(&stream, ARKWEB_NET_OK);
+    pthread_t worker;
+    read_started = 0;
+    assert(!pthread_create(&worker, NULL, blocked_reader, NULL));
+    pthread_mutex_lock(&test_lock);
+    while (!read_started)
+        pthread_cond_wait(&test_changed, &test_lock);
+    pthread_mutex_unlock(&test_lock);
+    stop();
+    assert(!pthread_join(worker, NULL));
+    assert(read_result != 0);
+    stream.read(&stream, stream.buffer, 0);
+    /* Closing an unread upload does not cancel its response. */
+    begin("POST", true);
+    OHAbility_WebStream_CloseUpload(token);
+    stream.init(&stream, ARKWEB_NET_OK);
+    assert(!OHAbility_WebStream_ReadUpload(token, upload, sizeof(upload), &n) && !n);
+    assert(!OHAbility_WebStream_Respond(token, 200, NULL, 0));
+    assert(!OHAbility_WebStream_Finish(token));
+    /* The duplex API has no 32-request admission ceiling. */
+    ArkWeb_ResourceRequest parallel[40];
+    for (int i = 0; i < 40; ++i) {
+        parallel[i] = (ArkWeb_ResourceRequest){"GET", NULL};
+        bool intercept = false;
+        protocol.on_start("w", &parallel[i], &handler, &intercept, protocol.userdata);
+        assert(intercept);
+    }
+    for (int i = 0; i < 40; ++i)
+        protocol.on_stop("w", &parallel[i], protocol.userdata);
+    puts("duplex: 80 MiB+ upload, pull reads, cancellation, close and 40 active requests passed");
     printf("web stream: headers, upload chunks, >64MiB response, HEAD, cancellation and late "
            "callbacks passed\n");
 }

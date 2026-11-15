@@ -4404,6 +4404,33 @@
       },
       {
         "method": "call_async",
+        "action": "default-clear-resource-cache",
+        "types": [
+          "WebviewBridgePlugin",
+          "WebviewDefaultStoreRequest",
+          "WebviewAcknowledgement"
+        ]
+      },
+      {
+        "method": "call_async",
+        "action": "default-clear-web-storage",
+        "types": [
+          "WebviewBridgePlugin",
+          "WebviewDefaultStoreRequest",
+          "WebviewAcknowledgement"
+        ]
+      },
+      {
+        "method": "call_async",
+        "action": "default-clear-http-auth",
+        "types": [
+          "WebviewBridgePlugin",
+          "WebviewDefaultStoreRequest",
+          "WebviewAcknowledgement"
+        ]
+      },
+      {
+        "method": "call_async",
         "action": "default-set-cookie",
         "types": [
           "WebviewBridgePlugin",
@@ -4710,6 +4737,24 @@
       },
       {
         "action": "default-clear-cookies",
+        "request": "WebviewDefaultStoreRequest",
+        "response": "WebviewAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "default-clear-http-auth",
+        "request": "WebviewDefaultStoreRequest",
+        "response": "WebviewAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "default-clear-resource-cache",
+        "request": "WebviewDefaultStoreRequest",
+        "response": "WebviewAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "default-clear-web-storage",
         "request": "WebviewDefaultStoreRequest",
         "response": "WebviewAcknowledgement",
         "timeout_ms": 0

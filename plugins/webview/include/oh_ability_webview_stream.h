@@ -22,6 +22,22 @@ typedef struct OHAbility_WebStreamCallbacks {
  * Functions below are thread safe; expired tokens deterministically fail. */
 int OHAbility_Webview_BindStream(const char *id, const char *scheme,
                                  const OHAbility_WebStreamCallbacks *callbacks);
+/* Duplex requests are delivered as soon as their headers arrive. ReadUpload must
+ * run outside on_request (on a worker), and pulls at most one 64 KiB chunk ahead.
+ * There is no fixed total upload size or request-count limit. Resources are
+ * bounded per active reader; allocation failure is reported by the platform.
+ * CloseUpload discards unread upload bytes without canceling the response. */
+typedef struct OHAbility_WebDuplexCallbacks {
+    int (*on_request)(uint64_t token, const char *url, const char *method,
+                      const OHAbility_WebHeader *headers, size_t header_count, void *userdata);
+    void (*on_stop)(uint64_t token, void *userdata);
+    void *userdata;
+} OHAbility_WebDuplexCallbacks;
+int OHAbility_Webview_BindDuplex(const char *id, const char *scheme,
+                                 const OHAbility_WebDuplexCallbacks *callbacks);
+/* Blocking read, thread safe; zero bytes means EOF. Stop/Fail wakes readers. */
+int OHAbility_WebStream_ReadUpload(uint64_t token, uint8_t *data, size_t capacity, size_t *read);
+void OHAbility_WebStream_CloseUpload(uint64_t token);
 int OHAbility_WebStream_Respond(uint64_t token, int status, const OHAbility_WebHeader *headers,
                                 size_t count);
 /* Sends one chunk, <=64 KiB. No application-level full-response buffering.
