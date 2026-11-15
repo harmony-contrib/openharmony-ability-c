@@ -25,6 +25,7 @@ set(OH_ABILITY_SOURCES
     src/secrets.c
     src/audio.c
     src/configuration.c
+    src/window_color.c
 )
 if(OH_ABILITY_ENABLE_VIDEO)
     list(APPEND OH_ABILITY_SOURCES src/video.c src/video_pixels.c src/video_gl.c src/video_gl_import.c)

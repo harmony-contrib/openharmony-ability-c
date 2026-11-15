@@ -58,6 +58,17 @@ valid after closing the player. Consumers choose one of these paths:
 requiring a GL context or mapping pixels, so an adapter can choose its output
 before importing a frame. It reports errors separately from an SDR result.
 
+The core `oh_ability_window_color.h` facade provides
+`OHAbility_NativeWindowSetColorSpace` for a caller-owned window. It tags encoded
+sRGB, Display P3 or BT.2020 PQ pixels, and sets the HDR type to HDR10 for PQ.
+Selecting sRGB or P3 clears a previous HDR type with `OH_VIDEO_NONE` (API 13+).
+It neither creates an EGL surface nor chooses its precision: callers must
+negotiate a compatible format, render matching encoded values and serialize
+window access with drawing and disposal. Errors preserve the native status;
+a partially configured window must not be presented until configuration succeeds.
+It does not invent mastering-display or content-light metadata. Host regression
+checks for transitions and native failures are in `scripts/test-window-color.sh`.
+
 Dimensions are limited to 4096 per axis. When color metadata is absent, the
 fallback is limited-range BT.709 at 720 lines or higher, BT.601 otherwise. The
 external sampler contract follows

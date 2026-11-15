@@ -126,6 +126,7 @@ commit `7080301cf85a06dc0936ed63b5844b6371e47d2e` with marked local embedding ch
 scripts/test.sh --asan
 scripts/test-plugins.sh --asan
 scripts/test-video.sh
+scripts/test-window-color.sh
 ```
 
 Host tests use real Node N-API with platform doubles. All 22 plugin libraries have been built for
