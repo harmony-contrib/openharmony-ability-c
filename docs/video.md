@@ -3,7 +3,7 @@
 English | [简体中文](video.zh-CN.md)
 
 Enable `OH_ABILITY_ENABLE_VIDEO` and include `oh_ability_video.h`. The optional
-target links AVPlayer, NativeImage, NativeBuffer and native media core. It starts
+target links AVPlayer, NativeImage, NativeBuffer, native media core and codecbase. It starts
 no player or timer until `OHAbility_VideoOpen`. No ArkTS plugin is required.
 
 Serialize calls on a worker. `Wake` can run on a native thread; only signal the
@@ -57,6 +57,16 @@ valid after closing the player. Consumers choose one of these paths:
 `VideoNativeFrameGetColorInfo` reads the same transfer/gamut metadata without
 requiring a GL context or mapping pixels, so an adapter can choose its output
 before importing a frame. It reports errors separately from an SDR result.
+
+On API 22+, unavailable allocator color metadata can fall back to the selected
+video track description. Preparation is asynchronous, so the worker retries the
+query when acquiring a frame and copies the description into each frame lease.
+It remains valid after closing the player. Supported source color metadata is
+used explicitly; unknown transfer/gamut combinations are rejected. Packed RGB
+allocations with no plane descriptors use the native byte stride, while YUV
+still requires the allocator's plane layout. These paths have been exercised by
+Ability Go's DevEco emulator CPU decode probes; GLES presentation remains a
+separate runtime check.
 
 The core `oh_ability_window_color.h` facade provides
 `OHAbility_NativeWindowSetColorSpace` for a caller-owned window. It tags encoded

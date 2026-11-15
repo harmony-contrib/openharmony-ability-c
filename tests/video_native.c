@@ -1,11 +1,13 @@
 /* Host NDK double: executes the real facade, including all failure cleanup.
  * Does not claim to exercise the OS media service or graphics allocator. */
 #include "oh_ability_video.h"
+#include "video_internal.h"
 #include <assert.h>
 #include <fcntl.h>
 #include <multimedia/player_framework/avplayer.h>
 #include <multimedia/player_framework/native_avbuffer.h>
 #include <multimedia/player_framework/native_avformat.h>
+#include <native_buffer/graphic_error_code.h>
 #include <native_buffer/native_buffer.h>
 #include <native_image/native_image.h>
 #include <stdarg.h>
@@ -42,6 +44,18 @@ struct NativeWindowBuffer {
     OH_NativeBuffer native;
 };
 static int calls, fail_at, live, wakes, last_source_fd = -1;
+struct OH_AVFormat {
+    int32_t values[4];
+};
+static int32_t track_color[4] = {2, 2, 2, 0};
+static int color_error, native_format = NATIVEBUFFER_PIXEL_FMT_RGBA_8888;
+static bool track_available = true;
+static int delayed_track_reads;
+static bool empty_rgb_planes;
+const char *OH_MD_KEY_COLOR_PRIMARIES = "color_primaries";
+const char *OH_MD_KEY_TRANSFER_CHARACTERISTICS = "transfer";
+const char *OH_MD_KEY_MATRIX_COEFFICIENTS = "matrix";
+const char *OH_MD_KEY_RANGE_FLAG = "range";
 const char *OH_PLAYER_BUFFERING_TYPE = "buffering_type";
 static bool fails(void) { return ++calls == fail_at; }
 static void *allocate(size_t size) {
@@ -171,11 +185,34 @@ int32_t OH_AVBuffer_GetCapacity(OH_AVBuffer *p) {
 }
 uint8_t *OH_AVBuffer_GetAddr(OH_AVBuffer *p) { return p->bytes; }
 bool OH_AVFormat_GetIntValue(OH_AVFormat *f, const char *key, int32_t *out) {
-    (void)f;
-    (void)key;
-    (void)out;
+    const char *keys[] = {OH_MD_KEY_COLOR_PRIMARIES, OH_MD_KEY_TRANSFER_CHARACTERISTICS,
+                          OH_MD_KEY_MATRIX_COEFFICIENTS, OH_MD_KEY_RANGE_FLAG};
+    for (int i = 0; f && i < 4; i++) {
+        if (!strcmp(keys[i], key)) {
+            *out = f->values[i];
+            return true;
+        }
+    }
     return false;
 }
+OH_AVErrCode OH_AVPlayer_GetCurrentTrack(OH_AVPlayer *p, int32_t type, int32_t *index) {
+    assert(p && type == 1);
+    *index = 0;
+    return AV_ERR_OK;
+}
+OH_AVFormat *OH_AVPlayer_GetTrackDescription(OH_AVPlayer *p, uint32_t index) {
+    assert(p && index == 0);
+    if (delayed_track_reads > 0) {
+        delayed_track_reads--;
+        return NULL;
+    }
+    if (!track_available)
+        return NULL;
+    OH_AVFormat *f = allocate(sizeof(*f));
+    memcpy(f->values, track_color, sizeof(track_color));
+    return f;
+}
+void OH_AVFormat_Destroy(OH_AVFormat *f) { destroy(f); }
 OH_AVErrCode OH_AVPlayer_GetState(OH_AVPlayer *p, AVPlayerState *s) {
     *s = p->state;
     return AV_ERR_OK;
@@ -259,17 +296,18 @@ BufferHandle *OH_NativeWindow_GetBufferHandleFromNative(OHNativeWindowBuffer *b)
 }
 void OH_NativeBuffer_GetConfig(OH_NativeBuffer *b, OH_NativeBuffer_Config *out) {
     (void)b;
-    *out = (OH_NativeBuffer_Config){
-        .width = 2, .height = 1, .stride = 8, .format = NATIVEBUFFER_PIXEL_FMT_RGBA_8888};
+    *out = (OH_NativeBuffer_Config){.width = 2, .height = 1, .stride = 8, .format = native_format};
 }
 int32_t OH_NativeBuffer_GetColorSpace(OH_NativeBuffer *b, OH_NativeBuffer_ColorSpace *out) {
     (void)b;
     *out = OH_COLORSPACE_SRGB_FULL;
-    return 0;
+    return color_error;
 }
 int32_t OH_NativeBuffer_MapPlanes(OH_NativeBuffer *b, void **out, OH_NativeBuffer_Planes *planes) {
     *out = b->bytes;
     *planes = (OH_NativeBuffer_Planes){.planeCount = 1, .planes = {{0, 8, 4}}};
+    if (empty_rgb_planes)
+        memset(planes, 0, sizeof(*planes));
     return 0;
 }
 int32_t OH_NativeBuffer_Map(OH_NativeBuffer *b, void **out) {
@@ -288,6 +326,35 @@ int32_t OH_NativeWindow_NativeWindowHandleOpt(OHNativeWindow *w, int code, ...) 
     *va_arg(args, int32_t *) = 0;
     va_end(args);
     return 0;
+}
+static void color_case(int format, int primary, int transfer, int coefficients, int range,
+                       int error, int expected, int matrix_out, int transfer_out) {
+    native_format = format;
+    track_color[0] = primary;
+    track_color[1] = transfer;
+    track_color[2] = coefficients;
+    track_color[3] = range;
+    color_error = error;
+    OHAbility_VideoSource source = {.data = (const uint8_t *)"test", .length = 4};
+    OHAbility_Video *v;
+    OHAbility_VideoNativeFrame *frame;
+    assert(OHAbility_VideoOpen(&source, wake, 42, &v) == 0);
+    assert(OHAbility_VideoAcquireFrame(v, &frame) == 0);
+    OHAbility_VideoClose(v);
+    /* Changing source fixtures after close must not affect the owned snapshot. */
+    memset(track_color, 0, sizeof(track_color));
+    int matrix = -1, tr = -1;
+    assert(oh_video_native_color(frame, &matrix, &tr) == expected);
+    if (!expected)
+        assert(matrix == matrix_out && tr == transfer_out);
+    if (!expected && format == NATIVEBUFFER_PIXEL_FMT_RGBA_8888 && !tr) {
+        OHAbility_VideoFrame pixels;
+        assert(OHAbility_VideoNativeFrameCopyRGBA(frame, &pixels) == 0);
+        assert(pixels.rgba[0] == 255 && pixels.rgba[6] == 255);
+        free(pixels.rgba);
+    }
+    OHAbility_VideoNativeFrameRelease(frame);
+    assert(live == 0);
 }
 int main(void) {
     OHAbility_VideoSource source = {.data = (const uint8_t *)"test-data", .length = 9};
@@ -317,6 +384,35 @@ int main(void) {
     assert(OHAbility_VideoReadFrame(v, &f) == 1 && f.rgba == NULL);
     OHAbility_VideoClose(v);
     assert(live == 0);
+    int unavailable[] = {NATIVE_ERROR_UNKNOWN, NATIVE_ERROR_BUFFER_STATE_INVALID,
+                         NATIVE_ERROR_UNSUPPORTED};
+    delayed_track_reads = 1;
+    color_case(NATIVEBUFFER_PIXEL_FMT_RGBA_8888, 2, 2, 2, 0, NATIVE_ERROR_UNKNOWN, 0, 3, 0);
+    assert(delayed_track_reads == 0);
+    empty_rgb_planes = true;
+    color_case(NATIVEBUFFER_PIXEL_FMT_RGBA_8888, 2, 2, 2, 0, NATIVE_ERROR_UNKNOWN, 0, 3, 0);
+    empty_rgb_planes = false;
+    for (unsigned i = 0; i < sizeof(unavailable) / sizeof(*unavailable); i++)
+        color_case(NATIVEBUFFER_PIXEL_FMT_RGBA_8888, 2, 2, 2, 0, unavailable[i], 0, 3, 0);
+    color_case(NATIVEBUFFER_PIXEL_FMT_YCBCR_420_SP, 2, 2, 2, 0, NATIVE_ERROR_UNKNOWN, 0, 0, 0);
+    color_case(NATIVEBUFFER_PIXEL_FMT_YCBCR_420_SP, 1, 1, 1, 1, NATIVE_ERROR_UNKNOWN, 0, 3, 0);
+    color_case(NATIVEBUFFER_PIXEL_FMT_YCBCR_P010, 9, 16, 9, 0, NATIVE_ERROR_UNKNOWN, 0, 4, 1);
+    color_case(NATIVEBUFFER_PIXEL_FMT_YCRCB_P010, 9, 18, 9, 1, NATIVE_ERROR_UNKNOWN, 0, 5, 2);
+    color_case(NATIVEBUFFER_PIXEL_FMT_RGBA_8888, 12, 13, 0, 1, NATIVE_ERROR_UNKNOWN, 0, 7, 3);
+    color_case(NATIVEBUFFER_PIXEL_FMT_RGBA_8888, 2, 2, 2, 0, NATIVE_ERROR_INVALID_ARGUMENTS,
+               NATIVE_ERROR_INVALID_ARGUMENTS, 0, 0);
+    color_case(NATIVEBUFFER_PIXEL_FMT_RGBA_8888, 9, 16, 9, 0, NATIVE_ERROR_UNKNOWN,
+               OH_ABILITY_ERROR_UNSUPPORTED, 0, 0);
+    color_case(NATIVEBUFFER_PIXEL_FMT_YCBCR_420_SP, 1, 99, 1, 0, NATIVE_ERROR_UNKNOWN,
+               OH_ABILITY_ERROR_UNSUPPORTED, 0, 0);
+    /* Valid buffer metadata takes priority, even over an unsupported source. */
+    color_case(NATIVEBUFFER_PIXEL_FMT_RGBA_8888, 99, 99, 99, 0, 0, 0, 3, 0);
+    track_available = false;
+    color_case(NATIVEBUFFER_PIXEL_FMT_RGBA_8888, 2, 2, 2, 0, NATIVE_ERROR_UNKNOWN,
+               OH_ABILITY_ERROR_UNSUPPORTED, 0, 0);
+    track_available = true;
+    color_error = 0;
+    native_format = NATIVEBUFFER_PIXEL_FMT_RGBA_8888;
     // A renderer lease keeps the consumer/buffer alive after player teardown.
     assert(OHAbility_VideoOpen(&source, wake, 42, &v) == 0);
     OHAbility_VideoNativeFrame *native = NULL;

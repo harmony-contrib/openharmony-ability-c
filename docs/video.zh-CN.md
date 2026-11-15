@@ -22,7 +22,7 @@ HLG 参考峰值。宿主仍须协商窗口缓冲格式、转换并标记输出�
 这些结果不证明 OHOS allocator、external OES 或设备 HDR 呈现。
 
 启用 `OH_ABILITY_ENABLE_VIDEO` 并包含 `oh_ability_video.h`。该可选能力链接
-AVPlayer、NativeImage、NativeBuffer 和 native media core；调用
+AVPlayer、NativeImage、NativeBuffer、native media core 和 codecbase；调用
 `OHAbility_VideoOpen` 前不创建播放器或定时器，无需 ArkTS 插件。
 
 在 worker 上串行调用所有方法。`Wake` 可能来自原生线程，只能通知 worker，不能
@@ -53,7 +53,13 @@ AVPlayer、NativeImage、NativeBuffer 和 native media core；调用
   NOT_READY 且不消费句柄，应恢复原 context 后重试。导入保留 GL 绑定；释放会删除
   返回的纹理，调用方应先恢复自己改变的绑定。
 
-每个维度限制为 4096。缺少颜色空间元数据时，720 行及以上按有限范围 BT.709，
+API 22+ 在缓冲区颜色元数据不可用时读取所选视频轨道信息。准备过程是异步的，
+worker 会在获取帧时重试，并将结果复制到每个帧引用中，关闭播放器后仍有效。
+已知源颜色属性按其实际值处理，不认识的传递函数／色域组合明确拒绝。已映射的
+紧密 RGB 分配缺少平面描述时使用原生字节步长；YUV 仍要求真实平面布局。
+Ability Go 已在 DevEco 模拟器验证 CPU 解码路径，GLES 呈现仍需单独验收。
+
+每个维度限制为 4096。源和缓冲区均未指定颜色属性时，720 行及以上按有限范围 BT.709，
 其余按有限范围 BT.601。外部采样器契约见
 [OES_EGL_image_external_essl3](https://registry.khronos.org/OpenGL/extensions/OES/OES_EGL_image_external_essl3.txt)。
 直接导入 API 本身不代表框架已完成零复制或 HDR 保真，仍需渲染器接线和设备验证。

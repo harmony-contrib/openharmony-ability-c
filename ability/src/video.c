@@ -6,6 +6,7 @@
 #include <multimedia/player_framework/avplayer.h>
 #include <multimedia/player_framework/native_avbuffer.h>
 #include <multimedia/player_framework/native_avformat.h>
+#include <native_buffer/graphic_error_code.h>
 #include <native_buffer/native_buffer.h>
 #include <native_image/native_image.h>
 #include <poll.h>
@@ -15,6 +16,9 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#ifdef __OHOS__
+#include <hilog/log.h>
+#endif
 
 struct OHAbility_Video {
     atomic_uint refs;
@@ -29,7 +33,113 @@ struct OHAbility_Video {
     int fd;
     atomic_int error;
     atomic_bool closing, buffering;
+    /* Source description is copied while the player is alive. Retained frames
+     * may need it after Close, when allocator color metadata is unavailable. */
+    OHAbility_VideoSourceColor source_color;
 };
+
+static void read_source_color(OHAbility_Video *v) {
+#ifdef __OHOS__
+    if (__builtin_available(ohos 22.0.0, *)) {
+#endif
+        int32_t index = -1;
+        v->source_color.error = OH_AVPlayer_GetCurrentTrack(v->player, 1, &index);
+        if (v->source_color.error || index < 0)
+            return;
+        OH_AVFormat *format = OH_AVPlayer_GetTrackDescription(v->player, (uint32_t)index);
+        if (!format) {
+            v->source_color.error = OH_ABILITY_ERROR_NOT_READY;
+            return;
+        }
+        int32_t primaries = 2, transfer = 2, matrix = 2, range = 0;
+        OH_AVFormat_GetIntValue(format, OH_MD_KEY_COLOR_PRIMARIES, &primaries);
+        OH_AVFormat_GetIntValue(format, OH_MD_KEY_TRANSFER_CHARACTERISTICS, &transfer);
+        OH_AVFormat_GetIntValue(format, OH_MD_KEY_MATRIX_COEFFICIENTS, &matrix);
+        OH_AVFormat_GetIntValue(format, OH_MD_KEY_RANGE_FLAG, &range);
+        OH_AVFormat_Destroy(format);
+        v->source_color.primaries = primaries;
+        v->source_color.transfer = transfer;
+        v->source_color.matrix = matrix;
+        v->source_color.full_range = range != 0;
+        v->source_color.valid = true;
+#ifdef __OHOS__
+    }
+#endif
+}
+
+static int source_frame_color(OHAbility_VideoNativeFrame *f, OH_NativeBuffer *buffer, int *matrix,
+                              int *transfer) {
+    if (!f->source_color.valid)
+        return OH_ABILITY_ERROR_UNSUPPORTED;
+    OH_NativeBuffer_Config config = {0};
+    OH_NativeBuffer_GetConfig(buffer, &config);
+    bool rgb = config.format == NATIVEBUFFER_PIXEL_FMT_RGBA_8888 ||
+               config.format == NATIVEBUFFER_PIXEL_FMT_RGBX_8888 ||
+               config.format == NATIVEBUFFER_PIXEL_FMT_BGRA_8888 ||
+               config.format == NATIVEBUFFER_PIXEL_FMT_RGBA_1010102;
+    bool ten = config.format == NATIVEBUFFER_PIXEL_FMT_RGBA_1010102 ||
+               config.format == NATIVEBUFFER_PIXEL_FMT_YCBCR_P010 ||
+               config.format == NATIVEBUFFER_PIXEL_FMT_YCRCB_P010;
+    int primaries = f->source_color.primaries, coefficients = f->source_color.matrix;
+    *transfer = 0;
+    switch (f->source_color.transfer) {
+    case 1: /* BT.709 */
+    case 2: /* Unspecified: conventional SDR, as for OH_COLORSPACE_NONE. */
+    case 6: /* BT.601 */
+        if (primaries != 1 && primaries != 2 && primaries != 5 && primaries != 6)
+            return OH_ABILITY_ERROR_UNSUPPORTED;
+        break;
+    case 13: /* sRGB */
+        *transfer = primaries == 9 || primaries == 12 ? 3 : 0;
+        break;
+    case 8: /* linear */
+        *transfer = 4;
+        break;
+    case 16: /* PQ */
+    case 18: /* HLG */
+        if (!ten || (primaries != 9 && primaries != 12))
+            return OH_ABILITY_ERROR_UNSUPPORTED;
+        *transfer = f->source_color.transfer == 16 ? 1 : 2;
+        break;
+    default:
+        return OH_ABILITY_ERROR_UNSUPPORTED;
+    }
+    if (primaries != 1 && primaries != 2 && primaries != 5 && primaries != 6 && primaries != 9 &&
+        primaries != 12)
+        return OH_ABILITY_ERROR_UNSUPPORTED;
+    if (rgb) {
+        *matrix = primaries == 12 ? 7 : primaries == 9 ? 5 : 3;
+        return 0;
+    }
+    if (primaries == 12)
+        return OH_ABILITY_ERROR_UNSUPPORTED;
+    switch (coefficients) {
+    case 1:
+        *matrix = 1;
+        break;
+    case 5:
+    case 6:
+        *matrix = 0;
+        break;
+    case 9:
+        *matrix = 4;
+        break;
+    case 2:
+        *matrix = primaries == 9                     ? 4
+                  : primaries == 1                   ? 1
+                  : primaries == 5 || primaries == 6 ? 0
+                  : f->height >= 720                 ? 1
+                                                     : 0;
+        break;
+    default:
+        return OH_ABILITY_ERROR_UNSUPPORTED;
+    }
+    if ((primaries == 9) != (*matrix == 4))
+        return OH_ABILITY_ERROR_UNSUPPORTED;
+    if (f->source_color.full_range)
+        *matrix += *matrix == 4 ? 1 : 2;
+    return 0;
+}
 static void notify(OHAbility_Video *v) {
     if (!atomic_load(&v->closing) && v->wake)
         v->wake(v->user);
@@ -204,6 +314,7 @@ int OHAbility_VideoOpen(const OHAbility_VideoSource *source, OHAbility_VideoWake
     result = OH_AVPlayer_Prepare(v->player);
     if (result)
         goto fail;
+    read_source_color(v);
     *out = v;
     return 0;
 fail:
@@ -295,6 +406,9 @@ int OHAbility_VideoAcquireFrame(OHAbility_Video *v, OHAbility_VideoNativeFrame *
         rc = OH_AVPlayer_GetVideoWidth(v->player, &f->width);
     if (!rc)
         rc = OH_AVPlayer_GetVideoHeight(v->player, &f->height);
+    if (!rc && !v->source_color.valid)
+        read_source_color(v);
+    f->source_color = v->source_color;
     if (!rc)
         rc = OH_NativeWindow_NativeWindowHandleOpt(v->window, GET_TRANSFORM, &f->transform);
     if (!rc && (f->width <= 0 || f->height <= 0 || f->width > 4096 || f->height > 4096 ||
@@ -325,6 +439,7 @@ static int copy_frame(OHAbility_VideoNativeFrame *f, OHAbility_VideoFrame *out) 
     memset(out, 0, sizeof(*out));
     OHNativeWindowBuffer *window_buffer = f->window_buffer;
     int result;
+    const char *stage = "native-buffer";
     OH_NativeBuffer *buffer = NULL;
     result = OH_NativeBuffer_FromNativeWindowBuffer(window_buffer, &buffer);
     if (result)
@@ -336,6 +451,7 @@ static int copy_frame(OHAbility_VideoNativeFrame *f, OHAbility_VideoFrame *out) 
         result = OH_ABILITY_ERROR_UNSUPPORTED;
         goto release;
     }
+    stage = "pixel-format";
     int format;
     switch (config.format) {
     case NATIVEBUFFER_PIXEL_FMT_RGBA_8888:
@@ -373,15 +489,22 @@ static int copy_frame(OHAbility_VideoNativeFrame *f, OHAbility_VideoFrame *out) 
         goto release;
     }
     int matrix, transfer;
+    stage = "color-metadata";
     result = oh_video_native_color(f, &matrix, &transfer);
     if (result)
         goto release;
     void *mapped = NULL;
     OH_NativeBuffer_Planes planes = {0};
+    stage = "map-planes";
     result = OH_NativeBuffer_MapPlanes(buffer, &mapped, &planes);
     bool rgb = format <= VIDEO_RGBX || format == VIDEO_RGBA1010102;
-    if (result && rgb) {
-        result = OH_NativeBuffer_Map(buffer, &mapped);
+    if (rgb && (result || planes.planeCount == 0)) {
+        stage = "map-rgb";
+        /* Some allocators map packed RGB successfully but supply no plane
+         * descriptors. Its layout is defined by the pixel format and byte
+         * stride; multi-planar YUV still requires the allocator's descriptors. */
+        if (result || !mapped)
+            result = OH_NativeBuffer_Map(buffer, &mapped);
         planes.planeCount = 1;
         planes.planes[0] = (OH_NativeBuffer_Plane){0, (uint32_t)config.stride, 4};
     }
@@ -390,6 +513,7 @@ static int copy_frame(OHAbility_VideoNativeFrame *f, OHAbility_VideoFrame *out) 
     OHAbility_VideoPlane source[3] = {0};
     int expected = rgb ? 1 : format == VIDEO_I420 || format == VIDEO_YV12 ? 3 : 2;
     int32_t transform = f->transform;
+    stage = "convert-planes";
     result = 0;
     if (!result && planes.planeCount >= (uint32_t)expected && planes.planeCount <= 4) {
         for (int i = 0; i < expected; ++i)
@@ -405,9 +529,33 @@ static int copy_frame(OHAbility_VideoNativeFrame *f, OHAbility_VideoFrame *out) 
                                            source, matrix, transfer, transform, out);
     } else if (!result)
         result = OH_ABILITY_ERROR_UNSUPPORTED;
+#ifdef __OHOS__
+    if (result) {
+        OH_LOG_Print(
+            LOG_APP, LOG_ERROR, 0xD002700, "ohAbility",
+            "video planes format=%{public}d allocation=%{public}dx%{public}d stride=%{public}d "
+            "bytes=%{public}d count=%{public}u expected=%{public}d color=%{public}d/%{public}d "
+            "transform=%{public}d",
+            config.format, config.width, config.height, config.stride, handle->size,
+            planes.planeCount, expected, matrix, transfer, transform);
+        for (uint32_t i = 0; i < planes.planeCount && i < 4; i++)
+            OH_LOG_Print(
+                LOG_APP, LOG_ERROR, 0xD002700, "ohAbility",
+                "video plane=%{public}u offset=%{public}llu row=%{public}u step=%{public}u", i,
+                (unsigned long long)planes.planes[i].offset, planes.planes[i].rowStride,
+                planes.planes[i].columnStride);
+    }
+#endif
     OH_NativeBuffer_Unmap(buffer);
 release:
     if (result) {
+#ifdef __OHOS__
+        OH_LOG_Print(LOG_APP, LOG_ERROR, 0xD002700, "ohAbility",
+                     "video copy stage=%{public}s code=%{public}d size=%{public}dx%{public}d",
+                     stage, result, f->width, f->height);
+#else
+        (void)stage;
+#endif
         free(out->rgba);
         memset(out, 0, sizeof(*out));
     }
@@ -421,8 +569,29 @@ int oh_video_native_color(OHAbility_VideoNativeFrame *f, int *matrix, int *trans
         return rc;
     OH_NativeBuffer_ColorSpace color = OH_COLORSPACE_NONE;
     rc = OH_NativeBuffer_GetColorSpace(buffer, &color);
+    if (rc == NATIVE_ERROR_UNKNOWN || rc == NATIVE_ERROR_BUFFER_STATE_INVALID ||
+        rc == NATIVE_ERROR_UNSUPPORTED) {
+        int fallback = source_frame_color(f, buffer, matrix, transfer);
+#ifdef __OHOS__
+        if (fallback) {
+            OH_NativeBuffer_Config config = {0};
+            OH_NativeBuffer_GetConfig(buffer, &config);
+            OH_LOG_Print(
+                LOG_APP, LOG_ERROR, 0xD002700, "ohAbility",
+                "video color fallback=%{public}d sourceValid=%{public}d sourceError=%{public}d "
+                "primary=%{public}d transfer=%{public}d matrix=%{public}d full=%{public}d "
+                "format=%{public}d",
+                fallback, f->source_color.valid, f->source_color.error, f->source_color.primaries,
+                f->source_color.transfer, f->source_color.matrix, f->source_color.full_range,
+                config.format);
+        }
+#endif
+        return fallback;
+    }
     if (rc)
         return rc;
+    if (color == OH_COLORSPACE_NONE && f->source_color.valid)
+        return source_frame_color(f, buffer, matrix, transfer);
     *matrix = f->height >= 720 ? 1 : 0;
     *transfer = 0;
     switch (color) {
