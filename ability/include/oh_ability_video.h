@@ -39,8 +39,8 @@ int OHAbility_VideoOpen(const OHAbility_VideoSource *source, OHAbility_VideoWake
 int OHAbility_VideoGetStatus(OHAbility_Video *video, OHAbility_VideoStatus *out);
 int OHAbility_VideoReadFrame(OHAbility_Video *video, OHAbility_VideoFrame *out);
 /* Native frames retain their consumer and remain valid after VideoClose. Each
- * Acquire returns one owned reference; Retain/Release are thread-safe. CopyRGBA
- * and UploadGL serialize access to each frame internally. UploadGL needs a current GLES
+ * Acquire returns one owned reference; Retain/Release are thread-safe. Pixel
+ * access and GL import serialize metadata access internally. UploadGL needs a current GLES
  * 3 context and writes an existing RGBA8 texture of the reported size, preserving
  * GL state. It imports the decoder buffer without CPU mapping, then performs a
  * GPU conversion; it is not end-to-end zero-copy and outputs SDR. */
@@ -53,6 +53,37 @@ int OHAbility_VideoNativeFrameSize(OHAbility_VideoNativeFrame *frame, int32_t *w
 int OHAbility_VideoNativeFrameCopyRGBA(OHAbility_VideoNativeFrame *frame,
                                        OHAbility_VideoFrame *out);
 int OHAbility_VideoNativeFrameUploadGL(OHAbility_VideoNativeFrame *frame, uint32_t texture);
+
+/* A direct GLES3 view of one decoder buffer. Import does not map pixels, draw,
+ * or allocate an intermediate color buffer. The returned texture is an
+ * external OES sampler (target 0x8D65), not GL_TEXTURE_2D. Its sampled RGB is
+ * straight alpha; apply the metadata below before compositing.
+ *
+ * Import and Release require the same current EGL display/context. Hold that
+ * context's lifetime until Release, normally for one rendering transaction.
+ * Release waits for its queued GPU reads, destroys the GL/EGL view, then returns
+ * the decoder lease. The caller may release the original native frame or close
+ * the player immediately after successful import. Import preserves GL state;
+ * Release deletes the view texture, so restore caller-modified bindings first.
+ * Invalid arguments and failed imports set *out to NULL. */
+typedef struct OHAbility_VideoGLFrame OHAbility_VideoGLFrame;
+typedef struct OHAbility_VideoGLFrameInfo {
+    uint32_t texture, target;
+    int32_t width, height;           /* Oriented visible size, not allocation size. */
+    int32_t rotation;                /* Clockwise quarter turns, 0..3. */
+    int32_t flip;                    /* 0: none, 1: horizontal, 2: vertical; before rotation. */
+    int32_t transfer;                /* 0: already SDR RGB, 1: PQ, 2: HLG, 3: sRGB, 4: linear. */
+    int32_t gamut;                   /* 0: BT.709, 1: BT.2020, 2: Display P3. */
+    float crop_x, crop_y;            /* Visible/allocation size, after inverse orientation. */
+    float range_offset, range_scale; /* Normalize RGB: (sample - offset) * scale. */
+} OHAbility_VideoGLFrameInfo;
+int OHAbility_VideoNativeFrameImportGL(OHAbility_VideoNativeFrame *frame,
+                                       OHAbility_VideoGLFrame **out);
+int OHAbility_VideoGLFrameGetInfo(const OHAbility_VideoGLFrame *frame,
+                                  OHAbility_VideoGLFrameInfo *out);
+/* On NOT_READY the context is wrong and the handle stays owned by the caller;
+ * restore the creating context and retry. Other results consume the handle. */
+int OHAbility_VideoGLFrameRelease(OHAbility_VideoGLFrame *frame);
 int OHAbility_VideoPlay(OHAbility_Video *video, bool playing);
 int OHAbility_VideoSeek(OHAbility_Video *video, int32_t milliseconds);
 int OHAbility_VideoSetLoop(OHAbility_Video *video, bool loop);

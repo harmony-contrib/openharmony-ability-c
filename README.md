@@ -96,7 +96,7 @@ factories to `NativeAbility.bridgePlugins`. See [C and ArkTS integration](docs/u
 | --- | --- | --- |
 | `OH_ABILITY_ENABLE_IME` | `ON` | Native IME integration |
 | `OH_ABILITY_ENABLE_DISPLAY` | `ON` | Display density queries |
-| `OH_ABILITY_ENABLE_VIDEO` | `OFF` | AVPlayer and bounded CPU video frames; [ownership and limits](docs/video.md) |
+| `OH_ABILITY_ENABLE_VIDEO` | `OFF` | AVPlayer, owned decoder frames and optional GLES views; [ownership and limits](docs/video.md) |
 | `OH_ABILITY_PLUGIN_NODE` | `ON` | Core `ohos.node` facade |
 | `OH_ABILITY_PLUGIN_<NAME>` | `OFF` | Concrete plugin; uppercase name, hyphens become underscores |
 | `OH_ABILITY_ALL_PLUGINS` | `OFF` | Default selection for all concrete plugins on a fresh configure |

@@ -92,7 +92,7 @@ factory。完整代码见[C 与 ArkTS 接入指南](docs/usage.zh-CN.md)，另�
 | --- | --- | --- |
 | `OH_ABILITY_ENABLE_IME` | `ON` | native IME 接入 |
 | `OH_ABILITY_ENABLE_DISPLAY` | `ON` | 显示密度查询 |
-| `OH_ABILITY_ENABLE_VIDEO` | `OFF` | AVPlayer 与有界 CPU 视频帧；[所有权和限制](docs/video.zh-CN.md) |
+| `OH_ABILITY_ENABLE_VIDEO` | `OFF` | AVPlayer、原生帧引用及可选 GLES 视图；[所有权和限制](docs/video.zh-CN.md) |
 | `OH_ABILITY_PLUGIN_NODE` | `ON` | core 内置的 `ohos.node` facade |
 | `OH_ABILITY_PLUGIN_<NAME>` | `OFF` | 具体插件，名称大写，连字符替换为下划线 |
 | `OH_ABILITY_ALL_PLUGINS` | `OFF` | 首次配置时所有具体插件的默认选择 |

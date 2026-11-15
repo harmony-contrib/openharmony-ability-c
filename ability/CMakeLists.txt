@@ -27,7 +27,7 @@ set(OH_ABILITY_SOURCES
     src/configuration.c
 )
 if(OH_ABILITY_ENABLE_VIDEO)
-    list(APPEND OH_ABILITY_SOURCES src/video.c src/video_pixels.c src/video_gl.c)
+    list(APPEND OH_ABILITY_SOURCES src/video.c src/video_pixels.c src/video_gl.c src/video_gl_import.c)
 endif()
 if(OH_ABILITY_ENABLE_IME)
     list(APPEND OH_ABILITY_SOURCES src/ime.c)

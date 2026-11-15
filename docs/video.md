@@ -19,21 +19,44 @@ input bytes. A file descriptor remains owned until close. URL playback requires
 determined by the OS. Controls include play/pause, seek, loop, rate 0.125–4 and
 volume. Mute is volume zero; a host should retain the requested unmuted volume.
 
-Frames are owned, tightly packed premultiplied RGBA; `free(frame.rgba)` after use.
-This implementation maps and copies CPU-readable decoder buffers. It is not a
-GPU zero-copy path. It checks allocation size, planes, offsets and strides, crops
-decoder padding, and applies the surface rotation/flip. Dimensions are limited
-to 4096 per axis. RGBA/BGRA/RGBX and 8-bit YUV420 planar/semiplanar formats are
-supported, with BT.601/709 limited/full range conversion. HDR, 10-bit and unknown
-color spaces/formats fail explicitly. If color space metadata is absent, the
-fallback is limited-range BT.709 at 720 lines or higher, BT.601 otherwise.
+Native frames are reference-counted decoder-buffer leases: `AcquireFrame` returns
+one reference, and `Retain`/`Release` balance every owner. A retained frame remains
+valid after closing the player. Consumers choose one of three paths:
+
+- `CopyRGBA` / `ReadFrame` map and copy into tightly packed premultiplied RGBA8;
+  free the returned pixels. They validate allocation sizes, planes and strides,
+  crop padding and apply rotation/flip. Inputs include RGBA/BGRA/RGBX, 8-bit YUV420,
+  P010/P010-VU and RGB10A2. PQ/HLG and wide gamut are converted to SDR, not preserved
+  as HDR display output. Unknown formats/colorspaces fail explicitly.
+- `UploadGL` imports an EGLImage/external OES texture and converts it into the
+  caller's existing RGBA8 texture. It avoids CPU pixel copies but uses a GPU
+  conversion pass. This compatibility path still outputs SDR.
+- `ImportGL` returns an owned `VideoGLFrame` for direct GLES3 sampling, without
+  allocating a color buffer or drawing a conversion pass. `GetInfo` supplies the
+  external texture name/target, visible size, crop, orientation, transfer, gamut
+  and RGB range. The renderer must use `samplerExternalOES`, apply this metadata
+  and choose an appropriate output color space. It must hold the creating EGL
+  context current until `VideoGLFrameRelease`, normally within one render call.
+  Release completes queued GPU reads before returning the producer buffer. A
+  wrong-context release returns NOT_READY without consuming the handle; restore
+  the creating context and retry. Import preserves GL bindings; release deletes
+  the returned texture, so callers must restore any bindings they changed.
+
+Dimensions are limited to 4096 per axis. When color metadata is absent, the
+fallback is limited-range BT.709 at 720 lines or higher, BT.601 otherwise. The
+external sampler contract follows
+[OES_EGL_image_external_essl3](https://registry.khronos.org/OpenGL/extensions/OES/OES_EGL_image_external_essl3.txt).
+The direct view API alone does not prove a consuming framework renders zero-copy
+or preserves HDR; those require renderer wiring and device validation.
 
 Failures return negative `OHAbility_Error` values or native platform codes.
 Only `ReadFrame` uses positive 1 for an empty queue. Calls after close are invalid.
 
 `scripts/test-video.sh` runs ASAN/UBSAN pixel bounds/conversion tests and an NDK
 double against the real facade, including partial-open cleanup, source lifetime,
-callback suppression and frame ownership. These host checks do not validate the
+callback suppression and frame ownership. A GL double covers import failures,
+state restoration, metadata, context mismatch and release after the original
+frame is dropped. These host checks do not validate the
 device media service. The Ability Go integration example supplies separate real
 decoded-pixel and MyGo UI probes; consult its recorded artifact/runtime results.
 

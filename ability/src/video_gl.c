@@ -10,16 +10,6 @@
 #include <native_buffer/native_buffer.h>
 #include <string.h>
 
-static bool external_supported(void) {
-    GLint count = 0;
-    glGetIntegerv(GL_NUM_EXTENSIONS, &count);
-    for (GLint i = 0; i < count; ++i) {
-        const char *name = (const char *)glGetStringi(GL_EXTENSIONS, (GLuint)i);
-        if (name && !strcmp(name, "GL_OES_EGL_image_external_essl3"))
-            return true;
-    }
-    return false;
-}
 static GLuint shader(GLenum kind, const char *source) {
     GLuint s = glCreateShader(kind);
     if (!s)
@@ -71,34 +61,12 @@ static const char *fragment =
 static int upload_frame(OHAbility_VideoNativeFrame *f, uint32_t texture) {
     if (!f || !texture)
         return OH_ABILITY_ERROR_INVALID_ARG;
-    EGLDisplay display = eglGetCurrentDisplay();
-    if (display == EGL_NO_DISPLAY || eglGetCurrentContext() == EGL_NO_CONTEXT)
-        return OH_ABILITY_ERROR_NOT_READY;
-    PFNEGLCREATEIMAGEKHRPROC create =
-        (PFNEGLCREATEIMAGEKHRPROC)eglGetProcAddress("eglCreateImageKHR");
-    PFNEGLDESTROYIMAGEKHRPROC destroy =
-        (PFNEGLDESTROYIMAGEKHRPROC)eglGetProcAddress("eglDestroyImageKHR");
-    PFNGLEGLIMAGETARGETTEXTURE2DOESPROC bind =
-        (PFNGLEGLIMAGETARGETTEXTURE2DOESPROC)eglGetProcAddress("glEGLImageTargetTexture2DOES");
-    if (!create || !destroy || !bind || !external_supported())
-        return OH_ABILITY_ERROR_UNSUPPORTED;
-    int matrix, transfer;
-    int rc = oh_video_native_color(f, &matrix, &transfer);
+    OHAbility_VideoGLFrame *view = NULL;
+    int rc = OHAbility_VideoNativeFrameImportGL(f, &view);
     if (rc)
         return rc;
-    OH_NativeBuffer *buffer = NULL;
-    rc = OH_NativeBuffer_FromNativeWindowBuffer(f->window_buffer, &buffer);
-    if (rc)
-        return rc;
-    OH_NativeBuffer_Config config;
-    OH_NativeBuffer_GetConfig(buffer, &config);
-    if (config.width < f->width || config.height < f->height)
-        return OH_ABILITY_ERROR_UNSUPPORTED;
-    EGLint attrs[] = {EGL_IMAGE_PRESERVED_KHR, EGL_TRUE, EGL_NONE};
-    EGLImageKHR image = create(display, EGL_NO_CONTEXT, EGL_NATIVE_BUFFER_OHOS,
-                               (EGLClientBuffer)f->window_buffer, attrs);
-    if (image == EGL_NO_IMAGE_KHR)
-        return OH_ABILITY_ERROR_UNSUPPORTED;
+    OHAbility_VideoGLFrameInfo info;
+    OHAbility_VideoGLFrameGetInfo(view, &info);
 
     GLint program, vao, draw, read, viewport[4], active, external, sampler;
     GLboolean mask[4];
@@ -129,7 +97,7 @@ static int upload_frame(OHAbility_VideoNativeFrame *f, uint32_t texture) {
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
     glBindSampler(0, 0);
     GLuint vs = shader(GL_VERTEX_SHADER, vertex), fs = shader(GL_FRAGMENT_SHADER, fragment),
-           pipeline = 0, tex = 0, fbo = 0, quad = 0;
+           pipeline = 0, fbo = 0, quad = 0;
     rc = OH_ABILITY_ERROR_UNSUPPORTED;
     if (!vs || !fs)
         goto cleanup;
@@ -141,13 +109,7 @@ static int upload_frame(OHAbility_VideoNativeFrame *f, uint32_t texture) {
     glGetProgramiv(pipeline, GL_LINK_STATUS, &linked);
     if (!linked)
         goto cleanup;
-    glGenTextures(1, &tex);
-    glBindTexture(GL_TEXTURE_EXTERNAL_OES, tex);
-    glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_EXTERNAL_OES, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    bind(GL_TEXTURE_EXTERNAL_OES, image);
+    glBindTexture(GL_TEXTURE_EXTERNAL_OES, info.texture);
     glGenFramebuffers(1, &fbo);
     glBindFramebuffer(GL_FRAMEBUFFER, fbo);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
@@ -156,33 +118,15 @@ static int upload_frame(OHAbility_VideoNativeFrame *f, uint32_t texture) {
     glGenVertexArrays(1, &quad);
     glBindVertexArray(quad);
     glUseProgram(pipeline);
-    int rotation = f->transform < 4   ? f->transform
-                   : f->transform < 6 ? 0
-                                      : 1 + (f->transform - 6) / 2;
-    int32_t width, height;
-    OHAbility_VideoNativeFrameSize(f, &width, &height);
-    glViewport(0, 0, width, height);
+    glViewport(0, 0, info.width, info.height);
     glUniform1i(glGetUniformLocation(pipeline, "source"), 0);
-    glUniform1i(glGetUniformLocation(pipeline, "rotation"), rotation);
-    glUniform1i(glGetUniformLocation(pipeline, "flips"), f->transform < 4   ? 0
-                                                         : f->transform & 1 ? 2
-                                                                            : 1);
-    glUniform1i(glGetUniformLocation(pipeline, "transfer"), transfer);
-    glUniform1i(glGetUniformLocation(pipeline, "gamut"), matrix >= 6 ? 2 : matrix >= 4 ? 1 : 0);
-    glUniform2f(glGetUniformLocation(pipeline, "crop"), (float)f->width / config.width,
-                (float)f->height / config.height);
-    bool rgb = config.format == NATIVEBUFFER_PIXEL_FMT_RGBA_8888 ||
-               config.format == NATIVEBUFFER_PIXEL_FMT_RGBX_8888 ||
-               config.format == NATIVEBUFFER_PIXEL_FMT_BGRA_8888 ||
-               config.format == NATIVEBUFFER_PIXEL_FMT_RGBA_1010102;
-    bool limited = matrix == 0 || matrix == 1 || matrix == 4 || matrix == 6;
-    bool ten = config.format == NATIVEBUFFER_PIXEL_FMT_RGBA_1010102;
-    glUniform2f(glGetUniformLocation(pipeline, "codedRange"),
-                rgb && limited ? ten ? 64.0f / 1023 : 16.0f / 255 : 0,
-                rgb && limited ? ten ? 1023.0f / 876 : 255.0f / 219 : 1);
+    glUniform1i(glGetUniformLocation(pipeline, "rotation"), info.rotation);
+    glUniform1i(glGetUniformLocation(pipeline, "flips"), info.flip);
+    glUniform1i(glGetUniformLocation(pipeline, "transfer"), info.transfer);
+    glUniform1i(glGetUniformLocation(pipeline, "gamut"), info.gamut);
+    glUniform2f(glGetUniformLocation(pipeline, "crop"), info.crop_x, info.crop_y);
+    glUniform2f(glGetUniformLocation(pipeline, "codedRange"), info.range_offset, info.range_scale);
     glDrawArrays(GL_TRIANGLES, 0, 3);
-    // Complete all reads before the imported image/producer lease can go away.
-    glFinish();
     rc = glGetError() == GL_NO_ERROR ? 0 : OH_ABILITY_ERROR_BRIDGE;
 cleanup:
     glUseProgram(program);
@@ -201,15 +145,15 @@ cleanup:
         glDeleteVertexArrays(1, &quad);
     if (fbo)
         glDeleteFramebuffers(1, &fbo);
-    if (tex)
-        glDeleteTextures(1, &tex);
     if (pipeline)
         glDeleteProgram(pipeline);
     if (vs)
         glDeleteShader(vs);
     if (fs)
         glDeleteShader(fs);
-    destroy(display, image);
+    int release_rc = OHAbility_VideoGLFrameRelease(view);
+    if (release_rc)
+        rc = release_rc;
     // CPU fallback must not inherit GL errors produced by a failed import.
     // Valid caller GL state is required on entry; consume only this operation's
     // error results, including cleanup failures.
@@ -221,8 +165,5 @@ cleanup:
 int OHAbility_VideoNativeFrameUploadGL(OHAbility_VideoNativeFrame *f, uint32_t texture) {
     if (!f)
         return OH_ABILITY_ERROR_INVALID_ARG;
-    pthread_mutex_lock(&f->access_lock);
-    int rc = upload_frame(f, texture);
-    pthread_mutex_unlock(&f->access_lock);
-    return rc;
+    return upload_frame(f, texture);
 }

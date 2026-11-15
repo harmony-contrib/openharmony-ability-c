@@ -17,17 +17,33 @@ AVPlayer、NativeImage、NativeBuffer 和 native media core；调用
 决定。支持播放／暂停、跳转、循环、0.125–4 倍速及音量。静音通过音量零实现，
 宿主应保留非静音时的目标音量。
 
-输出为独立分配、紧密排列的预乘 RGBA，使用后 `free(frame.rgba)`。当前采用 CPU
-映射和复制，不是 GPU 零复制。实现检查分配长度、平面、偏移和步长，裁去解码器
-填充，并应用 surface 旋转／翻转；每个维度限制为 4096。支持 RGBA/BGRA/RGBX 及
-8 位 YUV420 平面／半平面格式，转换支持 BT.601/709 的有限／全范围。HDR、10 位
-以及未知颜色空间／格式明确失败。缺少颜色空间元数据时，720 行及以上按有限范围
-BT.709 处理，其余按有限范围 BT.601 处理。
+原生帧采用引用计数：`AcquireFrame` 返回一个拥有的引用，所有 `Retain` 都需要配对
+`Release`。保留的帧在播放器关闭后仍有效。消费者可以选择三条路径：
+
+- `CopyRGBA`／`ReadFrame` 映射并复制为紧密排列的预乘 RGBA8，使用后释放像素。
+  检查分配长度、平面、步长、填充及旋转／翻转；支持 RGBA/BGRA/RGBX、8 位 YUV420、
+  P010/P010-VU、RGB10A2。PQ／HLG 和广色域转换为 SDR，不保留 HDR 显示效果。
+  未知格式／颜色空间明确失败。
+- `UploadGL` 将解码帧导入 EGLImage／external OES 纹理，再经 GPU 转换写入调用方的
+  RGBA8 纹理。没有 CPU 像素复制，但仍有 GPU 转换 pass，输出仍为 SDR。
+- `ImportGL` 返回可直接采样的 `VideoGLFrame`，不分配中间颜色缓冲、不绘制转换 pass。
+  `GetInfo` 提供 external 纹理、可见尺寸、裁剪、旋转／翻转、传递函数、色域和 RGB 范围。
+  渲染器必须使用 `samplerExternalOES` 并正确处理这些信息与输出颜色空间。导入到释放
+  期间必须保持创建时的 EGL context 有效且 current，通常限定在一次渲染调用内。
+  `VideoGLFrameRelease` 等待 GPU 读取结束后释放生产者缓冲；context 不匹配时返回
+  NOT_READY 且不消费句柄，应恢复原 context 后重试。导入保留 GL 绑定；释放会删除
+  返回的纹理，调用方应先恢复自己改变的绑定。
+
+每个维度限制为 4096。缺少颜色空间元数据时，720 行及以上按有限范围 BT.709，
+其余按有限范围 BT.601。外部采样器契约见
+[OES_EGL_image_external_essl3](https://registry.khronos.org/OpenGL/extensions/OES/OES_EGL_image_external_essl3.txt)。
+直接导入 API 本身不代表框架已完成零复制或 HDR 保真，仍需渲染器接线和设备验证。
 
 失败返回负数 `OHAbility_Error` 或原生平台错误码；仅 `ReadFrame` 使用正数 1 表示
 没有新帧。关闭后不可再次调用。
 
-`scripts/test-video.sh` 以 ASAN/UBSAN 检查像素边界和转换，并用 NDK double 运行
+`scripts/test-video.sh` 以 ASAN/UBSAN 检查像素边界和转换；GL double 覆盖导入失败、
+状态恢复、元数据、context 不匹配以及原始帧释放后的持有期，并用 NDK double 运行
 真实 facade，覆盖部分打开失败清理、数据源生命期、关闭时回调抑制及帧所有权。
 宿主检查不能证明设备媒体服务可用。Ability Go 集成示例另有真实解码像素及 MyGo
 界面探针；实际结论以其产物和运行记录为准。
