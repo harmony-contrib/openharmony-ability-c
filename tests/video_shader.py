@@ -105,6 +105,12 @@ for transform in range(12):
             expected[4*(oy*2+ox):4*(oy*2+ox)+4] = [round(v*p[3]*255) for v in p[:3]] + [round(p[3]*255)]
     assert max(abs(a-b) for a,b in zip(out,expected)) <= 1, (transform,out,expected)
 u('rotation', 0); u('flips', 0)
+# SDR limited-range RGB must normalize even when no transfer conversion runs.
+u('transfer', 0)
+uniform2(get_uniform(program, b'codedRange'), 16/255, 255/219)
+limited = render([v for code in [16/255, 125.5/255, 235/255, 1] for v in [code,code,code,1]])
+assert limited[:4] == [0,0,0,255] and all(127 <= v <= 128 for v in limited[4:7]) and limited[8:] == [255]*8, limited
+uniform2(get_uniform(program, b'codedRange'), 0, 1)
 u('transfer', 1)
 pq = render([v for code in [0, .5080784, .7518271, 1] for v in [code,code,code,1]])
 assert pq[0] == 0 and 153 <= pq[4] <= 164 and pq[8] >= 253 and pq[12] == 255, pq
@@ -115,4 +121,4 @@ fn(egl, 'eglMakeCurrent', U, P, P, P, P)(display, None, None, None)
 fn(egl, 'eglDestroyContext', U, P, P)(display, context)
 fn(egl, 'eglDestroySurface', U, P, P)(display, surface)
 fn(egl, 'eglTerminate', U, P)(display)
-print('PASS: 12 transforms, premultiplied alpha, PQ and HLG SDR conversion; OHOS EGLImage import remains a device check')
+print('PASS: 12 transforms, premultiplied alpha, SDR limited range, PQ and HLG SDR conversion; OHOS EGLImage import remains a device check')

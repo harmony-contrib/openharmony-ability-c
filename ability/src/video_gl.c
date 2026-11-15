@@ -30,7 +30,7 @@ static const char *vertex =
     "coord=p;gl_Position=vec4(p*2.-1.,0.,1.);}";
 static const char *fragment =
     "#version 300 es\n#extension GL_OES_EGL_image_external_essl3 : require\n"
-    "precision highp float; uniform samplerExternalOES source; in vec2 coord; out vec4 color;"
+    "precision highp float; uniform highp samplerExternalOES source; in vec2 coord; out vec4 color;"
     "uniform int rotation, flips, transfer, gamut; uniform vec2 crop, codedRange;"
     "vec3 linearize(vec3 x){x=clamp(x,0.,1.);"
     "if(transfer==1){vec3 p=pow(x,vec3(1./78.84375));return "
@@ -42,8 +42,8 @@ static const char *fragment =
     "void main(){vec2 uv=coord; if(rotation==1)uv=vec2(coord.y,1.-coord.x);"
     "else if(rotation==2)uv=1.-coord;else if(rotation==3)uv=vec2(1.-coord.y,coord.x);"
     "if(flips==1)uv.x=1.-uv.x;else if(flips==2)uv.y=1.-uv.y;"
-    "vec4 pixel=texture(source,uv*crop); vec3 rgb=pixel.rgb;"
-    "if(transfer!=0){rgb=linearize((rgb-codedRange.x)*codedRange.y);"
+    "vec4 pixel=texture(source,uv*crop); vec3 rgb=(pixel.rgb-codedRange.x)*codedRange.y;"
+    "if(transfer!=0){rgb=linearize(rgb);"
     "if(transfer==2){float "
     "y=dot(rgb,gamut==2?vec3(.22897456,.69173852,.07928691):vec3(.2627,.678,.0593));rgb*=1000.*pow("
     "max(y,0.),.2);}"
@@ -89,7 +89,7 @@ static int upload_frame(OHAbility_VideoNativeFrame *f, uint32_t texture) {
     glGetBooleanv(GL_COLOR_WRITEMASK, mask);
     glActiveTexture(GL_TEXTURE0);
     glGetIntegerv(GL_TEXTURE_BINDING_EXTERNAL_OES, &external);
-    glGetIntegeri_v(GL_SAMPLER_BINDING, 0, &sampler);
+    glGetIntegerv(GL_SAMPLER_BINDING, &sampler);
     for (size_t i = 0; i < sizeof(caps) / sizeof(caps[0]); ++i) {
         enabled[i] = glIsEnabled(caps[i]);
         glDisable(caps[i]);
