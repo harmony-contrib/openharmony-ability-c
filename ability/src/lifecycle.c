@@ -136,6 +136,8 @@ typedef struct OHAbility_SubWindowRequest {
     uint64_t generation;
     uintptr_t serial;
     OHAbility_SubWindowOptions options;
+    bool has_display;
+    uint64_t display_id;
     struct OHAbility_SubWindowRequest *next;
 } OHAbility_SubWindowRequest;
 
@@ -240,9 +242,10 @@ static int oh_sub_window_config(napi_env env, const OHAbility_SubWindowRequest *
             napi_set_named_property(env, *config, number_keys[i], value) != napi_ok)
             return 0;
     }
-    const char *bool_keys[] = {"decorations", "transparent", "show", "focus", "modal", "independent"};
+    const char *bool_keys[] = {"decorations", "transparent", "show",
+                               "focus",       "modal",       "independent"};
     const bool booleans[] = {options->decorations, options->transparent, options->show,
-                             options->focus, options->modal, options->independent};
+                             options->focus,       options->modal,       options->independent};
     for (size_t i = 0; i < 6; ++i) {
         if (napi_get_boolean(env, booleans[i], &value) != napi_ok ||
             napi_set_named_property(env, *config, bool_keys[i], value) != napi_ok)
@@ -252,6 +255,10 @@ static int oh_sub_window_config(napi_env env, const OHAbility_SubWindowRequest *
         (napi_create_uint32(env, options->background_color, &value) != napi_ok ||
          napi_set_named_property(env, *config, "backgroundColor", value) != napi_ok))
         return 0;
+    if (request->has_display &&
+        (napi_create_double(env, (double)request->display_id, &value) != napi_ok ||
+         napi_set_named_property(env, *config, "displayId", value) != napi_ok))
+        return 0;
     /* WindowManager expects the native caller to allocate the logical ID. */
     return napi_create_uint32(env, request->requested_id, &value) == napi_ok &&
            napi_set_named_property(env, *config, "windowId", value) == napi_ok;
@@ -260,8 +267,7 @@ static int oh_sub_window_config(napi_env env, const OHAbility_SubWindowRequest *
 static void oh_create_sub_window_on_main(napi_env env, int status, void *data) {
     OHAbility_SubWindowRequest *request = data;
     oh_state_lock();
-    bool active = g_oh_state.bindings_valid &&
-                  g_oh_state.session_generation == request->generation;
+    bool active = g_oh_state.bindings_valid && g_oh_state.session_generation == request->generation;
     napi_ref ref = g_oh_state.create_sub_window_ref;
     oh_state_unlock();
     if (!active || env == NULL)
@@ -317,12 +323,15 @@ napi_value oh_napi_register_create_sub_window_tsfn(napi_env env, napi_callback_i
     return oh_undefined(env);
 }
 
-int OHAbility_CreateSubWindow(const OHAbility_SubWindowOptions *options, uint32_t *out_window_id) {
+static int oh_create_sub_window(const OHAbility_SubWindowOptions *options, bool has_display,
+                                uint64_t display_id, uint32_t *out_window_id) {
     if (options == NULL || out_window_id == NULL)
         return OH_ABILITY_ERROR_INVALID_ARG;
+    if (has_display && display_id > UINT64_C(9007199254740991))
+        return OH_ABILITY_ERROR_INVALID_ARG;
     oh_state_lock();
-    bool main = g_oh_state.cleanup_registered &&
-                pthread_equal(pthread_self(), g_oh_state.bindings_thread);
+    bool main =
+        g_oh_state.cleanup_registered && pthread_equal(pthread_self(), g_oh_state.bindings_thread);
     bool ready = g_oh_state.bindings_valid && g_oh_state.create_sub_window_ref != NULL;
     oh_state_unlock();
     if (main)
@@ -344,15 +353,15 @@ int OHAbility_CreateSubWindow(const OHAbility_SubWindowOptions *options, uint32_
     }
     request->refs = 2; /* worker + scheduled task */
     request->options = *options;
+    request->has_display = has_display;
+    request->display_id = display_id;
     oh_state_lock();
     const char *fallback_module =
         (g_oh_state.module_name && g_oh_state.module_name[0]) ? g_oh_state.module_name : "entry";
-    const char *module_name =
-        (options->native_module_name && options->native_module_name[0])
-            ? options->native_module_name
-            : fallback_module;
-    const char *win_name =
-        (options->name && options->name[0]) ? options->name : "subwindow";
+    const char *module_name = (options->native_module_name && options->native_module_name[0])
+                                  ? options->native_module_name
+                                  : fallback_module;
+    const char *win_name = (options->name && options->name[0]) ? options->name : "subwindow";
     request->options.name = oh_strdup(win_name);
     request->options.native_module_name = oh_strdup(module_name);
     oh_state_unlock();
@@ -396,6 +405,15 @@ int OHAbility_CreateSubWindow(const OHAbility_SubWindowOptions *options, uint32_
     pthread_mutex_unlock(&request->mutex);
     oh_sub_window_release(request); /* worker */
     return status;
+}
+
+int OHAbility_CreateSubWindow(const OHAbility_SubWindowOptions *options, uint32_t *out_window_id) {
+    return oh_create_sub_window(options, false, 0, out_window_id);
+}
+
+int OHAbility_CreateSubWindowOnDisplay(const OHAbility_SubWindowOptions *options,
+                                       uint64_t display_id, uint32_t *out_window_id) {
+    return oh_create_sub_window(options, true, display_id, out_window_id);
 }
 
 napi_value oh_napi_notify_native_window_close(napi_env env, napi_callback_info info) {

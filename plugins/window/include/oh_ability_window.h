@@ -24,6 +24,8 @@ typedef struct OHAbility_WindowColorRequest OHAbility_WindowColorRequest;
 typedef struct OHAbility_WindowCreateRequest OHAbility_WindowCreateRequest;
 typedef struct OHAbility_WindowCreateResponse OHAbility_WindowCreateResponse;
 typedef struct OHAbility_WindowDecorationsRequest OHAbility_WindowDecorationsRequest;
+typedef struct OHAbility_WindowDisplayBoundsRequest OHAbility_WindowDisplayBoundsRequest;
+typedef struct OHAbility_WindowDisplayGeometry OHAbility_WindowDisplayGeometry;
 typedef struct OHAbility_WindowDraggableRequest OHAbility_WindowDraggableRequest;
 typedef struct OHAbility_WindowFocusableRequest OHAbility_WindowFocusableRequest;
 typedef struct OHAbility_WindowFullscreenRequest OHAbility_WindowFullscreenRequest;
@@ -121,6 +123,14 @@ struct OHAbility_WindowCreateResponse {
 struct OHAbility_WindowDecorationsRequest {
     int64_t window_id;
     bool decorations;
+};
+struct OHAbility_WindowDisplayBoundsRequest {
+    int64_t window_id;
+    int64_t display_id;
+    int64_t x;
+    int64_t y;
+    int64_t width;
+    int64_t height;
 };
 struct OHAbility_WindowDraggableRequest {
     int64_t window_id;
@@ -235,6 +245,13 @@ struct OHAbility_RawAvoidArea {
     OHAbility_RawRect right_rect;
     OHAbility_RawRect bottom_rect;
 };
+struct OHAbility_WindowDisplayGeometry {
+    int64_t display_id;
+    OHAbility_RawRect bounds;
+    OHAbility_RawRect content_bounds;
+    bool has_component_bounds;
+    OHAbility_RawRect component_bounds;
+};
 struct OHAbility_AvoidAreaResponse {
     OHAbility_RawAvoidArea area;
 };
@@ -312,6 +329,14 @@ OHAbility_WindowDecorationsRequest *
 OHAbility_WindowDecorationsRequest_Clone(const OHAbility_WindowDecorationsRequest *value);
 void OHAbility_WindowDecorationsRequest_Clear(OHAbility_WindowDecorationsRequest *value);
 void OHAbility_WindowDecorationsRequest_Destroy(OHAbility_WindowDecorationsRequest *value);
+OHAbility_WindowDisplayBoundsRequest *
+OHAbility_WindowDisplayBoundsRequest_Clone(const OHAbility_WindowDisplayBoundsRequest *value);
+void OHAbility_WindowDisplayBoundsRequest_Clear(OHAbility_WindowDisplayBoundsRequest *value);
+void OHAbility_WindowDisplayBoundsRequest_Destroy(OHAbility_WindowDisplayBoundsRequest *value);
+OHAbility_WindowDisplayGeometry *
+OHAbility_WindowDisplayGeometry_Clone(const OHAbility_WindowDisplayGeometry *value);
+void OHAbility_WindowDisplayGeometry_Clear(OHAbility_WindowDisplayGeometry *value);
+void OHAbility_WindowDisplayGeometry_Destroy(OHAbility_WindowDisplayGeometry *value);
 OHAbility_WindowDraggableRequest *
 OHAbility_WindowDraggableRequest_Clone(const OHAbility_WindowDraggableRequest *value);
 void OHAbility_WindowDraggableRequest_Clear(OHAbility_WindowDraggableRequest *value);
@@ -410,6 +435,8 @@ typedef void (*OHAbility_WindowAcknowledgement_Completion)(
     int status, const OHAbility_WindowAcknowledgement *response, const char *error, void *userdata);
 typedef void (*OHAbility_WindowCreateResponse_Completion)(
     int status, const OHAbility_WindowCreateResponse *response, const char *error, void *userdata);
+typedef void (*OHAbility_WindowDisplayGeometry_Completion)(
+    int status, const OHAbility_WindowDisplayGeometry *response, const char *error, void *userdata);
 typedef void (*OHAbility_WindowPromptChoiceResponse_Completion)(
     int status, const OHAbility_WindowPromptChoiceResponse *response, const char *error,
     void *userdata);
@@ -445,6 +472,13 @@ int OHAbility_Window_GetAvoidArea(const OHAbility_AvoidAreaRequest *request,
 napi_value OHAbility_Window_GetAvoidAreaPromise(napi_env env,
                                                 const OHAbility_AvoidAreaRequest *request,
                                                 const OHAbility_CallOptions *options);
+int OHAbility_Window_GetGeometryOnDisplay(const OHAbility_WindowIdRequest *request,
+                                          const OHAbility_CallOptions *options,
+                                          OHAbility_WindowDisplayGeometry_Completion completion,
+                                          void *userdata);
+napi_value OHAbility_Window_GetGeometryOnDisplayPromise(napi_env env,
+                                                        const OHAbility_WindowIdRequest *request,
+                                                        const OHAbility_CallOptions *options);
 int OHAbility_Window_GetRealWindowId(const OHAbility_WindowIdRequest *request,
                                      const OHAbility_CallOptions *options,
                                      OHAbility_RealWindowIdResponse_Completion completion,
@@ -524,6 +558,14 @@ int OHAbility_Window_SetBlur(const OHAbility_WindowBlurRequest *request,
                              const OHAbility_CallOptions *options,
                              OHAbility_WindowAcknowledgement_Completion completion, void *userdata);
 napi_value OHAbility_Window_SetBlurPromise(napi_env env, const OHAbility_WindowBlurRequest *request,
+                                           const OHAbility_CallOptions *options);
+int OHAbility_Window_SetBoundsOnDisplay(const OHAbility_WindowDisplayBoundsRequest *request,
+                                        const OHAbility_CallOptions *options,
+                                        OHAbility_WindowAcknowledgement_Completion completion,
+                                        void *userdata);
+napi_value
+OHAbility_Window_SetBoundsOnDisplayPromise(napi_env env,
+                                           const OHAbility_WindowDisplayBoundsRequest *request,
                                            const OHAbility_CallOptions *options);
 int OHAbility_Window_SetCursorIcon(const OHAbility_CursorIconRequest *request,
                                    const OHAbility_CallOptions *options,

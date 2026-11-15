@@ -154,8 +154,8 @@ static napi_value test_poll(napi_env env, napi_callback_info info) {
     OHAbility_FreeEvent(&event);
     const uint32_t window_ids[] = {0, 7, UINT32_MAX};
     for (size_t i = 0; i < sizeof(window_ids) / sizeof(window_ids[0]); ++i) {
-        event = (OHAbility_Event){.kind = OH_ABILITY_EVENT_WINDOW_CLOSED,
-                                  .window_id = window_ids[i]};
+        event =
+            (OHAbility_Event){.kind = OH_ABILITY_EVENT_WINDOW_CLOSED, .window_id = window_ids[i]};
         assert(OHAbility_PostEvent(&event) == OH_ABILITY_ERROR_OK);
         event.window_id = 123;
         assert(OHAbility_PollEvent(&event) == 1);
@@ -315,11 +315,20 @@ static struct {
 
 static OHAbility_SubWindowOptions sub_window_options(size_t index) {
     return (OHAbility_SubWindowOptions){
-        .name = "native-test", .native_module_name = "test",
-        .width = 640.5, .height = 480.25, .x = -12.5, .y = 34.75,
-        .decorations = true, .transparent = false,
-        .has_background_color = index == 0, .background_color = 0xff123456,
-        .show = true, .focus = false, .modal = false, .independent = true,
+        .name = "native-test",
+        .native_module_name = "test",
+        .width = 640.5,
+        .height = 480.25,
+        .x = -12.5,
+        .y = 34.75,
+        .decorations = true,
+        .transparent = false,
+        .has_background_color = index == 0,
+        .background_color = 0xff123456,
+        .show = true,
+        .focus = false,
+        .modal = false,
+        .independent = true,
     };
 }
 
@@ -327,7 +336,9 @@ static void *sub_window_worker(void *data) {
     size_t index = (size_t)(uintptr_t)data;
     OHAbility_SubWindowOptions options = sub_window_options(index);
     uint32_t window_id = UINT32_MAX;
-    int status = OHAbility_CreateSubWindow(&options, &window_id);
+    int status =
+        index == 3 ? OHAbility_CreateSubWindowOnDisplay(&options, UINT64_C(4294967297), &window_id)
+                   : OHAbility_CreateSubWindow(&options, &window_id);
     oh_state_lock();
     sub_workers[index].status = status;
     sub_workers[index].window_id = window_id;
@@ -348,7 +359,7 @@ static napi_value start_sub_window(napi_env env, napi_callback_info info) {
     sub_workers[index].window_id = UINT32_MAX;
     oh_state_unlock();
     assert(pthread_create(&sub_workers[index].thread, NULL, sub_window_worker,
-                           (void *)(uintptr_t)index) == 0);
+                          (void *)(uintptr_t)index) == 0);
     sub_workers[index].started = true;
     return NULL;
 }
@@ -394,8 +405,11 @@ static napi_value sub_window_main_guard(napi_env env, napi_callback_info info) {
     uint32_t window_id;
     assert(OHAbility_CreateSubWindow(NULL, &window_id) == OH_ABILITY_ERROR_INVALID_ARG);
     assert(OHAbility_CreateSubWindow(&options, NULL) == OH_ABILITY_ERROR_INVALID_ARG);
+    assert(OHAbility_CreateSubWindowOnDisplay(&options, UINT64_MAX, &window_id) ==
+           OH_ABILITY_ERROR_INVALID_ARG);
     napi_value result;
-    assert(napi_create_int32(env, OHAbility_CreateSubWindow(&options, &window_id), &result) == napi_ok);
+    assert(napi_create_int32(env, OHAbility_CreateSubWindow(&options, &window_id), &result) ==
+           napi_ok);
     return result;
 }
 
@@ -428,10 +442,18 @@ static napi_value take_window_events(napi_env env, napi_callback_info info) {
     while ((status = OHAbility_PollEvent(&event)) == 1) {
         const char *kind = NULL;
         switch (event.kind) {
-        case OH_ABILITY_EVENT_WINDOW_CLOSED: kind = "closed"; break;
-        case OH_ABILITY_EVENT_WINDOW_RESIZE: kind = "resize"; break;
-        case OH_ABILITY_EVENT_CONTENT_RECT_CHANGE: kind = "rect"; break;
-        case OH_ABILITY_EVENT_AVOID_AREA_CHANGE: kind = "avoid"; break;
+        case OH_ABILITY_EVENT_WINDOW_CLOSED:
+            kind = "closed";
+            break;
+        case OH_ABILITY_EVENT_WINDOW_RESIZE:
+            kind = "resize";
+            break;
+        case OH_ABILITY_EVENT_CONTENT_RECT_CHANGE:
+            kind = "rect";
+            break;
+        case OH_ABILITY_EVENT_AVOID_AREA_CHANGE:
+            kind = "avoid";
+            break;
         case OH_ABILITY_EVENT_WINDOW_FOCUS_CHANGE:
             kind = "focus";
             assert(event.window_id == event.data.window_focus.window_id);
@@ -440,7 +462,8 @@ static napi_value take_window_events(napi_env env, napi_callback_info info) {
             kind = "status";
             assert(event.window_id == event.data.window_status.window_id);
             break;
-        default: assert(!"unexpected window event");
+        default:
+            assert(!"unexpected window event");
         }
         napi_value row, value;
         assert(napi_create_array(env, &row) == napi_ok);

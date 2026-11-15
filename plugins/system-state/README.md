@@ -15,3 +15,16 @@ The SDK's fixed 1024-byte PAC output buffer follows the
 The generated facade additionally exposes typed `PreventSleep` / `ReleaseSleep`
 actions paired with Ability's API 23+ idle running locks. These require the
 matching ArkTS plugin and `ohos.permission.RUNNING_LOCK` in the application.
+
+## Display origins
+
+`oh_ability_display_layout.h` exposes `OHAbility_DisplayPosition_Get` (API 20+)
+for physical display origins relative to the primary display. The owned snapshot
+also includes source mode; the public SDK supplies actual positions for main and
+extended displays, and zero for other modes. Errors clear the output. Only the
+optional system-state target links `native_display_manager`.
+
+`OHAbility_CreateSubWindowOnDisplay` preserves the original options struct and
+adds an explicit display ID. Coordinates in these options are local physical
+pixels. The window plugin's generated `GetGeometryOnDisplay` and
+`SetBoundsOnDisplay` facades require the paired Ability actions.

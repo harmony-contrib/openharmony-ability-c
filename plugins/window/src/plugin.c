@@ -22,6 +22,8 @@ static const OC_Type oc_WindowColorRequest;
 static const OC_Type oc_WindowCreateRequest;
 static const OC_Type oc_WindowCreateResponse;
 static const OC_Type oc_WindowDecorationsRequest;
+static const OC_Type oc_WindowDisplayBoundsRequest;
+static const OC_Type oc_WindowDisplayGeometry;
 static const OC_Type oc_WindowDraggableRequest;
 static const OC_Type oc_WindowFocusableRequest;
 static const OC_Type oc_WindowFullscreenRequest;
@@ -352,6 +354,47 @@ void OHAbility_WindowDecorationsRequest_Clear(OHAbility_WindowDecorationsRequest
 }
 void OHAbility_WindowDecorationsRequest_Destroy(OHAbility_WindowDecorationsRequest *value) {
     oc_destroy(&oc_WindowDecorationsRequest, value);
+}
+static const OC_Field fields_WindowDisplayBoundsRequest[] = {
+    {"windowId", offsetof(OHAbility_WindowDisplayBoundsRequest, window_id), OC_REQUIRED, &oc_i64},
+    {"displayId", offsetof(OHAbility_WindowDisplayBoundsRequest, display_id), OC_REQUIRED, &oc_i64},
+    {"x", offsetof(OHAbility_WindowDisplayBoundsRequest, x), OC_REQUIRED, &oc_i64},
+    {"y", offsetof(OHAbility_WindowDisplayBoundsRequest, y), OC_REQUIRED, &oc_i64},
+    {"width", offsetof(OHAbility_WindowDisplayBoundsRequest, width), OC_REQUIRED, &oc_i64},
+    {"height", offsetof(OHAbility_WindowDisplayBoundsRequest, height), OC_REQUIRED, &oc_i64},
+};
+static const OC_Type oc_WindowDisplayBoundsRequest = {OC_OBJECT,
+                                                      sizeof(OHAbility_WindowDisplayBoundsRequest),
+                                                      fields_WindowDisplayBoundsRequest, 6, NULL};
+OHAbility_WindowDisplayBoundsRequest *
+OHAbility_WindowDisplayBoundsRequest_Clone(const OHAbility_WindowDisplayBoundsRequest *value) {
+    return oc_clone(&oc_WindowDisplayBoundsRequest, value);
+}
+void OHAbility_WindowDisplayBoundsRequest_Clear(OHAbility_WindowDisplayBoundsRequest *value) {
+    oc_clear(&oc_WindowDisplayBoundsRequest, value);
+}
+void OHAbility_WindowDisplayBoundsRequest_Destroy(OHAbility_WindowDisplayBoundsRequest *value) {
+    oc_destroy(&oc_WindowDisplayBoundsRequest, value);
+}
+static const OC_Field fields_WindowDisplayGeometry[] = {
+    {"displayId", offsetof(OHAbility_WindowDisplayGeometry, display_id), OC_REQUIRED, &oc_i64},
+    {"bounds", offsetof(OHAbility_WindowDisplayGeometry, bounds), OC_REQUIRED, &oc_RawRect},
+    {"contentBounds", offsetof(OHAbility_WindowDisplayGeometry, content_bounds), OC_REQUIRED,
+     &oc_RawRect},
+    {"componentBounds", offsetof(OHAbility_WindowDisplayGeometry, component_bounds),
+     offsetof(OHAbility_WindowDisplayGeometry, has_component_bounds), &oc_RawRect},
+};
+static const OC_Type oc_WindowDisplayGeometry = {OC_OBJECT, sizeof(OHAbility_WindowDisplayGeometry),
+                                                 fields_WindowDisplayGeometry, 4, NULL};
+OHAbility_WindowDisplayGeometry *
+OHAbility_WindowDisplayGeometry_Clone(const OHAbility_WindowDisplayGeometry *value) {
+    return oc_clone(&oc_WindowDisplayGeometry, value);
+}
+void OHAbility_WindowDisplayGeometry_Clear(OHAbility_WindowDisplayGeometry *value) {
+    oc_clear(&oc_WindowDisplayGeometry, value);
+}
+void OHAbility_WindowDisplayGeometry_Destroy(OHAbility_WindowDisplayGeometry *value) {
+    oc_destroy(&oc_WindowDisplayGeometry, value);
 }
 static const OC_Field fields_WindowDraggableRequest[] = {
     {"windowId", offsetof(OHAbility_WindowDraggableRequest, window_id), OC_REQUIRED, &oc_i64},
@@ -781,6 +824,16 @@ static void completed_WindowCreateResponse(int status, const void *value, const 
     free(ctx);
 }
 typedef struct {
+    OHAbility_WindowDisplayGeometry_Completion fn;
+    void *data;
+} Completion_WindowDisplayGeometry;
+static void completed_WindowDisplayGeometry(int status, const void *value, const char *error,
+                                            void *data) {
+    Completion_WindowDisplayGeometry *ctx = data;
+    ctx->fn(status, value, error, ctx->data);
+    free(ctx);
+}
+typedef struct {
     OHAbility_WindowPromptChoiceResponse_Completion fn;
     void *data;
 } Completion_WindowPromptChoiceResponse;
@@ -914,6 +967,32 @@ napi_value OHAbility_Window_GetAvoidAreaPromise(napi_env env,
                                                 const OHAbility_AvoidAreaRequest *request,
                                                 const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_GetAvoidArea, &oc_AvoidAreaRequest, request, options, 0);
+}
+static const OHAbility_BridgeMethod method_GetGeometryOnDisplay = {
+    "ohos.window", "get-geometry-on-display", "ohos.window.WindowIdRequest",
+    "ohos.window.DisplayGeometry"};
+int OHAbility_Window_GetGeometryOnDisplay(const OHAbility_WindowIdRequest *request,
+                                          const OHAbility_CallOptions *options,
+                                          OHAbility_WindowDisplayGeometry_Completion completion,
+                                          void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WindowDisplayGeometry *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_GetGeometryOnDisplay, &oc_WindowIdRequest, &oc_WindowDisplayGeometry,
+                 request, options, completed_WindowDisplayGeometry, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_Window_GetGeometryOnDisplayPromise(napi_env env,
+                                                        const OHAbility_WindowIdRequest *request,
+                                                        const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_GetGeometryOnDisplay, &oc_WindowIdRequest, request, options, 0);
 }
 static const OHAbility_BridgeMethod method_GetRealWindowId = {"ohos.window", "get-real-window-id",
                                                               "ohos.window.WindowIdRequest",
@@ -1223,6 +1302,34 @@ int OHAbility_Window_SetBlur(const OHAbility_WindowBlurRequest *request,
 napi_value OHAbility_Window_SetBlurPromise(napi_env env, const OHAbility_WindowBlurRequest *request,
                                            const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_SetBlur, &oc_WindowBlurRequest, request, options, 0);
+}
+static const OHAbility_BridgeMethod method_SetBoundsOnDisplay = {
+    "ohos.window", "set-bounds-on-display", "ohos.window.DisplayBoundsRequest",
+    "ohos.window.Acknowledgement"};
+int OHAbility_Window_SetBoundsOnDisplay(const OHAbility_WindowDisplayBoundsRequest *request,
+                                        const OHAbility_CallOptions *options,
+                                        OHAbility_WindowAcknowledgement_Completion completion,
+                                        void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WindowAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_SetBoundsOnDisplay, &oc_WindowDisplayBoundsRequest,
+                          &oc_WindowAcknowledgement, request, options,
+                          completed_WindowAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Window_SetBoundsOnDisplayPromise(napi_env env,
+                                           const OHAbility_WindowDisplayBoundsRequest *request,
+                                           const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_SetBoundsOnDisplay, &oc_WindowDisplayBoundsRequest, request,
+                      options, 0);
 }
 static const OHAbility_BridgeMethod method_SetCursorIcon = {"ohos.window", "set-cursor-icon",
                                                             "ohos.window.CursorIconRequest",

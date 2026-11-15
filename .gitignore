@@ -1,6 +1,7 @@
 /build/
 /build-*/
 /dist/
+/tools/contract-inventory/target/
 *.so
 *.a
 *.log

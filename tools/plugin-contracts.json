@@ -5337,6 +5337,64 @@
           }
         ]
       },
+      "WindowDisplayBoundsRequest": {
+        "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "i64"
+          },
+          {
+            "name": "display_id",
+            "js_name": "displayId",
+            "rust_type": "i64"
+          },
+          {
+            "name": "x",
+            "js_name": "x",
+            "rust_type": "i64"
+          },
+          {
+            "name": "y",
+            "js_name": "y",
+            "rust_type": "i64"
+          },
+          {
+            "name": "width",
+            "js_name": "width",
+            "rust_type": "i64"
+          },
+          {
+            "name": "height",
+            "js_name": "height",
+            "rust_type": "i64"
+          }
+        ]
+      },
+      "WindowDisplayGeometry": {
+        "fields": [
+          {
+            "name": "display_id",
+            "js_name": "displayId",
+            "rust_type": "i64"
+          },
+          {
+            "name": "bounds",
+            "js_name": "bounds",
+            "rust_type": "RawRect"
+          },
+          {
+            "name": "content_bounds",
+            "js_name": "contentBounds",
+            "rust_type": "RawRect"
+          },
+          {
+            "name": "component_bounds",
+            "js_name": "componentBounds",
+            "rust_type": "Option<RawRect>"
+          }
+        ]
+      },
       "WindowDraggableRequest": {
         "fields": [
           {
@@ -5729,6 +5787,8 @@
       "WindowCreateRequest": "ohos.window.CreateRequest",
       "WindowCreateResponse": "ohos.window.CreateResponse",
       "WindowDecorationsRequest": "ohos.window.DecorationsRequest",
+      "WindowDisplayBoundsRequest": "ohos.window.DisplayBoundsRequest",
+      "WindowDisplayGeometry": "ohos.window.DisplayGeometry",
       "WindowDraggableRequest": "ohos.window.DraggableRequest",
       "WindowFocusableRequest": "ohos.window.FocusableRequest",
       "WindowFullscreenRequest": "ohos.window.FullscreenRequest",
@@ -5843,6 +5903,22 @@
         "action": "move-to",
         "types": [
           "WindowMoveRequest",
+          "WindowAcknowledgement"
+        ]
+      },
+      {
+        "method": "call",
+        "action": "get-geometry-on-display",
+        "types": [
+          "WindowIdRequest",
+          "WindowDisplayGeometry"
+        ]
+      },
+      {
+        "method": "call",
+        "action": "set-bounds-on-display",
+        "types": [
+          "WindowDisplayBoundsRequest",
           "WindowAcknowledgement"
         ]
       },
@@ -6048,6 +6124,12 @@
         "timeout_ms": 0
       },
       {
+        "action": "get-geometry-on-display",
+        "request": "WindowIdRequest",
+        "response": "WindowDisplayGeometry",
+        "timeout_ms": 0
+      },
+      {
         "action": "get-real-window-id",
         "request": "WindowIdRequest",
         "response": "RealWindowIdResponse",
@@ -6122,6 +6204,12 @@
       {
         "action": "set-blur",
         "request": "WindowBlurRequest",
+        "response": "WindowAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "set-bounds-on-display",
+        "request": "WindowDisplayBoundsRequest",
         "response": "WindowAcknowledgement",
         "timeout_ms": 0
       },

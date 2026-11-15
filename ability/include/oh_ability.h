@@ -43,12 +43,12 @@
 #include <napi/native_api.h>
 #include <native_window/external_window.h>
 
+#include "oh_ability_accessibility_provider.h"
+#include "oh_ability_audio.h"
+#include "oh_ability_drag.h"
 #include "oh_ability_error.h"
 #include "oh_ability_events.h"
-#include "oh_ability_drag.h"
-#include "oh_ability_accessibility_provider.h"
 #include "oh_ability_secrets.h"
-#include "oh_ability_audio.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -186,6 +186,10 @@ typedef struct OHAbility_SubWindowOptions {
 /** Worker-thread only. Waits for the host's creation Promise; session disposal
  * cancels the wait. Options are copied before dispatch. */
 int OHAbility_CreateSubWindow(const OHAbility_SubWindowOptions *options, uint32_t *out_window_id);
+/** API 15+. Place the new window on an explicit display. options.x/y are
+ * physical pixels relative to that display. Keeps the original options ABI. */
+int OHAbility_CreateSubWindowOnDisplay(const OHAbility_SubWindowOptions *options,
+                                       uint64_t display_id, uint32_t *out_window_id);
 
 /** Any thread. Returns a referenced window or NULL. Release with
  * OHAbility_ReleaseNativeWindow. A reference protects the object; stop

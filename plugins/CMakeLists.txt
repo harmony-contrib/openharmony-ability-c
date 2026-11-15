@@ -52,9 +52,12 @@ function(oh_ability_add_plugin plugin)
         target_link_libraries(oh_ability_plugin_${key} PUBLIC ${OHOS_CLIPBOARD_LIB} ${OHOS_CLIPBOARD_UDMF_LIB}
             ${OHOS_CLIPBOARD_PIXELMAP_LIB} ${OHOS_CLIPBOARD_IMAGE_SOURCE_LIB} ${OHOS_CLIPBOARD_IMAGE_PACKER_LIB})
     elseif(plugin STREQUAL "system-state")
+        target_sources(oh_ability_plugin_${key} PRIVATE system-state/src/display.c)
         ohos_find_library(OHOS_SYSTEM_PROXY_LIB net_connection)
         ohos_find_library(OHOS_SYSTEM_INPUT_LIB ohinput)
-        target_link_libraries(oh_ability_plugin_${key} PUBLIC ${OHOS_SYSTEM_PROXY_LIB} ${OHOS_SYSTEM_INPUT_LIB})
+        ohos_find_library(OHOS_SYSTEM_DISPLAY_LIB native_display_manager)
+        target_link_libraries(oh_ability_plugin_${key} PUBLIC ${OHOS_SYSTEM_PROXY_LIB}
+            ${OHOS_SYSTEM_INPUT_LIB} ${OHOS_SYSTEM_DISPLAY_LIB})
     elseif(plugin STREQUAL "files")
         ohos_find_library(OHOS_FILE_URI_LIB ohfileuri)
         target_link_libraries(oh_ability_plugin_${key} PUBLIC ${OHOS_FILE_URI_LIB})

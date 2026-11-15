@@ -2,6 +2,9 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+_Static_assert(sizeof(((OHAbility_Event *)0)->data.drag) <=
+                   sizeof(((OHAbility_Event *)0)->data.input_touch),
+               "drag position extension must preserve the event union size");
 #ifdef __OHOS__
 #include <arkui/drag_and_drop.h>
 #include <database/udmf/udmf.h>
@@ -191,6 +194,18 @@ static void post_drag(ArkUI_DragEvent *drag, OHAbility_EventKind kind, uint32_t 
     OHAbility_Event event = {.kind = kind, .window_id = window_id};
     event.data.drag.x = OH_ArkUI_DragEvent_GetTouchPointXToWindow(drag);
     event.data.drag.y = OH_ArkUI_DragEvent_GetTouchPointYToWindow(drag);
+    ArkUI_NodeHandle node = OHAbility_GetMountedNodeFor(window_id);
+    ArkUI_IntOffset offset = {0};
+    if (node && OH_ArkUI_NodeUtils_GetPositionWithTranslateInWindow(node, &offset) == 0) {
+        event.data.drag.local_x = event.data.drag.x - offset.x;
+        event.data.drag.local_y = event.data.drag.y - offset.y;
+        event.data.drag.position_flags |= 1;
+    }
+    if (__builtin_available(ohos 20.0.0, *)) {
+        event.data.drag.global_x = OH_ArkUI_DragEvent_GetTouchPointXToGlobalDisplay(drag);
+        event.data.drag.global_y = OH_ArkUI_DragEvent_GetTouchPointYToGlobalDisplay(drag);
+        event.data.drag.position_flags |= 2;
+    }
     ArkUI_DropOperation operation = ARKUI_DROP_OPERATION_COPY;
     ArkUI_DragResult result = ARKUI_DRAG_RESULT_FAILED;
     OH_ArkUI_DragEvent_GetDropOperation(drag, &operation);

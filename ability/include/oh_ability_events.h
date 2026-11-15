@@ -311,6 +311,12 @@ typedef struct OHAbility_Event {
             int32_t operation, result;
             const OHAbility_DragEntry *entries;
             size_t entry_count;
+            /* Optional API 12+ component-local and API 20+ desktop-global
+             * physical points. Initialize events to zero when posting them.
+             * flags: bit 0 = local point, bit 1 = global point. These fields
+             * fit within the pre-existing touch-event union storage. */
+            float local_x, local_y, global_x, global_y;
+            uint32_t position_flags;
         } drag;
         struct {
             int64_t node_id;

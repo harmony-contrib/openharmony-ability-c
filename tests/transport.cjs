@@ -49,6 +49,7 @@ const verifySubWindowConfig = (config) => {
     decorations: true, transparent: false, show: true, focus: false,
     modal: false, independent: true, windowId: config.windowId,
     ...('backgroundColor' in config ? { backgroundColor: 0xff123456 } : {}),
+    ...('displayId' in config ? { displayId: 4294967297 } : {}),
   });
 };
 let createdConfigs = [];
@@ -107,6 +108,7 @@ const testSubWindows = async (lifecycle) => {
   await waitFor(() => pending.length === 4, 'concurrent creation did not dispatch');
   assert.equal(new Set(pending.map(({ config }) => config.windowId)).size, 4);
   assert.equal(pending.filter(({ config }) => 'backgroundColor' in config).length, 1);
+  assert.deepEqual(pending.filter(({ config }) => 'displayId' in config).map(({ config }) => config.displayId), [4294967297]);
   for (let i = pending.length - 1; i >= 0; --i) pending[i].resolve(pending[i].config.windowId);
   const results = await finishSubWindows([0, 1, 2, 3]);
   assert(results.every(([status]) => status === 0));
