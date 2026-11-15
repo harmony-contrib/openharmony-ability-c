@@ -81,7 +81,7 @@ static int upload_frame(OHAbility_VideoNativeFrame *f, uint32_t texture,
     OHAbility_VideoGLFrameGetInfo(view, &info);
 
     GLint program, vao, draw, read, viewport[4], active, external, sampler;
-    GLboolean mask[4];
+    GLint mask[4];
     const GLenum caps[] = {GL_BLEND,
                            GL_SCISSOR_TEST,
                            GL_DEPTH_TEST,
@@ -98,7 +98,8 @@ static int upload_frame(OHAbility_VideoNativeFrame *f, uint32_t texture,
     glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read);
     glGetIntegerv(GL_VIEWPORT, viewport);
     glGetIntegerv(GL_ACTIVE_TEXTURE, &active);
-    glGetBooleanv(GL_COLOR_WRITEMASK, mask);
+    // Use integer components: some emulator drivers mishandle boolean arrays.
+    glGetIntegerv(GL_COLOR_WRITEMASK, mask);
     glActiveTexture(GL_TEXTURE0);
     glGetIntegerv(GL_TEXTURE_BINDING_EXTERNAL_OES, &external);
     glGetIntegerv(GL_SAMPLER_BINDING, &sampler);
