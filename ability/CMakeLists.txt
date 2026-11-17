@@ -20,6 +20,7 @@ set(OH_ABILITY_SOURCES
     src/bridge.c
     src/registry.c
     src/xcomponent.c
+    src/focus.c
     src/drag.c
     src/accessibility_provider.c
     src/secrets.c
@@ -60,7 +61,7 @@ ohos_find_library(OHOS_ACE_NAPI_LIB ace_napi)
 ohos_find_library(OHOS_ACE_NDK_LIB ace_ndk)
 ohos_find_library(OHOS_NATIVE_WINDOW_LIB native_window)
 target_link_libraries(oh_ability PUBLIC ${OHOS_HILOG_LIB} ${OHOS_ACE_NAPI_LIB}
-    ${OHOS_ACE_NDK_LIB} ${OHOS_NATIVE_WINDOW_LIB})
+    ${OHOS_ACE_NDK_LIB} ${OHOS_NATIVE_WINDOW_LIB} ${CMAKE_DL_LIBS})
 
 if(OH_ABILITY_ENABLE_IME)
     ohos_find_library(OHOS_INPUTMETHOD_LIB ohinputmethod)

@@ -484,6 +484,14 @@ static int app_init(void **state, int argc, char **argv) {
     *state = (void *)OHAbility_GetBasePath();
     return 7;
 }
+
+static napi_value test_surface_focus(napi_env env, napi_callback_info info) {
+    (void)env;
+    (void)info;
+    extern void oh_test_surface_focus(void);
+    oh_test_surface_focus();
+    return NULL;
+}
 static void app_event(void *state, const OHAbility_Event *event) {
     (void)state;
     (void)event;
@@ -537,6 +545,7 @@ __attribute__((visibility("default"))) napi_value napi_register_module_v1(napi_e
         {"joinWorker", NULL, join_worker, NULL, NULL, NULL, napi_default, NULL},
         {"snapshots", NULL, snapshots, NULL, NULL, NULL, napi_default, NULL},
         {"testApp", NULL, test_app, NULL, NULL, NULL, napi_default, NULL},
+        {"testSurfaceFocus", NULL, test_surface_focus, NULL, NULL, NULL, napi_default, NULL},
         {"testPoll", NULL, test_poll, NULL, NULL, NULL, napi_default, NULL},
         {"mainGuard", NULL, on_main_guard, NULL, NULL, NULL, napi_default, NULL},
     };

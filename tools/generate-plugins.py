@@ -30,11 +30,12 @@ EVENTS = {
 'menu':[('menu-click','MenuClickEvent','bool'),('menu-open','MenuOpenEvent','bool')],
 'window':[('move-requested','WindowMoveRequested','WindowMoveResponse'),('close-requested','WindowCloseRequested','WindowCloseResponse')],
 'statusbar':[('icon-click','StatusBarIconClickEvent','bool'),('menu-click','StatusBarMenuClickEvent','bool')],
-'system-state':[('state-changed','SystemStateChangedEvent','bool')],
+'system-state':[('state-changed','SystemStateChangedEvent','bool'),('media-command','MediaCommandEvent','bool')],
 'webview':[(n,'WebviewEngineLifecycleEvent','WebviewEngineLifecycleResponse') for n in ['seal-engine-schemes','before-engine-init','engine-initialized']] + [
 ('native-controller-attached','NativeWebviewControllerEvent','WebviewEventAcknowledgement'),
 ('native-controller-removed','NativeWebviewControllerEvent','WebviewEventAcknowledgement'),
 ('native-event','NativeWebviewEvent','WebviewEventAcknowledgement'),
+('native-key-event','NativeWebviewKeyEvent','WebviewEventAcknowledgement'),
 ('controller-attached','WebviewControllerEvent','WebviewEventAcknowledgement'),
 ('controller-removed','WebviewControllerEvent','WebviewEventAcknowledgement'),
 ('navigation-request','WebviewNavigationRequest','WebviewNavigationResponse'),
@@ -46,17 +47,25 @@ EVENTS = {
 ('pointer-down','WebviewPointerEvent','WebviewEventAcknowledgement'),
 ('page-begin','WebviewPageEvent','WebviewEventAcknowledgement'),
 ('page-end','WebviewPageEvent','WebviewEventAcknowledgement'),
+('load-error','WebviewLoadErrorEvent','WebviewEventAcknowledgement'),
 ('download-start','WebviewDownloadStartRequest','WebviewDownloadStartResponse'),
 ('download-end','WebviewDownloadEndEvent','WebviewEventAcknowledgement'),
 ('title-change','WebviewTitleChangeEvent','WebviewEventAcknowledgement'),
 ('print-state','WebviewPrintStateEvent','WebviewEventAcknowledgement'),
-('https-intercept','WebviewHttpsInterceptRequest','WebviewHttpsInterceptResponse')]
+('https-intercept','WebviewHttpsInterceptRequest','WebviewHttpsInterceptResponse'),
+('audio-state-changed','WebviewAudioStateEvent','WebviewEventAcknowledgement'),
+('window-exit','WebviewControllerEvent','WebviewEventAcknowledgement'),
+('render-exited','WebviewRenderExitedEvent','WebviewEventAcknowledgement'),
+('permission-request','WebviewPermissionRequestEvent','WebviewEventAcknowledgement'),
+('http-auth-request','WebviewHttpAuthRequestEvent','WebviewEventAcknowledgement'),
+('ssl-error','WebviewSslErrorEvent','WebviewEventAcknowledgement')]
 }
 # Reviewed Rust BridgeCallOptions policies; interactive calls must not use 15s.
 TIMEOUTS = {('account','login'):300000, ('permission','request'):60000,
-            ('files','file-dialog'):300000, ('notification','show'):120000, ('notification','show-with-options'):120000, ('notification','show-with-avatar'):120000, ('notification','show-social'):120000,
+            ('files','file-dialog'):300000, ('files','get-file-icon'):30000,
+            ('notification','show'):120000, ('notification','show-with-options'):120000, ('notification','show-with-avatar'):120000, ('notification','show-social'):120000,
             ('window','show-prompt'):300000, ('window','show-prompt-choice'):300000,
-            **{('webview',action):60000 for action in ['web-page-snapshot','capture-webview','pick-color']}}
+            **{('webview',action):60000 for action in ['web-page-snapshot','capture-webview','pick-color','evaluate-async-script']}}
 WEB_REQUEST = {'create-native':('WebviewNativeCreateRequest','WebviewCreateResponse'),
 'configure-native':('NativeWebviewSettings','WebviewAcknowledgement'),
 'update-document-options':('WebviewDocumentOptionsRequest','WebviewAcknowledgement'),
@@ -237,9 +246,9 @@ class Renderer:
                         f'        if (!oc_named(request_type, response_type, "{self.typename(req)}", "{self.typename(resp)}")) return OH_ABILITY_ERROR_INVALID_ARG;',
                         f'        {self.ctype(req)} request = {{0}}; int status = oc_decode(env, &oc_{req}, value, &request); if (status) return status;',
                         f'        OC_Reply reply = {{ .env = env, .type = &{schema}, .status = OH_ABILITY_ERROR_BRIDGE }};',
-                        *([f'        status = oc_webview_controller(event, &request); if (status < 0) {{ oc_clear(&oc_{req}, &request); return status; }}'] if self.name=='webview' and req=='WebviewControllerEvent' else []),
+                        *([f'        status = oc_webview_controller(event, &request); if (status < 0) {{ oc_clear(&oc_{req}, &request); return status; }}'] if self.name=='webview' and ev['event'] in ('controller-attached','controller-removed') else []),
                         *([f'        OHAbility_WebviewEngineLifecycleResponse *native_response = NULL; status = oc_webview_engine(event, &request, &native_response); if (status) {{ oc_clear(&oc_{req}, &request); return status; }}'] if self.name=='webview' and req=='WebviewEngineLifecycleEvent' else []),
-                        *(['        bool dispatch = status == 0;'] if self.name=='webview' and req=='WebviewControllerEvent' else [f'        bool dispatch = oc_webview_is_current(request.id, request.native_tag);'] if self.name=='webview' and not req.startswith('NativeWebview') and {'id','native_tag'} <= {f['name'] for f in self.objects[req]['fields']} else ['        bool dispatch = true;']),
+                        *(['        bool dispatch = status == 0;'] if self.name=='webview' and ev['event'] in ('controller-attached','controller-removed') else [f'        bool dispatch = oc_webview_is_current(request.id, request.native_tag);'] if self.name=='webview' and not req.startswith('NativeWebview') and {'id','native_tag'} <= {f['name'] for f in self.objects[req]['fields']} else ['        bool dispatch = true;']),
                         f'        if (dispatch && handlers.on_{ev["event"].replace("-","_")}) handlers.on_{ev["event"].replace("-","_")}(&request, reply_{e}, &reply, handler_data);',
                         '        else {',f'            {ctype} response = {default};'])
                     if resp!='bool':

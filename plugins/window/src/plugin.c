@@ -29,23 +29,29 @@ static const OC_Type oc_WindowFocusableRequest;
 static const OC_Type oc_WindowFullscreenRequest;
 static const OC_Type oc_WindowIconRequest;
 static const OC_Type oc_WindowIdRequest;
+static const OC_Type oc_WindowInputRegionRequest;
 static const OC_Type oc_WindowKeepScreenOnRequest;
 static const OC_Type oc_WindowLimitsRequest;
 static const OC_Type oc_WindowMoveRequest;
 static const OC_Type oc_WindowMoveRequested;
 static const OC_Type oc_WindowMoveResponse;
+static const OC_Type oc_WindowPrivacyRequest;
 static const OC_Type oc_WindowPromptChoiceRequest;
 static const OC_Type oc_WindowPromptChoiceResponse;
 static const OC_Type oc_WindowPromptRequest;
 static const OC_Type oc_WindowPromptResponse;
 static const OC_Type oc_WindowResizeRequest;
+static const OC_Type oc_WindowShadowRequest;
 static const OC_Type oc_WindowStackRequest;
 static const OC_Type oc_WindowStackResponse;
 static const OC_Type oc_WindowStateResponse;
 static const OC_Type oc_WindowStatusBarRequest;
+static const OC_Type oc_WindowTitleButtonRectResponse;
 static const OC_Type oc_WindowTitleRequest;
 static const OC_Type oc_WindowTopmostRequest;
 static const OC_Type oc_WindowTouchableRequest;
+static const OC_Type oc_list_VecRawRect = {OC_LIST, sizeof(OHAbility_RawRectList), NULL, 0,
+                                           &oc_RawRect};
 static const OC_Field fields_AvoidAreaRequest[] = {
     {"areaType", offsetof(OHAbility_AvoidAreaRequest, area_type), OC_REQUIRED, &oc_i32},
 };
@@ -475,6 +481,25 @@ void OHAbility_WindowIdRequest_Clear(OHAbility_WindowIdRequest *value) {
 void OHAbility_WindowIdRequest_Destroy(OHAbility_WindowIdRequest *value) {
     oc_destroy(&oc_WindowIdRequest, value);
 }
+static const OC_Field fields_WindowInputRegionRequest[] = {
+    {"windowId", offsetof(OHAbility_WindowInputRegionRequest, window_id), OC_REQUIRED, &oc_i64},
+    {"rects", offsetof(OHAbility_WindowInputRegionRequest, rects), OC_REQUIRED,
+     &oc_list_VecRawRect},
+    {"reset", offsetof(OHAbility_WindowInputRegionRequest, reset), OC_REQUIRED, &oc_bool},
+};
+static const OC_Type oc_WindowInputRegionRequest = {OC_OBJECT,
+                                                    sizeof(OHAbility_WindowInputRegionRequest),
+                                                    fields_WindowInputRegionRequest, 3, NULL};
+OHAbility_WindowInputRegionRequest *
+OHAbility_WindowInputRegionRequest_Clone(const OHAbility_WindowInputRegionRequest *value) {
+    return oc_clone(&oc_WindowInputRegionRequest, value);
+}
+void OHAbility_WindowInputRegionRequest_Clear(OHAbility_WindowInputRegionRequest *value) {
+    oc_clear(&oc_WindowInputRegionRequest, value);
+}
+void OHAbility_WindowInputRegionRequest_Destroy(OHAbility_WindowInputRegionRequest *value) {
+    oc_destroy(&oc_WindowInputRegionRequest, value);
+}
 static const OC_Field fields_WindowKeepScreenOnRequest[] = {
     {"windowId", offsetof(OHAbility_WindowKeepScreenOnRequest, window_id), OC_REQUIRED, &oc_i64},
     {"on", offsetof(OHAbility_WindowKeepScreenOnRequest, on), OC_REQUIRED, &oc_bool},
@@ -557,6 +582,22 @@ void OHAbility_WindowMoveResponse_Clear(OHAbility_WindowMoveResponse *value) {
 }
 void OHAbility_WindowMoveResponse_Destroy(OHAbility_WindowMoveResponse *value) {
     oc_destroy(&oc_WindowMoveResponse, value);
+}
+static const OC_Field fields_WindowPrivacyRequest[] = {
+    {"windowId", offsetof(OHAbility_WindowPrivacyRequest, window_id), OC_REQUIRED, &oc_i64},
+    {"enabled", offsetof(OHAbility_WindowPrivacyRequest, enabled), OC_REQUIRED, &oc_bool},
+};
+static const OC_Type oc_WindowPrivacyRequest = {OC_OBJECT, sizeof(OHAbility_WindowPrivacyRequest),
+                                                fields_WindowPrivacyRequest, 2, NULL};
+OHAbility_WindowPrivacyRequest *
+OHAbility_WindowPrivacyRequest_Clone(const OHAbility_WindowPrivacyRequest *value) {
+    return oc_clone(&oc_WindowPrivacyRequest, value);
+}
+void OHAbility_WindowPrivacyRequest_Clear(OHAbility_WindowPrivacyRequest *value) {
+    oc_clear(&oc_WindowPrivacyRequest, value);
+}
+void OHAbility_WindowPrivacyRequest_Destroy(OHAbility_WindowPrivacyRequest *value) {
+    oc_destroy(&oc_WindowPrivacyRequest, value);
 }
 static const OC_Field fields_WindowPromptChoiceRequest[] = {
     {"windowId", offsetof(OHAbility_WindowPromptChoiceRequest, window_id), OC_REQUIRED, &oc_i64},
@@ -658,6 +699,23 @@ void OHAbility_WindowResizeRequest_Clear(OHAbility_WindowResizeRequest *value) {
 void OHAbility_WindowResizeRequest_Destroy(OHAbility_WindowResizeRequest *value) {
     oc_destroy(&oc_WindowResizeRequest, value);
 }
+static const OC_Field fields_WindowShadowRequest[] = {
+    {"windowId", offsetof(OHAbility_WindowShadowRequest, window_id), OC_REQUIRED, &oc_i64},
+    {"enabled", offsetof(OHAbility_WindowShadowRequest, enabled), OC_REQUIRED, &oc_bool},
+    {"radius", offsetof(OHAbility_WindowShadowRequest, radius), OC_REQUIRED, &oc_f64},
+};
+static const OC_Type oc_WindowShadowRequest = {OC_OBJECT, sizeof(OHAbility_WindowShadowRequest),
+                                               fields_WindowShadowRequest, 3, NULL};
+OHAbility_WindowShadowRequest *
+OHAbility_WindowShadowRequest_Clone(const OHAbility_WindowShadowRequest *value) {
+    return oc_clone(&oc_WindowShadowRequest, value);
+}
+void OHAbility_WindowShadowRequest_Clear(OHAbility_WindowShadowRequest *value) {
+    oc_clear(&oc_WindowShadowRequest, value);
+}
+void OHAbility_WindowShadowRequest_Destroy(OHAbility_WindowShadowRequest *value) {
+    oc_destroy(&oc_WindowShadowRequest, value);
+}
 static const OC_Field fields_WindowStackRequest[] = {
     {"displayId", offsetof(OHAbility_WindowStackRequest, display_id), OC_REQUIRED, &oc_i64},
     {"windowIds", offsetof(OHAbility_WindowStackRequest, window_ids), OC_REQUIRED, &oc_i64s},
@@ -724,6 +782,26 @@ void OHAbility_WindowStatusBarRequest_Clear(OHAbility_WindowStatusBarRequest *va
 }
 void OHAbility_WindowStatusBarRequest_Destroy(OHAbility_WindowStatusBarRequest *value) {
     oc_destroy(&oc_WindowStatusBarRequest, value);
+}
+static const OC_Field fields_WindowTitleButtonRectResponse[] = {
+    {"right", offsetof(OHAbility_WindowTitleButtonRectResponse, right), OC_REQUIRED, &oc_i32},
+    {"top", offsetof(OHAbility_WindowTitleButtonRectResponse, top), OC_REQUIRED, &oc_i32},
+    {"width", offsetof(OHAbility_WindowTitleButtonRectResponse, width), OC_REQUIRED, &oc_i32},
+    {"height", offsetof(OHAbility_WindowTitleButtonRectResponse, height), OC_REQUIRED, &oc_i32},
+};
+static const OC_Type oc_WindowTitleButtonRectResponse = {
+    OC_OBJECT, sizeof(OHAbility_WindowTitleButtonRectResponse),
+    fields_WindowTitleButtonRectResponse, 4, NULL};
+OHAbility_WindowTitleButtonRectResponse *OHAbility_WindowTitleButtonRectResponse_Clone(
+    const OHAbility_WindowTitleButtonRectResponse *value) {
+    return oc_clone(&oc_WindowTitleButtonRectResponse, value);
+}
+void OHAbility_WindowTitleButtonRectResponse_Clear(OHAbility_WindowTitleButtonRectResponse *value) {
+    oc_clear(&oc_WindowTitleButtonRectResponse, value);
+}
+void OHAbility_WindowTitleButtonRectResponse_Destroy(
+    OHAbility_WindowTitleButtonRectResponse *value) {
+    oc_destroy(&oc_WindowTitleButtonRectResponse, value);
 }
 static const OC_Field fields_WindowTitleRequest[] = {
     {"windowId", offsetof(OHAbility_WindowTitleRequest, window_id), OC_REQUIRED, &oc_i64},
@@ -873,6 +951,16 @@ static void completed_WindowStateResponse(int status, const void *value, const c
     ctx->fn(status, value, error, ctx->data);
     free(ctx);
 }
+typedef struct {
+    OHAbility_WindowTitleButtonRectResponse_Completion fn;
+    void *data;
+} Completion_WindowTitleButtonRectResponse;
+static void completed_WindowTitleButtonRectResponse(int status, const void *value,
+                                                    const char *error, void *data) {
+    Completion_WindowTitleButtonRectResponse *ctx = data;
+    ctx->fn(status, value, error, ctx->data);
+    free(ctx);
+}
 static const OHAbility_BridgeMethod method_CreateOsWindow = {
     "ohos.window", "create-os-window", "ohos.window.CreateRequest", "ohos.window.CreateResponse"};
 int OHAbility_Window_CreateOsWindow(const OHAbility_WindowCreateRequest *request,
@@ -1018,6 +1106,31 @@ napi_value OHAbility_Window_GetRealWindowIdPromise(napi_env env,
                                                    const OHAbility_WindowIdRequest *request,
                                                    const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_GetRealWindowId, &oc_WindowIdRequest, request, options, 0);
+}
+static const OHAbility_BridgeMethod method_GetTitleButtonRect = {
+    "ohos.window", "get-title-button-rect", "ohos.window.WindowIdRequest",
+    "ohos.window.TitleButtonRectResponse"};
+int OHAbility_Window_GetTitleButtonRect(
+    const OHAbility_WindowIdRequest *request, const OHAbility_CallOptions *options,
+    OHAbility_WindowTitleButtonRectResponse_Completion completion, void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WindowTitleButtonRectResponse *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_GetTitleButtonRect, &oc_WindowIdRequest, &oc_WindowTitleButtonRectResponse,
+                 request, options, completed_WindowTitleButtonRectResponse, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_Window_GetTitleButtonRectPromise(napi_env env,
+                                                      const OHAbility_WindowIdRequest *request,
+                                                      const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_GetTitleButtonRect, &oc_WindowIdRequest, request, options, 0);
 }
 static const OHAbility_BridgeMethod method_GetWindowStack = {
     "ohos.window", "get-window-stack", "ohos.window.StackRequest", "ohos.window.StackResponse"};
@@ -1564,6 +1677,33 @@ napi_value OHAbility_Window_SetImePositionPromise(napi_env env,
                                                   const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_SetImePosition, &oc_ImePositionRequest, request, options, 0);
 }
+static const OHAbility_BridgeMethod method_SetInputRegion = {"ohos.window", "set-input-region",
+                                                             "ohos.window.InputRegionRequest",
+                                                             "ohos.window.Acknowledgement"};
+int OHAbility_Window_SetInputRegion(const OHAbility_WindowInputRegionRequest *request,
+                                    const OHAbility_CallOptions *options,
+                                    OHAbility_WindowAcknowledgement_Completion completion,
+                                    void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WindowAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_SetInputRegion, &oc_WindowInputRegionRequest, &oc_WindowAcknowledgement,
+                 request, options, completed_WindowAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_Window_SetInputRegionPromise(napi_env env,
+                                                  const OHAbility_WindowInputRegionRequest *request,
+                                                  const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_SetInputRegion, &oc_WindowInputRegionRequest, request, options,
+                      0);
+}
 static const OHAbility_BridgeMethod method_SetKeepScreenOn = {"ohos.window", "set-keep-screen-on",
                                                               "ohos.window.KeepScreenOnRequest",
                                                               "ohos.window.Acknowledgement"};
@@ -1615,6 +1755,56 @@ napi_value OHAbility_Window_SetLimitsPromise(napi_env env,
                                              const OHAbility_WindowLimitsRequest *request,
                                              const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_SetLimits, &oc_WindowLimitsRequest, request, options, 0);
+}
+static const OHAbility_BridgeMethod method_SetPrivacyMode = {
+    "ohos.window", "set-privacy-mode", "ohos.window.PrivacyRequest", "ohos.window.Acknowledgement"};
+int OHAbility_Window_SetPrivacyMode(const OHAbility_WindowPrivacyRequest *request,
+                                    const OHAbility_CallOptions *options,
+                                    OHAbility_WindowAcknowledgement_Completion completion,
+                                    void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WindowAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_SetPrivacyMode, &oc_WindowPrivacyRequest, &oc_WindowAcknowledgement,
+                 request, options, completed_WindowAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_Window_SetPrivacyModePromise(napi_env env,
+                                                  const OHAbility_WindowPrivacyRequest *request,
+                                                  const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_SetPrivacyMode, &oc_WindowPrivacyRequest, request, options, 0);
+}
+static const OHAbility_BridgeMethod method_SetShadowRadius = {
+    "ohos.window", "set-shadow-radius", "ohos.window.ShadowRequest", "ohos.window.Acknowledgement"};
+int OHAbility_Window_SetShadowRadius(const OHAbility_WindowShadowRequest *request,
+                                     const OHAbility_CallOptions *options,
+                                     OHAbility_WindowAcknowledgement_Completion completion,
+                                     void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WindowAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_SetShadowRadius, &oc_WindowShadowRequest, &oc_WindowAcknowledgement,
+                 request, options, completed_WindowAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_Window_SetShadowRadiusPromise(napi_env env,
+                                                   const OHAbility_WindowShadowRequest *request,
+                                                   const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_SetShadowRadius, &oc_WindowShadowRequest, request, options, 0);
 }
 static const OHAbility_BridgeMethod method_SetStatusBar = {
     "ohos.window", "set-status-bar", "ohos.window.StatusBarRequest", "ohos.window.Acknowledgement"};

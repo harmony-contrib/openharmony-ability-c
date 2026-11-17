@@ -31,23 +31,31 @@ typedef struct OHAbility_WindowFocusableRequest OHAbility_WindowFocusableRequest
 typedef struct OHAbility_WindowFullscreenRequest OHAbility_WindowFullscreenRequest;
 typedef struct OHAbility_WindowIconRequest OHAbility_WindowIconRequest;
 typedef struct OHAbility_WindowIdRequest OHAbility_WindowIdRequest;
+typedef struct OHAbility_WindowInputRegionRequest OHAbility_WindowInputRegionRequest;
 typedef struct OHAbility_WindowKeepScreenOnRequest OHAbility_WindowKeepScreenOnRequest;
 typedef struct OHAbility_WindowLimitsRequest OHAbility_WindowLimitsRequest;
 typedef struct OHAbility_WindowMoveRequest OHAbility_WindowMoveRequest;
 typedef struct OHAbility_WindowMoveRequested OHAbility_WindowMoveRequested;
 typedef struct OHAbility_WindowMoveResponse OHAbility_WindowMoveResponse;
+typedef struct OHAbility_WindowPrivacyRequest OHAbility_WindowPrivacyRequest;
 typedef struct OHAbility_WindowPromptChoiceRequest OHAbility_WindowPromptChoiceRequest;
 typedef struct OHAbility_WindowPromptChoiceResponse OHAbility_WindowPromptChoiceResponse;
 typedef struct OHAbility_WindowPromptRequest OHAbility_WindowPromptRequest;
 typedef struct OHAbility_WindowPromptResponse OHAbility_WindowPromptResponse;
 typedef struct OHAbility_WindowResizeRequest OHAbility_WindowResizeRequest;
+typedef struct OHAbility_WindowShadowRequest OHAbility_WindowShadowRequest;
 typedef struct OHAbility_WindowStackRequest OHAbility_WindowStackRequest;
 typedef struct OHAbility_WindowStackResponse OHAbility_WindowStackResponse;
 typedef struct OHAbility_WindowStateResponse OHAbility_WindowStateResponse;
 typedef struct OHAbility_WindowStatusBarRequest OHAbility_WindowStatusBarRequest;
+typedef struct OHAbility_WindowTitleButtonRectResponse OHAbility_WindowTitleButtonRectResponse;
 typedef struct OHAbility_WindowTitleRequest OHAbility_WindowTitleRequest;
 typedef struct OHAbility_WindowTopmostRequest OHAbility_WindowTopmostRequest;
 typedef struct OHAbility_WindowTouchableRequest OHAbility_WindowTouchableRequest;
+typedef struct {
+    const OHAbility_RawRect *data;
+    size_t length;
+} OHAbility_RawRectList;
 struct OHAbility_AvoidAreaRequest {
     int32_t area_type;
 };
@@ -152,6 +160,11 @@ struct OHAbility_WindowIconRequest {
 struct OHAbility_WindowIdRequest {
     int64_t window_id;
 };
+struct OHAbility_WindowInputRegionRequest {
+    int64_t window_id;
+    OHAbility_RawRectList rects;
+    bool reset;
+};
 struct OHAbility_WindowKeepScreenOnRequest {
     int64_t window_id;
     bool on;
@@ -173,6 +186,10 @@ struct OHAbility_WindowMoveRequested {
 };
 struct OHAbility_WindowMoveResponse {
     bool start_moving;
+};
+struct OHAbility_WindowPrivacyRequest {
+    int64_t window_id;
+    bool enabled;
 };
 struct OHAbility_WindowPromptChoiceRequest {
     int64_t window_id;
@@ -208,6 +225,11 @@ struct OHAbility_WindowResizeRequest {
     int64_t width;
     int64_t height;
 };
+struct OHAbility_WindowShadowRequest {
+    int64_t window_id;
+    bool enabled;
+    double radius;
+};
 struct OHAbility_WindowStackRequest {
     int64_t display_id;
     OHAbility_Int64List window_ids;
@@ -225,6 +247,12 @@ struct OHAbility_WindowStatusBarRequest {
     bool has_background;
     uint32_t background;
     bool animated;
+};
+struct OHAbility_WindowTitleButtonRectResponse {
+    int32_t right;
+    int32_t top;
+    int32_t width;
+    int32_t height;
 };
 struct OHAbility_WindowTitleRequest {
     int64_t window_id;
@@ -356,6 +384,10 @@ void OHAbility_WindowIconRequest_Destroy(OHAbility_WindowIconRequest *value);
 OHAbility_WindowIdRequest *OHAbility_WindowIdRequest_Clone(const OHAbility_WindowIdRequest *value);
 void OHAbility_WindowIdRequest_Clear(OHAbility_WindowIdRequest *value);
 void OHAbility_WindowIdRequest_Destroy(OHAbility_WindowIdRequest *value);
+OHAbility_WindowInputRegionRequest *
+OHAbility_WindowInputRegionRequest_Clone(const OHAbility_WindowInputRegionRequest *value);
+void OHAbility_WindowInputRegionRequest_Clear(OHAbility_WindowInputRegionRequest *value);
+void OHAbility_WindowInputRegionRequest_Destroy(OHAbility_WindowInputRegionRequest *value);
 OHAbility_WindowKeepScreenOnRequest *
 OHAbility_WindowKeepScreenOnRequest_Clone(const OHAbility_WindowKeepScreenOnRequest *value);
 void OHAbility_WindowKeepScreenOnRequest_Clear(OHAbility_WindowKeepScreenOnRequest *value);
@@ -376,6 +408,10 @@ OHAbility_WindowMoveResponse *
 OHAbility_WindowMoveResponse_Clone(const OHAbility_WindowMoveResponse *value);
 void OHAbility_WindowMoveResponse_Clear(OHAbility_WindowMoveResponse *value);
 void OHAbility_WindowMoveResponse_Destroy(OHAbility_WindowMoveResponse *value);
+OHAbility_WindowPrivacyRequest *
+OHAbility_WindowPrivacyRequest_Clone(const OHAbility_WindowPrivacyRequest *value);
+void OHAbility_WindowPrivacyRequest_Clear(OHAbility_WindowPrivacyRequest *value);
+void OHAbility_WindowPrivacyRequest_Destroy(OHAbility_WindowPrivacyRequest *value);
 OHAbility_WindowPromptChoiceRequest *
 OHAbility_WindowPromptChoiceRequest_Clone(const OHAbility_WindowPromptChoiceRequest *value);
 void OHAbility_WindowPromptChoiceRequest_Clear(OHAbility_WindowPromptChoiceRequest *value);
@@ -396,6 +432,10 @@ OHAbility_WindowResizeRequest *
 OHAbility_WindowResizeRequest_Clone(const OHAbility_WindowResizeRequest *value);
 void OHAbility_WindowResizeRequest_Clear(OHAbility_WindowResizeRequest *value);
 void OHAbility_WindowResizeRequest_Destroy(OHAbility_WindowResizeRequest *value);
+OHAbility_WindowShadowRequest *
+OHAbility_WindowShadowRequest_Clone(const OHAbility_WindowShadowRequest *value);
+void OHAbility_WindowShadowRequest_Clear(OHAbility_WindowShadowRequest *value);
+void OHAbility_WindowShadowRequest_Destroy(OHAbility_WindowShadowRequest *value);
 OHAbility_WindowStackRequest *
 OHAbility_WindowStackRequest_Clone(const OHAbility_WindowStackRequest *value);
 void OHAbility_WindowStackRequest_Clear(OHAbility_WindowStackRequest *value);
@@ -412,6 +452,11 @@ OHAbility_WindowStatusBarRequest *
 OHAbility_WindowStatusBarRequest_Clone(const OHAbility_WindowStatusBarRequest *value);
 void OHAbility_WindowStatusBarRequest_Clear(OHAbility_WindowStatusBarRequest *value);
 void OHAbility_WindowStatusBarRequest_Destroy(OHAbility_WindowStatusBarRequest *value);
+OHAbility_WindowTitleButtonRectResponse *
+OHAbility_WindowTitleButtonRectResponse_Clone(const OHAbility_WindowTitleButtonRectResponse *value);
+void OHAbility_WindowTitleButtonRectResponse_Clear(OHAbility_WindowTitleButtonRectResponse *value);
+void OHAbility_WindowTitleButtonRectResponse_Destroy(
+    OHAbility_WindowTitleButtonRectResponse *value);
 OHAbility_WindowTitleRequest *
 OHAbility_WindowTitleRequest_Clone(const OHAbility_WindowTitleRequest *value);
 void OHAbility_WindowTitleRequest_Clear(OHAbility_WindowTitleRequest *value);
@@ -446,6 +491,9 @@ typedef void (*OHAbility_WindowStackResponse_Completion)(
     int status, const OHAbility_WindowStackResponse *response, const char *error, void *userdata);
 typedef void (*OHAbility_WindowStateResponse_Completion)(
     int status, const OHAbility_WindowStateResponse *response, const char *error, void *userdata);
+typedef void (*OHAbility_WindowTitleButtonRectResponse_Completion)(
+    int status, const OHAbility_WindowTitleButtonRectResponse *response, const char *error,
+    void *userdata);
 int OHAbility_Window_CreateOsWindow(const OHAbility_WindowCreateRequest *request,
                                     const OHAbility_CallOptions *options,
                                     OHAbility_WindowCreateResponse_Completion completion,
@@ -486,6 +534,12 @@ int OHAbility_Window_GetRealWindowId(const OHAbility_WindowIdRequest *request,
 napi_value OHAbility_Window_GetRealWindowIdPromise(napi_env env,
                                                    const OHAbility_WindowIdRequest *request,
                                                    const OHAbility_CallOptions *options);
+int OHAbility_Window_GetTitleButtonRect(
+    const OHAbility_WindowIdRequest *request, const OHAbility_CallOptions *options,
+    OHAbility_WindowTitleButtonRectResponse_Completion completion, void *userdata);
+napi_value OHAbility_Window_GetTitleButtonRectPromise(napi_env env,
+                                                      const OHAbility_WindowIdRequest *request,
+                                                      const OHAbility_CallOptions *options);
 int OHAbility_Window_GetWindowStack(const OHAbility_WindowStackRequest *request,
                                     const OHAbility_CallOptions *options,
                                     OHAbility_WindowStackResponse_Completion completion,
@@ -631,6 +685,13 @@ int OHAbility_Window_SetImePosition(const OHAbility_ImePositionRequest *request,
 napi_value OHAbility_Window_SetImePositionPromise(napi_env env,
                                                   const OHAbility_ImePositionRequest *request,
                                                   const OHAbility_CallOptions *options);
+int OHAbility_Window_SetInputRegion(const OHAbility_WindowInputRegionRequest *request,
+                                    const OHAbility_CallOptions *options,
+                                    OHAbility_WindowAcknowledgement_Completion completion,
+                                    void *userdata);
+napi_value OHAbility_Window_SetInputRegionPromise(napi_env env,
+                                                  const OHAbility_WindowInputRegionRequest *request,
+                                                  const OHAbility_CallOptions *options);
 int OHAbility_Window_SetKeepScreenOn(const OHAbility_WindowKeepScreenOnRequest *request,
                                      const OHAbility_CallOptions *options,
                                      OHAbility_WindowAcknowledgement_Completion completion,
@@ -646,6 +707,20 @@ int OHAbility_Window_SetLimits(const OHAbility_WindowLimitsRequest *request,
 napi_value OHAbility_Window_SetLimitsPromise(napi_env env,
                                              const OHAbility_WindowLimitsRequest *request,
                                              const OHAbility_CallOptions *options);
+int OHAbility_Window_SetPrivacyMode(const OHAbility_WindowPrivacyRequest *request,
+                                    const OHAbility_CallOptions *options,
+                                    OHAbility_WindowAcknowledgement_Completion completion,
+                                    void *userdata);
+napi_value OHAbility_Window_SetPrivacyModePromise(napi_env env,
+                                                  const OHAbility_WindowPrivacyRequest *request,
+                                                  const OHAbility_CallOptions *options);
+int OHAbility_Window_SetShadowRadius(const OHAbility_WindowShadowRequest *request,
+                                     const OHAbility_CallOptions *options,
+                                     OHAbility_WindowAcknowledgement_Completion completion,
+                                     void *userdata);
+napi_value OHAbility_Window_SetShadowRadiusPromise(napi_env env,
+                                                   const OHAbility_WindowShadowRequest *request,
+                                                   const OHAbility_CallOptions *options);
 int OHAbility_Window_SetStatusBar(const OHAbility_WindowStatusBarRequest *request,
                                   const OHAbility_CallOptions *options,
                                   OHAbility_WindowAcknowledgement_Completion completion,

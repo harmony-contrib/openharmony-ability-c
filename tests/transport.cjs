@@ -158,6 +158,7 @@ const testSubWindows = async (lifecycle) => {
     assert.deepEqual(await finishSubWindows(), [[-2, 0xffffffff]]);
     addon.registerCreateSubWindowTsfn(createSubWindow); // ProcessInitializer runs before init.
     let lifecycle = addon.init(bindings, owner, { moduleName: 'test', basePath: '/tmp/test' });
+    addon.testSurfaceFocus();
     assert.deepEqual(lifecycle.bridgePlugins, [
       { id: 'test.plugin', execution: 'async', requires: ['ability', 'ui-context'] },
     ]);

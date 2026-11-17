@@ -21,6 +21,7 @@ if [[ "$(uname -s)" == Darwin ]]; then LINK_FLAGS=(-undefined dynamic_lookup); f
   -I "$ROOT_DIR/ability/include" -I "$ROOT_DIR/ability/src" \
   -idirafter "$SDK_NATIVE/sysroot/usr/include" \
   "$ROOT_DIR/tests/host.c" \
+  "$ROOT_DIR/tests/focus.c" "$ROOT_DIR/ability/src/focus.c" \
   "$ROOT_DIR/ability/src/drag.c" "$ROOT_DIR/ability/src/accessibility_provider.c" \
   "$ROOT_DIR/ability/src/secrets.c" "$ROOT_DIR/ability/src/audio.c" \
   "$ROOT_DIR/tests/native.c" \

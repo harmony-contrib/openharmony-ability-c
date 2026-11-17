@@ -6,8 +6,12 @@
 #include <string.h>
 static const OC_Type oc_NativeWebviewControllerEvent;
 static const OC_Type oc_NativeWebviewEvent;
+static const OC_Type oc_NativeWebviewKeyEvent;
 static const OC_Type oc_NativeWebviewSettings;
 static const OC_Type oc_WebviewAcknowledgement;
+static const OC_Type oc_WebviewAsyncScriptResponse;
+static const OC_Type oc_WebviewAudioMutedRequest;
+static const OC_Type oc_WebviewAudioStateEvent;
 static const OC_Type oc_WebviewBooleanResponse;
 static const OC_Type oc_WebviewCallbackOptions;
 static const OC_Type oc_WebviewCaptureResponse;
@@ -28,9 +32,11 @@ static const OC_Type oc_WebviewDropEvent;
 static const OC_Type oc_WebviewEngineLifecycleEvent;
 static const OC_Type oc_WebviewEngineLifecycleResponse;
 static const OC_Type oc_WebviewEventAcknowledgement;
+static const OC_Type oc_WebviewHttpAuthRequestEvent;
 static const OC_Type oc_WebviewHttpsInterceptRequest;
 static const OC_Type oc_WebviewHttpsInterceptResponse;
 static const OC_Type oc_WebviewInitializationScript;
+static const OC_Type oc_WebviewLoadErrorEvent;
 static const OC_Type oc_WebviewNativeCreateRequest;
 static const OC_Type oc_WebviewNavigationRequest;
 static const OC_Type oc_WebviewNavigationResponse;
@@ -38,6 +44,7 @@ static const OC_Type oc_WebviewNewWindowRequest;
 static const OC_Type oc_WebviewNewWindowResponse;
 static const OC_Type oc_WebviewPageEvent;
 static const OC_Type oc_WebviewPdfConfig;
+static const OC_Type oc_WebviewPermissionRequestEvent;
 static const OC_Type oc_WebviewPickColorResponse;
 static const OC_Type oc_WebviewPointerEvent;
 static const OC_Type oc_WebviewPointerEventsRequest;
@@ -46,12 +53,20 @@ static const OC_Type oc_WebviewPrintResponse;
 static const OC_Type oc_WebviewPrintStateEvent;
 static const OC_Type oc_WebviewRegion;
 static const OC_Type oc_WebviewRegisterHttpsInterceptRequest;
+static const OC_Type oc_WebviewRenderExitedEvent;
+static const OC_Type oc_WebviewResolveDownloadRequest;
+static const OC_Type oc_WebviewResolveHttpAuthRequest;
+static const OC_Type oc_WebviewResolvePermissionRequest;
+static const OC_Type oc_WebviewResolveSslErrorRequest;
+static const OC_Type oc_WebviewRestoreStateRequest;
 static const OC_Type oc_WebviewSchemeDeclaration;
 static const OC_Type oc_WebviewScriptRequest;
 static const OC_Type oc_WebviewScriptResponse;
 static const OC_Type oc_WebviewSetCookieRequest;
 static const OC_Type oc_WebviewSnapshotRequest;
 static const OC_Type oc_WebviewSnapshotResponse;
+static const OC_Type oc_WebviewSslErrorEvent;
+static const OC_Type oc_WebviewStateResponse;
 static const OC_Type oc_WebviewStringResponse;
 static const OC_Type oc_WebviewStyle;
 static const OC_Type oc_WebviewTitleChangeEvent;
@@ -111,6 +126,31 @@ void OHAbility_NativeWebviewEvent_Clear(OHAbility_NativeWebviewEvent *value) {
 void OHAbility_NativeWebviewEvent_Destroy(OHAbility_NativeWebviewEvent *value) {
     oc_destroy(&oc_NativeWebviewEvent, value);
 }
+static const OC_Field fields_NativeWebviewKeyEvent[] = {
+    {"id", offsetof(OHAbility_NativeWebviewKeyEvent, id), OC_REQUIRED, &oc_string},
+    {"targetId", offsetof(OHAbility_NativeWebviewKeyEvent, target_id), OC_REQUIRED, &oc_u32},
+    {"kind", offsetof(OHAbility_NativeWebviewKeyEvent, kind), OC_REQUIRED, &oc_string},
+    {"key", offsetof(OHAbility_NativeWebviewKeyEvent, key), OC_REQUIRED, &oc_string},
+    {"code", offsetof(OHAbility_NativeWebviewKeyEvent, code), OC_REQUIRED, &oc_string},
+    {"keyCode", offsetof(OHAbility_NativeWebviewKeyEvent, key_code), OC_REQUIRED, &oc_i32},
+    {"shift", offsetof(OHAbility_NativeWebviewKeyEvent, shift), OC_REQUIRED, &oc_bool},
+    {"ctrl", offsetof(OHAbility_NativeWebviewKeyEvent, ctrl), OC_REQUIRED, &oc_bool},
+    {"alt", offsetof(OHAbility_NativeWebviewKeyEvent, alt), OC_REQUIRED, &oc_bool},
+    {"meta", offsetof(OHAbility_NativeWebviewKeyEvent, meta), OC_REQUIRED, &oc_bool},
+    {"repeat", offsetof(OHAbility_NativeWebviewKeyEvent, repeat), OC_REQUIRED, &oc_bool},
+};
+static const OC_Type oc_NativeWebviewKeyEvent = {OC_OBJECT, sizeof(OHAbility_NativeWebviewKeyEvent),
+                                                 fields_NativeWebviewKeyEvent, 11, NULL};
+OHAbility_NativeWebviewKeyEvent *
+OHAbility_NativeWebviewKeyEvent_Clone(const OHAbility_NativeWebviewKeyEvent *value) {
+    return oc_clone(&oc_NativeWebviewKeyEvent, value);
+}
+void OHAbility_NativeWebviewKeyEvent_Clear(OHAbility_NativeWebviewKeyEvent *value) {
+    oc_clear(&oc_NativeWebviewKeyEvent, value);
+}
+void OHAbility_NativeWebviewKeyEvent_Destroy(OHAbility_NativeWebviewKeyEvent *value) {
+    oc_destroy(&oc_NativeWebviewKeyEvent, value);
+}
 static const OC_Field fields_NativeWebviewSettings[] = {
     {"id", offsetof(OHAbility_NativeWebviewSettings, id), OC_REQUIRED, &oc_string},
     {"scrollEnabled", offsetof(OHAbility_NativeWebviewSettings, scroll_enabled), OC_REQUIRED,
@@ -147,6 +187,62 @@ void OHAbility_WebviewAcknowledgement_Clear(OHAbility_WebviewAcknowledgement *va
 void OHAbility_WebviewAcknowledgement_Destroy(OHAbility_WebviewAcknowledgement *value) {
     oc_destroy(&oc_WebviewAcknowledgement, value);
 }
+static const OC_Field fields_WebviewAsyncScriptResponse[] = {
+    {"ok", offsetof(OHAbility_WebviewAsyncScriptResponse, ok), OC_REQUIRED, &oc_bool},
+    {"value", offsetof(OHAbility_WebviewAsyncScriptResponse, value),
+     offsetof(OHAbility_WebviewAsyncScriptResponse, has_value), &oc_string},
+    {"error", offsetof(OHAbility_WebviewAsyncScriptResponse, error),
+     offsetof(OHAbility_WebviewAsyncScriptResponse, has_error), &oc_string},
+    {"isSyntaxError", offsetof(OHAbility_WebviewAsyncScriptResponse, is_syntax_error), OC_REQUIRED,
+     &oc_bool},
+};
+static const OC_Type oc_WebviewAsyncScriptResponse = {OC_OBJECT,
+                                                      sizeof(OHAbility_WebviewAsyncScriptResponse),
+                                                      fields_WebviewAsyncScriptResponse, 4, NULL};
+OHAbility_WebviewAsyncScriptResponse *
+OHAbility_WebviewAsyncScriptResponse_Clone(const OHAbility_WebviewAsyncScriptResponse *value) {
+    return oc_clone(&oc_WebviewAsyncScriptResponse, value);
+}
+void OHAbility_WebviewAsyncScriptResponse_Clear(OHAbility_WebviewAsyncScriptResponse *value) {
+    oc_clear(&oc_WebviewAsyncScriptResponse, value);
+}
+void OHAbility_WebviewAsyncScriptResponse_Destroy(OHAbility_WebviewAsyncScriptResponse *value) {
+    oc_destroy(&oc_WebviewAsyncScriptResponse, value);
+}
+static const OC_Field fields_WebviewAudioMutedRequest[] = {
+    {"id", offsetof(OHAbility_WebviewAudioMutedRequest, id), OC_REQUIRED, &oc_string},
+    {"muted", offsetof(OHAbility_WebviewAudioMutedRequest, muted), OC_REQUIRED, &oc_bool},
+};
+static const OC_Type oc_WebviewAudioMutedRequest = {OC_OBJECT,
+                                                    sizeof(OHAbility_WebviewAudioMutedRequest),
+                                                    fields_WebviewAudioMutedRequest, 2, NULL};
+OHAbility_WebviewAudioMutedRequest *
+OHAbility_WebviewAudioMutedRequest_Clone(const OHAbility_WebviewAudioMutedRequest *value) {
+    return oc_clone(&oc_WebviewAudioMutedRequest, value);
+}
+void OHAbility_WebviewAudioMutedRequest_Clear(OHAbility_WebviewAudioMutedRequest *value) {
+    oc_clear(&oc_WebviewAudioMutedRequest, value);
+}
+void OHAbility_WebviewAudioMutedRequest_Destroy(OHAbility_WebviewAudioMutedRequest *value) {
+    oc_destroy(&oc_WebviewAudioMutedRequest, value);
+}
+static const OC_Field fields_WebviewAudioStateEvent[] = {
+    {"id", offsetof(OHAbility_WebviewAudioStateEvent, id), OC_REQUIRED, &oc_string},
+    {"nativeTag", offsetof(OHAbility_WebviewAudioStateEvent, native_tag), OC_REQUIRED, &oc_string},
+    {"playing", offsetof(OHAbility_WebviewAudioStateEvent, playing), OC_REQUIRED, &oc_bool},
+};
+static const OC_Type oc_WebviewAudioStateEvent = {
+    OC_OBJECT, sizeof(OHAbility_WebviewAudioStateEvent), fields_WebviewAudioStateEvent, 3, NULL};
+OHAbility_WebviewAudioStateEvent *
+OHAbility_WebviewAudioStateEvent_Clone(const OHAbility_WebviewAudioStateEvent *value) {
+    return oc_clone(&oc_WebviewAudioStateEvent, value);
+}
+void OHAbility_WebviewAudioStateEvent_Clear(OHAbility_WebviewAudioStateEvent *value) {
+    oc_clear(&oc_WebviewAudioStateEvent, value);
+}
+void OHAbility_WebviewAudioStateEvent_Destroy(OHAbility_WebviewAudioStateEvent *value) {
+    oc_destroy(&oc_WebviewAudioStateEvent, value);
+}
 static const OC_Field fields_WebviewBooleanResponse[] = {
     {"value", offsetof(OHAbility_WebviewBooleanResponse, value), OC_REQUIRED, &oc_bool},
 };
@@ -175,9 +271,20 @@ static const OC_Field fields_WebviewCallbackOptions[] = {
     {"newWindow", offsetof(OHAbility_WebviewCallbackOptions, new_window), OC_REQUIRED, &oc_bool},
     {"pageBegin", offsetof(OHAbility_WebviewCallbackOptions, page_begin), OC_REQUIRED, &oc_bool},
     {"pageEnd", offsetof(OHAbility_WebviewCallbackOptions, page_end), OC_REQUIRED, &oc_bool},
+    {"loadError", offsetof(OHAbility_WebviewCallbackOptions, load_error), OC_REQUIRED, &oc_bool},
+    {"keyEvent", offsetof(OHAbility_WebviewCallbackOptions, key_event), OC_REQUIRED, &oc_bool},
+    {"audioState", offsetof(OHAbility_WebviewCallbackOptions, audio_state), OC_REQUIRED, &oc_bool},
+    {"windowExit", offsetof(OHAbility_WebviewCallbackOptions, window_exit), OC_REQUIRED, &oc_bool},
+    {"renderExited", offsetof(OHAbility_WebviewCallbackOptions, render_exited), OC_REQUIRED,
+     &oc_bool},
+    {"permissionRequest", offsetof(OHAbility_WebviewCallbackOptions, permission_request),
+     OC_REQUIRED, &oc_bool},
+    {"httpAuthRequest", offsetof(OHAbility_WebviewCallbackOptions, http_auth_request), OC_REQUIRED,
+     &oc_bool},
+    {"sslError", offsetof(OHAbility_WebviewCallbackOptions, ssl_error), OC_REQUIRED, &oc_bool},
 };
 static const OC_Type oc_WebviewCallbackOptions = {
-    OC_OBJECT, sizeof(OHAbility_WebviewCallbackOptions), fields_WebviewCallbackOptions, 8, NULL};
+    OC_OBJECT, sizeof(OHAbility_WebviewCallbackOptions), fields_WebviewCallbackOptions, 16, NULL};
 OHAbility_WebviewCallbackOptions *
 OHAbility_WebviewCallbackOptions_Clone(const OHAbility_WebviewCallbackOptions *value) {
     return oc_clone(&oc_WebviewCallbackOptions, value);
@@ -332,11 +439,13 @@ static const OC_Field fields_WebviewCreateRequest[] = {
     {"httpsInterceptProtocolList",
      offsetof(OHAbility_WebviewCreateRequest, https_intercept_protocol_list),
      offsetof(OHAbility_WebviewCreateRequest, has_https_intercept_protocol_list), &oc_strings},
+    {"incognito", offsetof(OHAbility_WebviewCreateRequest, incognito),
+     offsetof(OHAbility_WebviewCreateRequest, has_incognito), &oc_bool},
     {"eventOptions", offsetof(OHAbility_WebviewCreateRequest, event_options), OC_REQUIRED,
      &oc_WebviewCallbackOptions},
 };
 static const OC_Type oc_WebviewCreateRequest = {OC_OBJECT, sizeof(OHAbility_WebviewCreateRequest),
-                                                fields_WebviewCreateRequest, 19, NULL};
+                                                fields_WebviewCreateRequest, 20, NULL};
 OHAbility_WebviewCreateRequest *
 OHAbility_WebviewCreateRequest_Clone(const OHAbility_WebviewCreateRequest *value) {
     return oc_clone(&oc_WebviewCreateRequest, value);
@@ -365,10 +474,12 @@ void OHAbility_WebviewCreateResponse_Destroy(OHAbility_WebviewCreateResponse *va
 static const OC_Field fields_WebviewDefaultSetCookieRequest[] = {
     {"url", offsetof(OHAbility_WebviewDefaultSetCookieRequest, url), OC_REQUIRED, &oc_string},
     {"value", offsetof(OHAbility_WebviewDefaultSetCookieRequest, value), OC_REQUIRED, &oc_string},
+    {"incognito", offsetof(OHAbility_WebviewDefaultSetCookieRequest, incognito),
+     offsetof(OHAbility_WebviewDefaultSetCookieRequest, has_incognito), &oc_bool},
 };
 static const OC_Type oc_WebviewDefaultSetCookieRequest = {
     OC_OBJECT, sizeof(OHAbility_WebviewDefaultSetCookieRequest),
-    fields_WebviewDefaultSetCookieRequest, 2, NULL};
+    fields_WebviewDefaultSetCookieRequest, 3, NULL};
 OHAbility_WebviewDefaultSetCookieRequest *OHAbility_WebviewDefaultSetCookieRequest_Clone(
     const OHAbility_WebviewDefaultSetCookieRequest *value) {
     return oc_clone(&oc_WebviewDefaultSetCookieRequest, value);
@@ -381,8 +492,13 @@ void OHAbility_WebviewDefaultSetCookieRequest_Destroy(
     OHAbility_WebviewDefaultSetCookieRequest *value) {
     oc_destroy(&oc_WebviewDefaultSetCookieRequest, value);
 }
-static const OC_Type oc_WebviewDefaultStoreRequest = {
-    OC_OBJECT, sizeof(OHAbility_WebviewDefaultStoreRequest), NULL, 0, NULL};
+static const OC_Field fields_WebviewDefaultStoreRequest[] = {
+    {"incognito", offsetof(OHAbility_WebviewDefaultStoreRequest, incognito),
+     offsetof(OHAbility_WebviewDefaultStoreRequest, has_incognito), &oc_bool},
+};
+static const OC_Type oc_WebviewDefaultStoreRequest = {OC_OBJECT,
+                                                      sizeof(OHAbility_WebviewDefaultStoreRequest),
+                                                      fields_WebviewDefaultStoreRequest, 1, NULL};
 OHAbility_WebviewDefaultStoreRequest *
 OHAbility_WebviewDefaultStoreRequest_Clone(const OHAbility_WebviewDefaultStoreRequest *value) {
     return oc_clone(&oc_WebviewDefaultStoreRequest, value);
@@ -443,9 +559,13 @@ static const OC_Field fields_WebviewDownloadStartRequest[] = {
     {"url", offsetof(OHAbility_WebviewDownloadStartRequest, url), OC_REQUIRED, &oc_string},
     {"tempPath", offsetof(OHAbility_WebviewDownloadStartRequest, temp_path),
      offsetof(OHAbility_WebviewDownloadStartRequest, has_temp_path), &oc_string},
+    {"suggestedName", offsetof(OHAbility_WebviewDownloadStartRequest, suggested_name),
+     offsetof(OHAbility_WebviewDownloadStartRequest, has_suggested_name), &oc_string},
+    {"downloadId", offsetof(OHAbility_WebviewDownloadStartRequest, download_id),
+     offsetof(OHAbility_WebviewDownloadStartRequest, has_download_id), &oc_string},
 };
 static const OC_Type oc_WebviewDownloadStartRequest = {
-    OC_OBJECT, sizeof(OHAbility_WebviewDownloadStartRequest), fields_WebviewDownloadStartRequest, 4,
+    OC_OBJECT, sizeof(OHAbility_WebviewDownloadStartRequest), fields_WebviewDownloadStartRequest, 6,
     NULL};
 OHAbility_WebviewDownloadStartRequest *
 OHAbility_WebviewDownloadStartRequest_Clone(const OHAbility_WebviewDownloadStartRequest *value) {
@@ -461,10 +581,12 @@ static const OC_Field fields_WebviewDownloadStartResponse[] = {
     {"allow", offsetof(OHAbility_WebviewDownloadStartResponse, allow), OC_REQUIRED, &oc_bool},
     {"tempPath", offsetof(OHAbility_WebviewDownloadStartResponse, temp_path),
      offsetof(OHAbility_WebviewDownloadStartResponse, has_temp_path), &oc_string},
+    {"deferStart", offsetof(OHAbility_WebviewDownloadStartResponse, defer_start),
+     offsetof(OHAbility_WebviewDownloadStartResponse, has_defer_start), &oc_bool},
 };
 static const OC_Type oc_WebviewDownloadStartResponse = {
     OC_OBJECT, sizeof(OHAbility_WebviewDownloadStartResponse), fields_WebviewDownloadStartResponse,
-    2, NULL};
+    3, NULL};
 OHAbility_WebviewDownloadStartResponse *
 OHAbility_WebviewDownloadStartResponse_Clone(const OHAbility_WebviewDownloadStartResponse *value) {
     return oc_clone(&oc_WebviewDownloadStartResponse, value);
@@ -567,6 +689,28 @@ void OHAbility_WebviewEventAcknowledgement_Clear(OHAbility_WebviewEventAcknowled
 void OHAbility_WebviewEventAcknowledgement_Destroy(OHAbility_WebviewEventAcknowledgement *value) {
     oc_destroy(&oc_WebviewEventAcknowledgement, value);
 }
+static const OC_Field fields_WebviewHttpAuthRequestEvent[] = {
+    {"id", offsetof(OHAbility_WebviewHttpAuthRequestEvent, id), OC_REQUIRED, &oc_string},
+    {"nativeTag", offsetof(OHAbility_WebviewHttpAuthRequestEvent, native_tag), OC_REQUIRED,
+     &oc_string},
+    {"requestId", offsetof(OHAbility_WebviewHttpAuthRequestEvent, request_id), OC_REQUIRED,
+     &oc_string},
+    {"host", offsetof(OHAbility_WebviewHttpAuthRequestEvent, host), OC_REQUIRED, &oc_string},
+    {"realm", offsetof(OHAbility_WebviewHttpAuthRequestEvent, realm), OC_REQUIRED, &oc_string},
+};
+static const OC_Type oc_WebviewHttpAuthRequestEvent = {
+    OC_OBJECT, sizeof(OHAbility_WebviewHttpAuthRequestEvent), fields_WebviewHttpAuthRequestEvent, 5,
+    NULL};
+OHAbility_WebviewHttpAuthRequestEvent *
+OHAbility_WebviewHttpAuthRequestEvent_Clone(const OHAbility_WebviewHttpAuthRequestEvent *value) {
+    return oc_clone(&oc_WebviewHttpAuthRequestEvent, value);
+}
+void OHAbility_WebviewHttpAuthRequestEvent_Clear(OHAbility_WebviewHttpAuthRequestEvent *value) {
+    oc_clear(&oc_WebviewHttpAuthRequestEvent, value);
+}
+void OHAbility_WebviewHttpAuthRequestEvent_Destroy(OHAbility_WebviewHttpAuthRequestEvent *value) {
+    oc_destroy(&oc_WebviewHttpAuthRequestEvent, value);
+}
 static const OC_Field fields_WebviewHttpsInterceptRequest[] = {
     {"id", offsetof(OHAbility_WebviewHttpsInterceptRequest, id), OC_REQUIRED, &oc_string},
     {"nativeTag", offsetof(OHAbility_WebviewHttpsInterceptRequest, native_tag), OC_REQUIRED,
@@ -624,6 +768,26 @@ void OHAbility_WebviewInitializationScript_Clear(OHAbility_WebviewInitialization
 }
 void OHAbility_WebviewInitializationScript_Destroy(OHAbility_WebviewInitializationScript *value) {
     oc_destroy(&oc_WebviewInitializationScript, value);
+}
+static const OC_Field fields_WebviewLoadErrorEvent[] = {
+    {"id", offsetof(OHAbility_WebviewLoadErrorEvent, id), OC_REQUIRED, &oc_string},
+    {"nativeTag", offsetof(OHAbility_WebviewLoadErrorEvent, native_tag), OC_REQUIRED, &oc_string},
+    {"url", offsetof(OHAbility_WebviewLoadErrorEvent, url), OC_REQUIRED, &oc_string},
+    {"code", offsetof(OHAbility_WebviewLoadErrorEvent, code), OC_REQUIRED, &oc_i32},
+    {"description", offsetof(OHAbility_WebviewLoadErrorEvent, description), OC_REQUIRED,
+     &oc_string},
+};
+static const OC_Type oc_WebviewLoadErrorEvent = {OC_OBJECT, sizeof(OHAbility_WebviewLoadErrorEvent),
+                                                 fields_WebviewLoadErrorEvent, 5, NULL};
+OHAbility_WebviewLoadErrorEvent *
+OHAbility_WebviewLoadErrorEvent_Clone(const OHAbility_WebviewLoadErrorEvent *value) {
+    return oc_clone(&oc_WebviewLoadErrorEvent, value);
+}
+void OHAbility_WebviewLoadErrorEvent_Clear(OHAbility_WebviewLoadErrorEvent *value) {
+    oc_clear(&oc_WebviewLoadErrorEvent, value);
+}
+void OHAbility_WebviewLoadErrorEvent_Destroy(OHAbility_WebviewLoadErrorEvent *value) {
+    oc_destroy(&oc_WebviewLoadErrorEvent, value);
 }
 static const OC_Field fields_WebviewNativeCreateRequest[] = {
     {"targetId", offsetof(OHAbility_WebviewNativeCreateRequest, target_id), OC_REQUIRED, &oc_u32},
@@ -762,6 +926,30 @@ void OHAbility_WebviewPdfConfig_Clear(OHAbility_WebviewPdfConfig *value) {
 }
 void OHAbility_WebviewPdfConfig_Destroy(OHAbility_WebviewPdfConfig *value) {
     oc_destroy(&oc_WebviewPdfConfig, value);
+}
+static const OC_Field fields_WebviewPermissionRequestEvent[] = {
+    {"id", offsetof(OHAbility_WebviewPermissionRequestEvent, id), OC_REQUIRED, &oc_string},
+    {"nativeTag", offsetof(OHAbility_WebviewPermissionRequestEvent, native_tag), OC_REQUIRED,
+     &oc_string},
+    {"requestId", offsetof(OHAbility_WebviewPermissionRequestEvent, request_id), OC_REQUIRED,
+     &oc_string},
+    {"origin", offsetof(OHAbility_WebviewPermissionRequestEvent, origin), OC_REQUIRED, &oc_string},
+    {"resources", offsetof(OHAbility_WebviewPermissionRequestEvent, resources), OC_REQUIRED,
+     &oc_strings},
+};
+static const OC_Type oc_WebviewPermissionRequestEvent = {
+    OC_OBJECT, sizeof(OHAbility_WebviewPermissionRequestEvent),
+    fields_WebviewPermissionRequestEvent, 5, NULL};
+OHAbility_WebviewPermissionRequestEvent *OHAbility_WebviewPermissionRequestEvent_Clone(
+    const OHAbility_WebviewPermissionRequestEvent *value) {
+    return oc_clone(&oc_WebviewPermissionRequestEvent, value);
+}
+void OHAbility_WebviewPermissionRequestEvent_Clear(OHAbility_WebviewPermissionRequestEvent *value) {
+    oc_clear(&oc_WebviewPermissionRequestEvent, value);
+}
+void OHAbility_WebviewPermissionRequestEvent_Destroy(
+    OHAbility_WebviewPermissionRequestEvent *value) {
+    oc_destroy(&oc_WebviewPermissionRequestEvent, value);
 }
 static const OC_Field fields_WebviewPickColorResponse[] = {
     {"r", offsetof(OHAbility_WebviewPickColorResponse, r), OC_REQUIRED, &oc_u32},
@@ -908,6 +1096,133 @@ void OHAbility_WebviewRegisterHttpsInterceptRequest_Destroy(
     OHAbility_WebviewRegisterHttpsInterceptRequest *value) {
     oc_destroy(&oc_WebviewRegisterHttpsInterceptRequest, value);
 }
+static const OC_Field fields_WebviewRenderExitedEvent[] = {
+    {"id", offsetof(OHAbility_WebviewRenderExitedEvent, id), OC_REQUIRED, &oc_string},
+    {"nativeTag", offsetof(OHAbility_WebviewRenderExitedEvent, native_tag), OC_REQUIRED,
+     &oc_string},
+    {"reason", offsetof(OHAbility_WebviewRenderExitedEvent, reason), OC_REQUIRED, &oc_string},
+    {"reasonCode", offsetof(OHAbility_WebviewRenderExitedEvent, reason_code), OC_REQUIRED, &oc_i32},
+};
+static const OC_Type oc_WebviewRenderExitedEvent = {OC_OBJECT,
+                                                    sizeof(OHAbility_WebviewRenderExitedEvent),
+                                                    fields_WebviewRenderExitedEvent, 4, NULL};
+OHAbility_WebviewRenderExitedEvent *
+OHAbility_WebviewRenderExitedEvent_Clone(const OHAbility_WebviewRenderExitedEvent *value) {
+    return oc_clone(&oc_WebviewRenderExitedEvent, value);
+}
+void OHAbility_WebviewRenderExitedEvent_Clear(OHAbility_WebviewRenderExitedEvent *value) {
+    oc_clear(&oc_WebviewRenderExitedEvent, value);
+}
+void OHAbility_WebviewRenderExitedEvent_Destroy(OHAbility_WebviewRenderExitedEvent *value) {
+    oc_destroy(&oc_WebviewRenderExitedEvent, value);
+}
+static const OC_Field fields_WebviewResolveDownloadRequest[] = {
+    {"id", offsetof(OHAbility_WebviewResolveDownloadRequest, id), OC_REQUIRED, &oc_string},
+    {"downloadId", offsetof(OHAbility_WebviewResolveDownloadRequest, download_id), OC_REQUIRED,
+     &oc_string},
+    {"allow", offsetof(OHAbility_WebviewResolveDownloadRequest, allow), OC_REQUIRED, &oc_bool},
+    {"path", offsetof(OHAbility_WebviewResolveDownloadRequest, path),
+     offsetof(OHAbility_WebviewResolveDownloadRequest, has_path), &oc_string},
+};
+static const OC_Type oc_WebviewResolveDownloadRequest = {
+    OC_OBJECT, sizeof(OHAbility_WebviewResolveDownloadRequest),
+    fields_WebviewResolveDownloadRequest, 4, NULL};
+OHAbility_WebviewResolveDownloadRequest *OHAbility_WebviewResolveDownloadRequest_Clone(
+    const OHAbility_WebviewResolveDownloadRequest *value) {
+    return oc_clone(&oc_WebviewResolveDownloadRequest, value);
+}
+void OHAbility_WebviewResolveDownloadRequest_Clear(OHAbility_WebviewResolveDownloadRequest *value) {
+    oc_clear(&oc_WebviewResolveDownloadRequest, value);
+}
+void OHAbility_WebviewResolveDownloadRequest_Destroy(
+    OHAbility_WebviewResolveDownloadRequest *value) {
+    oc_destroy(&oc_WebviewResolveDownloadRequest, value);
+}
+static const OC_Field fields_WebviewResolveHttpAuthRequest[] = {
+    {"id", offsetof(OHAbility_WebviewResolveHttpAuthRequest, id), OC_REQUIRED, &oc_string},
+    {"requestId", offsetof(OHAbility_WebviewResolveHttpAuthRequest, request_id), OC_REQUIRED,
+     &oc_string},
+    {"action", offsetof(OHAbility_WebviewResolveHttpAuthRequest, action), OC_REQUIRED, &oc_string},
+    {"username", offsetof(OHAbility_WebviewResolveHttpAuthRequest, username),
+     offsetof(OHAbility_WebviewResolveHttpAuthRequest, has_username), &oc_string},
+    {"password", offsetof(OHAbility_WebviewResolveHttpAuthRequest, password),
+     offsetof(OHAbility_WebviewResolveHttpAuthRequest, has_password), &oc_string},
+};
+static const OC_Type oc_WebviewResolveHttpAuthRequest = {
+    OC_OBJECT, sizeof(OHAbility_WebviewResolveHttpAuthRequest),
+    fields_WebviewResolveHttpAuthRequest, 5, NULL};
+OHAbility_WebviewResolveHttpAuthRequest *OHAbility_WebviewResolveHttpAuthRequest_Clone(
+    const OHAbility_WebviewResolveHttpAuthRequest *value) {
+    return oc_clone(&oc_WebviewResolveHttpAuthRequest, value);
+}
+void OHAbility_WebviewResolveHttpAuthRequest_Clear(OHAbility_WebviewResolveHttpAuthRequest *value) {
+    oc_clear(&oc_WebviewResolveHttpAuthRequest, value);
+}
+void OHAbility_WebviewResolveHttpAuthRequest_Destroy(
+    OHAbility_WebviewResolveHttpAuthRequest *value) {
+    oc_destroy(&oc_WebviewResolveHttpAuthRequest, value);
+}
+static const OC_Field fields_WebviewResolvePermissionRequest[] = {
+    {"id", offsetof(OHAbility_WebviewResolvePermissionRequest, id), OC_REQUIRED, &oc_string},
+    {"requestId", offsetof(OHAbility_WebviewResolvePermissionRequest, request_id), OC_REQUIRED,
+     &oc_string},
+    {"allow", offsetof(OHAbility_WebviewResolvePermissionRequest, allow), OC_REQUIRED, &oc_bool},
+    {"resources", offsetof(OHAbility_WebviewResolvePermissionRequest, resources), OC_REQUIRED,
+     &oc_strings},
+};
+static const OC_Type oc_WebviewResolvePermissionRequest = {
+    OC_OBJECT, sizeof(OHAbility_WebviewResolvePermissionRequest),
+    fields_WebviewResolvePermissionRequest, 4, NULL};
+OHAbility_WebviewResolvePermissionRequest *OHAbility_WebviewResolvePermissionRequest_Clone(
+    const OHAbility_WebviewResolvePermissionRequest *value) {
+    return oc_clone(&oc_WebviewResolvePermissionRequest, value);
+}
+void OHAbility_WebviewResolvePermissionRequest_Clear(
+    OHAbility_WebviewResolvePermissionRequest *value) {
+    oc_clear(&oc_WebviewResolvePermissionRequest, value);
+}
+void OHAbility_WebviewResolvePermissionRequest_Destroy(
+    OHAbility_WebviewResolvePermissionRequest *value) {
+    oc_destroy(&oc_WebviewResolvePermissionRequest, value);
+}
+static const OC_Field fields_WebviewResolveSslErrorRequest[] = {
+    {"id", offsetof(OHAbility_WebviewResolveSslErrorRequest, id), OC_REQUIRED, &oc_string},
+    {"requestId", offsetof(OHAbility_WebviewResolveSslErrorRequest, request_id), OC_REQUIRED,
+     &oc_string},
+    {"allow", offsetof(OHAbility_WebviewResolveSslErrorRequest, allow), OC_REQUIRED, &oc_bool},
+};
+static const OC_Type oc_WebviewResolveSslErrorRequest = {
+    OC_OBJECT, sizeof(OHAbility_WebviewResolveSslErrorRequest),
+    fields_WebviewResolveSslErrorRequest, 3, NULL};
+OHAbility_WebviewResolveSslErrorRequest *OHAbility_WebviewResolveSslErrorRequest_Clone(
+    const OHAbility_WebviewResolveSslErrorRequest *value) {
+    return oc_clone(&oc_WebviewResolveSslErrorRequest, value);
+}
+void OHAbility_WebviewResolveSslErrorRequest_Clear(OHAbility_WebviewResolveSslErrorRequest *value) {
+    oc_clear(&oc_WebviewResolveSslErrorRequest, value);
+}
+void OHAbility_WebviewResolveSslErrorRequest_Destroy(
+    OHAbility_WebviewResolveSslErrorRequest *value) {
+    oc_destroy(&oc_WebviewResolveSslErrorRequest, value);
+}
+static const OC_Field fields_WebviewRestoreStateRequest[] = {
+    {"id", offsetof(OHAbility_WebviewRestoreStateRequest, id), OC_REQUIRED, &oc_string},
+    {"stateBase64", offsetof(OHAbility_WebviewRestoreStateRequest, state_base64), OC_REQUIRED,
+     &oc_string},
+};
+static const OC_Type oc_WebviewRestoreStateRequest = {OC_OBJECT,
+                                                      sizeof(OHAbility_WebviewRestoreStateRequest),
+                                                      fields_WebviewRestoreStateRequest, 2, NULL};
+OHAbility_WebviewRestoreStateRequest *
+OHAbility_WebviewRestoreStateRequest_Clone(const OHAbility_WebviewRestoreStateRequest *value) {
+    return oc_clone(&oc_WebviewRestoreStateRequest, value);
+}
+void OHAbility_WebviewRestoreStateRequest_Clear(OHAbility_WebviewRestoreStateRequest *value) {
+    oc_clear(&oc_WebviewRestoreStateRequest, value);
+}
+void OHAbility_WebviewRestoreStateRequest_Destroy(OHAbility_WebviewRestoreStateRequest *value) {
+    oc_destroy(&oc_WebviewRestoreStateRequest, value);
+}
 static const OC_Field fields_WebviewSchemeDeclaration[] = {
     {"scheme", offsetof(OHAbility_WebviewSchemeDeclaration, scheme), OC_REQUIRED, &oc_string},
     {"options", offsetof(OHAbility_WebviewSchemeDeclaration, options), OC_REQUIRED, &oc_u32},
@@ -1006,6 +1321,45 @@ void OHAbility_WebviewSnapshotResponse_Clear(OHAbility_WebviewSnapshotResponse *
 }
 void OHAbility_WebviewSnapshotResponse_Destroy(OHAbility_WebviewSnapshotResponse *value) {
     oc_destroy(&oc_WebviewSnapshotResponse, value);
+}
+static const OC_Field fields_WebviewSslErrorEvent[] = {
+    {"id", offsetof(OHAbility_WebviewSslErrorEvent, id), OC_REQUIRED, &oc_string},
+    {"nativeTag", offsetof(OHAbility_WebviewSslErrorEvent, native_tag), OC_REQUIRED, &oc_string},
+    {"requestId", offsetof(OHAbility_WebviewSslErrorEvent, request_id), OC_REQUIRED, &oc_string},
+    {"url", offsetof(OHAbility_WebviewSslErrorEvent, url), OC_REQUIRED, &oc_string},
+    {"errorCode", offsetof(OHAbility_WebviewSslErrorEvent, error_code), OC_REQUIRED, &oc_i32},
+    {"errorName", offsetof(OHAbility_WebviewSslErrorEvent, error_name), OC_REQUIRED, &oc_string},
+    {"isMainFrame", offsetof(OHAbility_WebviewSslErrorEvent, is_main_frame), OC_REQUIRED, &oc_bool},
+    {"certDerBase64", offsetof(OHAbility_WebviewSslErrorEvent, cert_der_base64),
+     offsetof(OHAbility_WebviewSslErrorEvent, has_cert_der_base64), &oc_string},
+};
+static const OC_Type oc_WebviewSslErrorEvent = {OC_OBJECT, sizeof(OHAbility_WebviewSslErrorEvent),
+                                                fields_WebviewSslErrorEvent, 8, NULL};
+OHAbility_WebviewSslErrorEvent *
+OHAbility_WebviewSslErrorEvent_Clone(const OHAbility_WebviewSslErrorEvent *value) {
+    return oc_clone(&oc_WebviewSslErrorEvent, value);
+}
+void OHAbility_WebviewSslErrorEvent_Clear(OHAbility_WebviewSslErrorEvent *value) {
+    oc_clear(&oc_WebviewSslErrorEvent, value);
+}
+void OHAbility_WebviewSslErrorEvent_Destroy(OHAbility_WebviewSslErrorEvent *value) {
+    oc_destroy(&oc_WebviewSslErrorEvent, value);
+}
+static const OC_Field fields_WebviewStateResponse[] = {
+    {"stateBase64", offsetof(OHAbility_WebviewStateResponse, state_base64),
+     offsetof(OHAbility_WebviewStateResponse, has_state_base64), &oc_string},
+};
+static const OC_Type oc_WebviewStateResponse = {OC_OBJECT, sizeof(OHAbility_WebviewStateResponse),
+                                                fields_WebviewStateResponse, 1, NULL};
+OHAbility_WebviewStateResponse *
+OHAbility_WebviewStateResponse_Clone(const OHAbility_WebviewStateResponse *value) {
+    return oc_clone(&oc_WebviewStateResponse, value);
+}
+void OHAbility_WebviewStateResponse_Clear(OHAbility_WebviewStateResponse *value) {
+    oc_clear(&oc_WebviewStateResponse, value);
+}
+void OHAbility_WebviewStateResponse_Destroy(OHAbility_WebviewStateResponse *value) {
+    oc_destroy(&oc_WebviewStateResponse, value);
 }
 static const OC_Field fields_WebviewStringResponse[] = {
     {"value", offsetof(OHAbility_WebviewStringResponse, value),
@@ -1109,6 +1463,16 @@ static void completed_WebviewAcknowledgement(int status, const void *value, cons
     free(ctx);
 }
 typedef struct {
+    OHAbility_WebviewAsyncScriptResponse_Completion fn;
+    void *data;
+} Completion_WebviewAsyncScriptResponse;
+static void completed_WebviewAsyncScriptResponse(int status, const void *value, const char *error,
+                                                 void *data) {
+    Completion_WebviewAsyncScriptResponse *ctx = data;
+    ctx->fn(status, value, error, ctx->data);
+    free(ctx);
+}
+typedef struct {
     OHAbility_WebviewBooleanResponse_Completion fn;
     void *data;
 } Completion_WebviewBooleanResponse;
@@ -1185,6 +1549,16 @@ typedef struct {
 static void completed_WebviewSnapshotResponse(int status, const void *value, const char *error,
                                               void *data) {
     Completion_WebviewSnapshotResponse *ctx = data;
+    ctx->fn(status, value, error, ctx->data);
+    free(ctx);
+}
+typedef struct {
+    OHAbility_WebviewStateResponse_Completion fn;
+    void *data;
+} Completion_WebviewStateResponse;
+static void completed_WebviewStateResponse(int status, const void *value, const char *error,
+                                           void *data) {
+    Completion_WebviewStateResponse *ctx = data;
     ctx->fn(status, value, error, ctx->data);
     free(ctx);
 }
@@ -1683,6 +2057,33 @@ OHAbility_Webview_DefaultSetCookiePromise(napi_env env,
     return oc_promise(env, &method_DefaultSetCookie, &oc_WebviewDefaultSetCookieRequest, request,
                       options, 0);
 }
+static const OHAbility_BridgeMethod method_EvaluateAsyncScript = {
+    "ohos.webview", "evaluate-async-script", "ohos.webview.ScriptRequest",
+    "ohos.webview.AsyncScriptResponse"};
+int OHAbility_Webview_EvaluateAsyncScript(
+    const OHAbility_WebviewScriptRequest *request, const OHAbility_CallOptions *options,
+    OHAbility_WebviewAsyncScriptResponse_Completion completion, void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WebviewAsyncScriptResponse *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_EvaluateAsyncScript, &oc_WebviewScriptRequest,
+                          &oc_WebviewAsyncScriptResponse, request, options,
+                          completed_WebviewAsyncScriptResponse, ctx, 60000);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Webview_EvaluateAsyncScriptPromise(napi_env env,
+                                             const OHAbility_WebviewScriptRequest *request,
+                                             const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_EvaluateAsyncScript, &oc_WebviewScriptRequest, request, options,
+                      60000);
+}
 static const OHAbility_BridgeMethod method_EvaluateScript = {
     "ohos.webview", "evaluate-script", "ohos.webview.ScriptRequest", "ohos.webview.ScriptResponse"};
 int OHAbility_Webview_EvaluateScript(const OHAbility_WebviewScriptRequest *request,
@@ -1956,6 +2357,34 @@ napi_value OHAbility_Webview_ReloadPromise(napi_env env,
                                            const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_Reload, &oc_WebviewControllerRequest, request, options, 0);
 }
+static const OHAbility_BridgeMethod method_ReloadIgnoreCache = {
+    "ohos.webview", "reload-ignore-cache", "ohos.webview.ControllerRequest",
+    "ohos.webview.Acknowledgement"};
+int OHAbility_Webview_ReloadIgnoreCache(const OHAbility_WebviewControllerRequest *request,
+                                        const OHAbility_CallOptions *options,
+                                        OHAbility_WebviewAcknowledgement_Completion completion,
+                                        void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WebviewAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_ReloadIgnoreCache, &oc_WebviewControllerRequest,
+                          &oc_WebviewAcknowledgement, request, options,
+                          completed_WebviewAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Webview_ReloadIgnoreCachePromise(napi_env env,
+                                           const OHAbility_WebviewControllerRequest *request,
+                                           const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_ReloadIgnoreCache, &oc_WebviewControllerRequest, request,
+                      options, 0);
+}
 static const OHAbility_BridgeMethod method_Remove = {
     "ohos.webview", "remove", "ohos.webview.ControllerRequest", "ohos.webview.Acknowledgement"};
 int OHAbility_Webview_Remove(const OHAbility_WebviewControllerRequest *request,
@@ -1979,6 +2408,199 @@ napi_value OHAbility_Webview_RemovePromise(napi_env env,
                                            const OHAbility_WebviewControllerRequest *request,
                                            const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_Remove, &oc_WebviewControllerRequest, request, options, 0);
+}
+static const OHAbility_BridgeMethod method_ResolveDownload = {"ohos.webview", "resolve-download",
+                                                              "ohos.webview.ResolveDownloadRequest",
+                                                              "ohos.webview.Acknowledgement"};
+int OHAbility_Webview_ResolveDownload(const OHAbility_WebviewResolveDownloadRequest *request,
+                                      const OHAbility_CallOptions *options,
+                                      OHAbility_WebviewAcknowledgement_Completion completion,
+                                      void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WebviewAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_ResolveDownload, &oc_WebviewResolveDownloadRequest,
+                          &oc_WebviewAcknowledgement, request, options,
+                          completed_WebviewAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Webview_ResolveDownloadPromise(napi_env env,
+                                         const OHAbility_WebviewResolveDownloadRequest *request,
+                                         const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_ResolveDownload, &oc_WebviewResolveDownloadRequest, request,
+                      options, 0);
+}
+static const OHAbility_BridgeMethod method_ResolveHttpAuth = {"ohos.webview", "resolve-http-auth",
+                                                              "ohos.webview.ResolveHttpAuthRequest",
+                                                              "ohos.webview.Acknowledgement"};
+int OHAbility_Webview_ResolveHttpAuth(const OHAbility_WebviewResolveHttpAuthRequest *request,
+                                      const OHAbility_CallOptions *options,
+                                      OHAbility_WebviewAcknowledgement_Completion completion,
+                                      void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WebviewAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_ResolveHttpAuth, &oc_WebviewResolveHttpAuthRequest,
+                          &oc_WebviewAcknowledgement, request, options,
+                          completed_WebviewAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Webview_ResolveHttpAuthPromise(napi_env env,
+                                         const OHAbility_WebviewResolveHttpAuthRequest *request,
+                                         const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_ResolveHttpAuth, &oc_WebviewResolveHttpAuthRequest, request,
+                      options, 0);
+}
+static const OHAbility_BridgeMethod method_ResolvePermissionRequest = {
+    "ohos.webview", "resolve-permission-request", "ohos.webview.ResolvePermissionRequest",
+    "ohos.webview.Acknowledgement"};
+int OHAbility_Webview_ResolvePermissionRequest(
+    const OHAbility_WebviewResolvePermissionRequest *request, const OHAbility_CallOptions *options,
+    OHAbility_WebviewAcknowledgement_Completion completion, void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WebviewAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_ResolvePermissionRequest, &oc_WebviewResolvePermissionRequest,
+                          &oc_WebviewAcknowledgement, request, options,
+                          completed_WebviewAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_Webview_ResolvePermissionRequestPromise(
+    napi_env env, const OHAbility_WebviewResolvePermissionRequest *request,
+    const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_ResolvePermissionRequest, &oc_WebviewResolvePermissionRequest,
+                      request, options, 0);
+}
+static const OHAbility_BridgeMethod method_ResolveSslError = {"ohos.webview", "resolve-ssl-error",
+                                                              "ohos.webview.ResolveSslErrorRequest",
+                                                              "ohos.webview.Acknowledgement"};
+int OHAbility_Webview_ResolveSslError(const OHAbility_WebviewResolveSslErrorRequest *request,
+                                      const OHAbility_CallOptions *options,
+                                      OHAbility_WebviewAcknowledgement_Completion completion,
+                                      void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WebviewAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_ResolveSslError, &oc_WebviewResolveSslErrorRequest,
+                          &oc_WebviewAcknowledgement, request, options,
+                          completed_WebviewAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Webview_ResolveSslErrorPromise(napi_env env,
+                                         const OHAbility_WebviewResolveSslErrorRequest *request,
+                                         const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_ResolveSslError, &oc_WebviewResolveSslErrorRequest, request,
+                      options, 0);
+}
+static const OHAbility_BridgeMethod method_RestoreState = {"ohos.webview", "restore-state",
+                                                           "ohos.webview.RestoreStateRequest",
+                                                           "ohos.webview.BooleanResponse"};
+int OHAbility_Webview_RestoreState(const OHAbility_WebviewRestoreStateRequest *request,
+                                   const OHAbility_CallOptions *options,
+                                   OHAbility_WebviewBooleanResponse_Completion completion,
+                                   void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WebviewBooleanResponse *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_RestoreState, &oc_WebviewRestoreStateRequest, &oc_WebviewBooleanResponse,
+                 request, options, completed_WebviewBooleanResponse, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Webview_RestoreStatePromise(napi_env env,
+                                      const OHAbility_WebviewRestoreStateRequest *request,
+                                      const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_RestoreState, &oc_WebviewRestoreStateRequest, request, options,
+                      0);
+}
+static const OHAbility_BridgeMethod method_SerializeState = {"ohos.webview", "serialize-state",
+                                                             "ohos.webview.ControllerRequest",
+                                                             "ohos.webview.StateResponse"};
+int OHAbility_Webview_SerializeState(const OHAbility_WebviewControllerRequest *request,
+                                     const OHAbility_CallOptions *options,
+                                     OHAbility_WebviewStateResponse_Completion completion,
+                                     void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WebviewStateResponse *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_SerializeState, &oc_WebviewControllerRequest, &oc_WebviewStateResponse,
+                 request, options, completed_WebviewStateResponse, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_Webview_SerializeStatePromise(napi_env env,
+                                        const OHAbility_WebviewControllerRequest *request,
+                                        const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_SerializeState, &oc_WebviewControllerRequest, request, options,
+                      0);
+}
+static const OHAbility_BridgeMethod method_SetAudioMuted = {"ohos.webview", "set-audio-muted",
+                                                            "ohos.webview.AudioMutedRequest",
+                                                            "ohos.webview.Acknowledgement"};
+int OHAbility_Webview_SetAudioMuted(const OHAbility_WebviewAudioMutedRequest *request,
+                                    const OHAbility_CallOptions *options,
+                                    OHAbility_WebviewAcknowledgement_Completion completion,
+                                    void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_WebviewAcknowledgement *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_SetAudioMuted, &oc_WebviewAudioMutedRequest, &oc_WebviewAcknowledgement,
+                 request, options, completed_WebviewAcknowledgement, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_Webview_SetAudioMutedPromise(napi_env env,
+                                                  const OHAbility_WebviewAudioMutedRequest *request,
+                                                  const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_SetAudioMuted, &oc_WebviewAudioMutedRequest, request, options,
+                      0);
 }
 static const OHAbility_BridgeMethod method_SetBackgroundColor = {
     "ohos.webview", "set-background-color", "ohos.webview.ControllerRequest",
@@ -2318,6 +2940,10 @@ static int reply_NativeControllerRemoved(const OHAbility_WebviewEventAcknowledge
 static int reply_NativeEvent(const OHAbility_WebviewEventAcknowledgement *response, void *context) {
     return oc_reply(response, context);
 }
+static int reply_NativeKeyEvent(const OHAbility_WebviewEventAcknowledgement *response,
+                                void *context) {
+    return oc_reply(response, context);
+}
 static int reply_ControllerAttached(const OHAbility_WebviewEventAcknowledgement *response,
                                     void *context) {
     return oc_reply(response, context);
@@ -2355,6 +2981,9 @@ static int reply_PageBegin(const OHAbility_WebviewEventAcknowledgement *response
 static int reply_PageEnd(const OHAbility_WebviewEventAcknowledgement *response, void *context) {
     return oc_reply(response, context);
 }
+static int reply_LoadError(const OHAbility_WebviewEventAcknowledgement *response, void *context) {
+    return oc_reply(response, context);
+}
 static int reply_DownloadStart(const OHAbility_WebviewDownloadStartResponse *response,
                                void *context) {
     return oc_reply(response, context);
@@ -2370,6 +2999,28 @@ static int reply_PrintState(const OHAbility_WebviewEventAcknowledgement *respons
 }
 static int reply_HttpsIntercept(const OHAbility_WebviewHttpsInterceptResponse *response,
                                 void *context) {
+    return oc_reply(response, context);
+}
+static int reply_AudioStateChanged(const OHAbility_WebviewEventAcknowledgement *response,
+                                   void *context) {
+    return oc_reply(response, context);
+}
+static int reply_WindowExit(const OHAbility_WebviewEventAcknowledgement *response, void *context) {
+    return oc_reply(response, context);
+}
+static int reply_RenderExited(const OHAbility_WebviewEventAcknowledgement *response,
+                              void *context) {
+    return oc_reply(response, context);
+}
+static int reply_PermissionRequest(const OHAbility_WebviewEventAcknowledgement *response,
+                                   void *context) {
+    return oc_reply(response, context);
+}
+static int reply_HttpAuthRequest(const OHAbility_WebviewEventAcknowledgement *response,
+                                 void *context) {
+    return oc_reply(response, context);
+}
+static int reply_SslError(const OHAbility_WebviewEventAcknowledgement *response, void *context) {
     return oc_reply(response, context);
 }
 static OHAbility_Webview_Handlers handlers;
@@ -2546,6 +3197,30 @@ static int on_event(napi_env env, const char *event, const char *request_type, n
             oc_reply(&response, &reply);
         }
         oc_clear(&oc_NativeWebviewEvent, &request);
+        if (!reply.replied)
+            return OH_ABILITY_ERROR_BRIDGE;
+        *out = reply.value;
+        return reply.status;
+    }
+    if (!strcmp(event, "native-key-event")) {
+        if (!oc_named(request_type, response_type, "ohos.webview.NativeKeyEvent",
+                      "ohos.webview.EventAcknowledgement"))
+            return OH_ABILITY_ERROR_INVALID_ARG;
+        OHAbility_NativeWebviewKeyEvent request = {0};
+        int status = oc_decode(env, &oc_NativeWebviewKeyEvent, value, &request);
+        if (status)
+            return status;
+        OC_Reply reply = {
+            .env = env, .type = &oc_WebviewEventAcknowledgement, .status = OH_ABILITY_ERROR_BRIDGE};
+        bool dispatch = true;
+        if (dispatch && handlers.on_native_key_event)
+            handlers.on_native_key_event(&request, reply_NativeKeyEvent, &reply, handler_data);
+        else {
+            OHAbility_WebviewEventAcknowledgement response = {0};
+            response.accepted = true;
+            oc_reply(&response, &reply);
+        }
+        oc_clear(&oc_NativeWebviewKeyEvent, &request);
         if (!reply.replied)
             return OH_ABILITY_ERROR_BRIDGE;
         *out = reply.value;
@@ -2824,6 +3499,30 @@ static int on_event(napi_env env, const char *event, const char *request_type, n
         *out = reply.value;
         return reply.status;
     }
+    if (!strcmp(event, "load-error")) {
+        if (!oc_named(request_type, response_type, "ohos.webview.LoadErrorEvent",
+                      "ohos.webview.EventAcknowledgement"))
+            return OH_ABILITY_ERROR_INVALID_ARG;
+        OHAbility_WebviewLoadErrorEvent request = {0};
+        int status = oc_decode(env, &oc_WebviewLoadErrorEvent, value, &request);
+        if (status)
+            return status;
+        OC_Reply reply = {
+            .env = env, .type = &oc_WebviewEventAcknowledgement, .status = OH_ABILITY_ERROR_BRIDGE};
+        bool dispatch = oc_webview_is_current(request.id, request.native_tag);
+        if (dispatch && handlers.on_load_error)
+            handlers.on_load_error(&request, reply_LoadError, &reply, handler_data);
+        else {
+            OHAbility_WebviewEventAcknowledgement response = {0};
+            response.accepted = true;
+            oc_reply(&response, &reply);
+        }
+        oc_clear(&oc_WebviewLoadErrorEvent, &request);
+        if (!reply.replied)
+            return OH_ABILITY_ERROR_BRIDGE;
+        *out = reply.value;
+        return reply.status;
+    }
     if (!strcmp(event, "download-start")) {
         if (!oc_named(request_type, response_type, "ohos.webview.DownloadStartRequest",
                       "ohos.webview.DownloadStartResponse"))
@@ -2940,6 +3639,151 @@ static int on_event(napi_env env, const char *event, const char *request_type, n
             oc_reply(&response, &reply);
         }
         oc_clear(&oc_WebviewHttpsInterceptRequest, &request);
+        if (!reply.replied)
+            return OH_ABILITY_ERROR_BRIDGE;
+        *out = reply.value;
+        return reply.status;
+    }
+    if (!strcmp(event, "audio-state-changed")) {
+        if (!oc_named(request_type, response_type, "ohos.webview.AudioStateEvent",
+                      "ohos.webview.EventAcknowledgement"))
+            return OH_ABILITY_ERROR_INVALID_ARG;
+        OHAbility_WebviewAudioStateEvent request = {0};
+        int status = oc_decode(env, &oc_WebviewAudioStateEvent, value, &request);
+        if (status)
+            return status;
+        OC_Reply reply = {
+            .env = env, .type = &oc_WebviewEventAcknowledgement, .status = OH_ABILITY_ERROR_BRIDGE};
+        bool dispatch = oc_webview_is_current(request.id, request.native_tag);
+        if (dispatch && handlers.on_audio_state_changed)
+            handlers.on_audio_state_changed(&request, reply_AudioStateChanged, &reply,
+                                            handler_data);
+        else {
+            OHAbility_WebviewEventAcknowledgement response = {0};
+            response.accepted = true;
+            oc_reply(&response, &reply);
+        }
+        oc_clear(&oc_WebviewAudioStateEvent, &request);
+        if (!reply.replied)
+            return OH_ABILITY_ERROR_BRIDGE;
+        *out = reply.value;
+        return reply.status;
+    }
+    if (!strcmp(event, "window-exit")) {
+        if (!oc_named(request_type, response_type, "ohos.webview.ControllerEvent",
+                      "ohos.webview.EventAcknowledgement"))
+            return OH_ABILITY_ERROR_INVALID_ARG;
+        OHAbility_WebviewControllerEvent request = {0};
+        int status = oc_decode(env, &oc_WebviewControllerEvent, value, &request);
+        if (status)
+            return status;
+        OC_Reply reply = {
+            .env = env, .type = &oc_WebviewEventAcknowledgement, .status = OH_ABILITY_ERROR_BRIDGE};
+        bool dispatch = oc_webview_is_current(request.id, request.native_tag);
+        if (dispatch && handlers.on_window_exit)
+            handlers.on_window_exit(&request, reply_WindowExit, &reply, handler_data);
+        else {
+            OHAbility_WebviewEventAcknowledgement response = {0};
+            response.accepted = true;
+            oc_reply(&response, &reply);
+        }
+        oc_clear(&oc_WebviewControllerEvent, &request);
+        if (!reply.replied)
+            return OH_ABILITY_ERROR_BRIDGE;
+        *out = reply.value;
+        return reply.status;
+    }
+    if (!strcmp(event, "render-exited")) {
+        if (!oc_named(request_type, response_type, "ohos.webview.RenderExitedEvent",
+                      "ohos.webview.EventAcknowledgement"))
+            return OH_ABILITY_ERROR_INVALID_ARG;
+        OHAbility_WebviewRenderExitedEvent request = {0};
+        int status = oc_decode(env, &oc_WebviewRenderExitedEvent, value, &request);
+        if (status)
+            return status;
+        OC_Reply reply = {
+            .env = env, .type = &oc_WebviewEventAcknowledgement, .status = OH_ABILITY_ERROR_BRIDGE};
+        bool dispatch = oc_webview_is_current(request.id, request.native_tag);
+        if (dispatch && handlers.on_render_exited)
+            handlers.on_render_exited(&request, reply_RenderExited, &reply, handler_data);
+        else {
+            OHAbility_WebviewEventAcknowledgement response = {0};
+            response.accepted = true;
+            oc_reply(&response, &reply);
+        }
+        oc_clear(&oc_WebviewRenderExitedEvent, &request);
+        if (!reply.replied)
+            return OH_ABILITY_ERROR_BRIDGE;
+        *out = reply.value;
+        return reply.status;
+    }
+    if (!strcmp(event, "permission-request")) {
+        if (!oc_named(request_type, response_type, "ohos.webview.PermissionRequestEvent",
+                      "ohos.webview.EventAcknowledgement"))
+            return OH_ABILITY_ERROR_INVALID_ARG;
+        OHAbility_WebviewPermissionRequestEvent request = {0};
+        int status = oc_decode(env, &oc_WebviewPermissionRequestEvent, value, &request);
+        if (status)
+            return status;
+        OC_Reply reply = {
+            .env = env, .type = &oc_WebviewEventAcknowledgement, .status = OH_ABILITY_ERROR_BRIDGE};
+        bool dispatch = oc_webview_is_current(request.id, request.native_tag);
+        if (dispatch && handlers.on_permission_request)
+            handlers.on_permission_request(&request, reply_PermissionRequest, &reply, handler_data);
+        else {
+            OHAbility_WebviewEventAcknowledgement response = {0};
+            response.accepted = true;
+            oc_reply(&response, &reply);
+        }
+        oc_clear(&oc_WebviewPermissionRequestEvent, &request);
+        if (!reply.replied)
+            return OH_ABILITY_ERROR_BRIDGE;
+        *out = reply.value;
+        return reply.status;
+    }
+    if (!strcmp(event, "http-auth-request")) {
+        if (!oc_named(request_type, response_type, "ohos.webview.HttpAuthRequestEvent",
+                      "ohos.webview.EventAcknowledgement"))
+            return OH_ABILITY_ERROR_INVALID_ARG;
+        OHAbility_WebviewHttpAuthRequestEvent request = {0};
+        int status = oc_decode(env, &oc_WebviewHttpAuthRequestEvent, value, &request);
+        if (status)
+            return status;
+        OC_Reply reply = {
+            .env = env, .type = &oc_WebviewEventAcknowledgement, .status = OH_ABILITY_ERROR_BRIDGE};
+        bool dispatch = oc_webview_is_current(request.id, request.native_tag);
+        if (dispatch && handlers.on_http_auth_request)
+            handlers.on_http_auth_request(&request, reply_HttpAuthRequest, &reply, handler_data);
+        else {
+            OHAbility_WebviewEventAcknowledgement response = {0};
+            response.accepted = true;
+            oc_reply(&response, &reply);
+        }
+        oc_clear(&oc_WebviewHttpAuthRequestEvent, &request);
+        if (!reply.replied)
+            return OH_ABILITY_ERROR_BRIDGE;
+        *out = reply.value;
+        return reply.status;
+    }
+    if (!strcmp(event, "ssl-error")) {
+        if (!oc_named(request_type, response_type, "ohos.webview.SslErrorEvent",
+                      "ohos.webview.EventAcknowledgement"))
+            return OH_ABILITY_ERROR_INVALID_ARG;
+        OHAbility_WebviewSslErrorEvent request = {0};
+        int status = oc_decode(env, &oc_WebviewSslErrorEvent, value, &request);
+        if (status)
+            return status;
+        OC_Reply reply = {
+            .env = env, .type = &oc_WebviewEventAcknowledgement, .status = OH_ABILITY_ERROR_BRIDGE};
+        bool dispatch = oc_webview_is_current(request.id, request.native_tag);
+        if (dispatch && handlers.on_ssl_error)
+            handlers.on_ssl_error(&request, reply_SslError, &reply, handler_data);
+        else {
+            OHAbility_WebviewEventAcknowledgement response = {0};
+            response.accepted = true;
+            oc_reply(&response, &reply);
+        }
+        oc_clear(&oc_WebviewSslErrorEvent, &request);
         if (!reply.replied)
             return OH_ABILITY_ERROR_BRIDGE;
         *out = reply.value;

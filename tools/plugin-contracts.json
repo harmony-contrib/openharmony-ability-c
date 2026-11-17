@@ -1124,12 +1124,62 @@
             "rust_type": "i32"
           }
         ]
+      },
+      "FileIconRequest": {
+        "fields": [
+          {
+            "name": "path",
+            "js_name": "path",
+            "rust_type": "Option<String>"
+          },
+          {
+            "name": "extension",
+            "js_name": "extension",
+            "rust_type": "Option<String>"
+          },
+          {
+            "name": "size_px",
+            "js_name": "sizePx",
+            "rust_type": "i32"
+          }
+        ]
+      },
+      "FileIconResponse": {
+        "fields": [
+          {
+            "name": "png_base64",
+            "js_name": "pngBase64",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "TrashItemRequest": {
+        "fields": [
+          {
+            "name": "path",
+            "js_name": "path",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "TrashItemResponse": {
+        "fields": [
+          {
+            "name": "trashed_uri",
+            "js_name": "trashedUri",
+            "rust_type": "String"
+          }
+        ]
       }
     },
     "type_names": {
       "FileDialogFilter": "ohos.files.DialogFilter",
       "FileDialogOptions": "ohos.files.DialogOptions",
-      "FileDialogResponse": "ohos.files.DialogResponse"
+      "FileDialogResponse": "ohos.files.DialogResponse",
+      "FileIconRequest": "ohos.files.FileIconRequest",
+      "FileIconResponse": "ohos.files.FileIconResponse",
+      "TrashItemRequest": "ohos.files.TrashItemRequest",
+      "TrashItemResponse": "ohos.files.TrashItemResponse"
     },
     "calls": [
       {
@@ -1140,6 +1190,24 @@
           "FileDialogOptions",
           "FileDialogResponse"
         ]
+      },
+      {
+        "method": "call_async",
+        "action": "trash-item",
+        "types": [
+          "FilesBridgePlugin",
+          "TrashItemRequest",
+          "TrashItemResponse"
+        ]
+      },
+      {
+        "method": "call_async",
+        "action": "get-file-icon",
+        "types": [
+          "FilesBridgePlugin",
+          "FileIconRequest",
+          "FileIconResponse"
+        ]
       }
     ],
     "routes": [
@@ -1148,6 +1216,18 @@
         "request": "FileDialogOptions",
         "response": "FileDialogResponse",
         "timeout_ms": 300000
+      },
+      {
+        "action": "get-file-icon",
+        "request": "FileIconRequest",
+        "response": "FileIconResponse",
+        "timeout_ms": 30000
+      },
+      {
+        "action": "trash-item",
+        "request": "TrashItemRequest",
+        "response": "TrashItemResponse",
+        "timeout_ms": 0
       }
     ],
     "events": []
@@ -2750,6 +2830,89 @@
           }
         ]
       },
+      "GetLocaleRegionRequest": {
+        "fields": []
+      },
+      "GetLocaleRegionResponse": {
+        "fields": [
+          {
+            "name": "locale",
+            "js_name": "locale",
+            "rust_type": "String"
+          },
+          {
+            "name": "first_weekday",
+            "js_name": "firstWeekday",
+            "rust_type": "i32"
+          },
+          {
+            "name": "hour_cycle",
+            "js_name": "hourCycle",
+            "rust_type": "i32"
+          },
+          {
+            "name": "app_preferred_language",
+            "js_name": "appPreferredLanguage",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "GetNetworkStatusRequest": {
+        "fields": []
+      },
+      "GetNetworkStatusResponse": {
+        "fields": [
+          {
+            "name": "online",
+            "js_name": "online",
+            "rust_type": "bool"
+          },
+          {
+            "name": "metered",
+            "js_name": "metered",
+            "rust_type": "bool"
+          }
+        ]
+      },
+      "GetPackageInfoRequest": {
+        "fields": []
+      },
+      "GetPackageInfoResponse": {
+        "fields": [
+          {
+            "name": "identifier",
+            "js_name": "identifier",
+            "rust_type": "String"
+          },
+          {
+            "name": "name",
+            "js_name": "name",
+            "rust_type": "String"
+          },
+          {
+            "name": "version",
+            "js_name": "version",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "GetPowerStatusRequest": {
+        "fields": []
+      },
+      "GetPowerStatusResponse": {
+        "fields": [
+          {
+            "name": "on_battery",
+            "js_name": "onBattery",
+            "rust_type": "bool"
+          },
+          {
+            "name": "has_battery",
+            "js_name": "hasBattery",
+            "rust_type": "bool"
+          }
+        ]
+      },
       "GetThermalLevelRequest": {
         "fields": []
       },
@@ -2759,6 +2922,20 @@
             "name": "level",
             "js_name": "level",
             "rust_type": "i32"
+          }
+        ]
+      },
+      "MediaCommandEvent": {
+        "fields": [
+          {
+            "name": "command",
+            "js_name": "command",
+            "rust_type": "String"
+          },
+          {
+            "name": "position_ms",
+            "js_name": "positionMs",
+            "rust_type": "i64"
           }
         ]
       },
@@ -2828,6 +3005,87 @@
           }
         ]
       },
+      "SetAppPreferredLanguageRequest": {
+        "fields": [
+          {
+            "name": "tag",
+            "js_name": "tag",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "SetAppPreferredLanguageResponse": {
+        "fields": [
+          {
+            "name": "kept",
+            "js_name": "kept",
+            "rust_type": "bool"
+          }
+        ]
+      },
+      "SetNowPlayingRequest": {
+        "fields": [
+          {
+            "name": "active",
+            "js_name": "active",
+            "rust_type": "bool"
+          },
+          {
+            "name": "title",
+            "js_name": "title",
+            "rust_type": "String"
+          },
+          {
+            "name": "artist",
+            "js_name": "artist",
+            "rust_type": "String"
+          },
+          {
+            "name": "album",
+            "js_name": "album",
+            "rust_type": "String"
+          },
+          {
+            "name": "artwork",
+            "js_name": "artwork",
+            "rust_type": "Option<Vec<u8>>"
+          },
+          {
+            "name": "state",
+            "js_name": "state",
+            "rust_type": "String"
+          },
+          {
+            "name": "duration_ms",
+            "js_name": "durationMs",
+            "rust_type": "i64"
+          },
+          {
+            "name": "position_ms",
+            "js_name": "positionMs",
+            "rust_type": "i64"
+          },
+          {
+            "name": "rate",
+            "js_name": "rate",
+            "rust_type": "f64"
+          },
+          {
+            "name": "commands",
+            "js_name": "commands",
+            "rust_type": "u32"
+          }
+        ]
+      },
+      "SetNowPlayingResponse": {
+        "fields": [
+          {
+            "name": "accepted",
+            "js_name": "accepted",
+            "rust_type": "bool"
+          }
+        ]
+      },
       "SystemStateChangedEvent": {
         "fields": [
           {
@@ -2860,8 +3118,17 @@
       "GetBundleCodeDirResponse": "ohos.system-state.GetBundleCodeDirResponse",
       "GetDisplaysRequest": "ohos.system-state.GetDisplaysRequest",
       "GetDisplaysResponse": "ohos.system-state.GetDisplaysResponse",
+      "GetLocaleRegionRequest": "ohos.system-state.GetLocaleRegionRequest",
+      "GetLocaleRegionResponse": "ohos.system-state.GetLocaleRegionResponse",
+      "GetNetworkStatusRequest": "ohos.system-state.GetNetworkStatusRequest",
+      "GetNetworkStatusResponse": "ohos.system-state.GetNetworkStatusResponse",
+      "GetPackageInfoRequest": "ohos.system-state.GetPackageInfoRequest",
+      "GetPackageInfoResponse": "ohos.system-state.GetPackageInfoResponse",
+      "GetPowerStatusRequest": "ohos.system-state.GetPowerStatusRequest",
+      "GetPowerStatusResponse": "ohos.system-state.GetPowerStatusResponse",
       "GetThermalLevelRequest": "ohos.system-state.GetThermalLevelRequest",
       "GetThermalLevelResponse": "ohos.system-state.GetThermalLevelResponse",
+      "MediaCommandEvent": "ohos.system-state.MediaCommandEvent",
       "PreferredLanguagesRequest": "ohos.system-state.PreferredLanguagesRequest",
       "PreferredLanguagesResponse": "ohos.system-state.PreferredLanguagesResponse",
       "PreventSleepRequest": "ohos.system-state.PreventSleepRequest",
@@ -2870,6 +3137,10 @@
       "ReleaseSleepResponse": "ohos.system-state.ReleaseSleepResponse",
       "ResolveProxyRequest": "ohos.system-state.ResolveProxyRequest",
       "ResolveProxyResponse": "ohos.system-state.ResolveProxyResponse",
+      "SetAppPreferredLanguageRequest": "ohos.system-state.SetAppPreferredLanguageRequest",
+      "SetAppPreferredLanguageResponse": "ohos.system-state.SetAppPreferredLanguageResponse",
+      "SetNowPlayingRequest": "ohos.system-state.SetNowPlayingRequest",
+      "SetNowPlayingResponse": "ohos.system-state.SetNowPlayingResponse",
       "SystemStateChangedEvent": "ohos.system-state.ChangedEvent"
     },
     "calls": [
@@ -2944,9 +3215,87 @@
           "GetDisplaysRequest",
           "GetDisplaysResponse"
         ]
+      },
+      {
+        "method": "call_async",
+        "action": "get-locale-region",
+        "types": [
+          "SystemStateBridgePlugin",
+          "GetLocaleRegionRequest",
+          "GetLocaleRegionResponse"
+        ]
+      },
+      {
+        "method": "call_async",
+        "action": "set-app-preferred-language",
+        "types": [
+          "SystemStateBridgePlugin",
+          "SetAppPreferredLanguageRequest",
+          "SetAppPreferredLanguageResponse"
+        ]
+      },
+      {
+        "method": "call_async",
+        "action": "get-package-info",
+        "types": [
+          "SystemStateBridgePlugin",
+          "GetPackageInfoRequest",
+          "GetPackageInfoResponse"
+        ]
+      },
+      {
+        "method": "call_async",
+        "action": "get-network-status",
+        "types": [
+          "SystemStateBridgePlugin",
+          "GetNetworkStatusRequest",
+          "GetNetworkStatusResponse"
+        ]
+      },
+      {
+        "method": "call_async",
+        "action": "get-power-status",
+        "types": [
+          "SystemStateBridgePlugin",
+          "GetPowerStatusRequest",
+          "GetPowerStatusResponse"
+        ]
+      },
+      {
+        "method": "call_async",
+        "action": "request-suspend-delay",
+        "types": [
+          "SystemStateBridgePlugin",
+          "PreventSleepRequest",
+          "PreventSleepResponse"
+        ]
+      },
+      {
+        "method": "call_async",
+        "action": "cancel-suspend-delay",
+        "types": [
+          "SystemStateBridgePlugin",
+          "ReleaseSleepRequest",
+          "ReleaseSleepResponse"
+        ]
+      },
+      {
+        "method": "call_async",
+        "action": "set-now-playing",
+        "types": [
+          "SystemStateBridgePlugin",
+          "SetNowPlayingRequest",
+          "SetNowPlayingResponse"
+        ]
       }
     ],
     "routes": [
+      {
+        "action": "cancel-suspend-delay",
+        "request": "ReleaseSleepRequest",
+        "response": "ReleaseSleepResponse",
+        "timeout_ms": 0
+      },
       {
         "action": "get-available-area",
         "request": "GetAvailableAreaRequest",
@@ -2963,6 +3312,30 @@
         "action": "get-displays",
         "request": "GetDisplaysRequest",
         "response": "GetDisplaysResponse",
+        "timeout_ms": 0
+      },
+      {
+        "action": "get-locale-region",
+        "request": "GetLocaleRegionRequest",
+        "response": "GetLocaleRegionResponse",
+        "timeout_ms": 0
+      },
+      {
+        "action": "get-network-status",
+        "request": "GetNetworkStatusRequest",
+        "response": "GetNetworkStatusResponse",
+        "timeout_ms": 0
+      },
+      {
+        "action": "get-package-info",
+        "request": "GetPackageInfoRequest",
+        "response": "GetPackageInfoResponse",
+        "timeout_ms": 0
+      },
+      {
+        "action": "get-power-status",
+        "request": "GetPowerStatusRequest",
+        "response": "GetPowerStatusResponse",
         "timeout_ms": 0
       },
       {
@@ -2990,9 +3363,27 @@
         "timeout_ms": 0
       },
       {
+        "action": "request-suspend-delay",
+        "request": "PreventSleepRequest",
+        "response": "PreventSleepResponse",
+        "timeout_ms": 0
+      },
+      {
         "action": "resolve-proxy",
         "request": "ResolveProxyRequest",
         "response": "ResolveProxyResponse",
+        "timeout_ms": 0
+      },
+      {
+        "action": "set-app-preferred-language",
+        "request": "SetAppPreferredLanguageRequest",
+        "response": "SetAppPreferredLanguageResponse",
+        "timeout_ms": 0
+      },
+      {
+        "action": "set-now-playing",
+        "request": "SetNowPlayingRequest",
+        "response": "SetNowPlayingResponse",
         "timeout_ms": 0
       }
     ],
@@ -3000,6 +3391,11 @@
       {
         "event": "state-changed",
         "request": "SystemStateChangedEvent",
+        "response": "bool"
+      },
+      {
+        "event": "media-command",
+        "request": "MediaCommandEvent",
         "response": "bool"
       }
     ]
@@ -3315,6 +3711,65 @@
           }
         ]
       },
+      "NativeWebviewKeyEvent": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          },
+          {
+            "name": "target_id",
+            "js_name": "targetId",
+            "rust_type": "u32"
+          },
+          {
+            "name": "kind",
+            "js_name": "kind",
+            "rust_type": "String"
+          },
+          {
+            "name": "key",
+            "js_name": "key",
+            "rust_type": "String"
+          },
+          {
+            "name": "code",
+            "js_name": "code",
+            "rust_type": "String"
+          },
+          {
+            "name": "key_code",
+            "js_name": "keyCode",
+            "rust_type": "i32"
+          },
+          {
+            "name": "shift",
+            "js_name": "shift",
+            "rust_type": "bool"
+          },
+          {
+            "name": "ctrl",
+            "js_name": "ctrl",
+            "rust_type": "bool"
+          },
+          {
+            "name": "alt",
+            "js_name": "alt",
+            "rust_type": "bool"
+          },
+          {
+            "name": "meta",
+            "js_name": "meta",
+            "rust_type": "bool"
+          },
+          {
+            "name": "repeat",
+            "js_name": "repeat",
+            "rust_type": "bool"
+          }
+        ]
+      },
       "NativeWebviewSettings": {
         "fields": [
           {
@@ -3344,6 +3799,63 @@
           {
             "name": "accepted",
             "js_name": "accepted",
+            "rust_type": "bool"
+          }
+        ]
+      },
+      "WebviewAsyncScriptResponse": {
+        "fields": [
+          {
+            "name": "ok",
+            "js_name": "ok",
+            "rust_type": "bool"
+          },
+          {
+            "name": "value",
+            "js_name": "value",
+            "rust_type": "Option<String>"
+          },
+          {
+            "name": "error",
+            "js_name": "error",
+            "rust_type": "Option<String>"
+          },
+          {
+            "name": "is_syntax_error",
+            "js_name": "isSyntaxError",
+            "rust_type": "bool"
+          }
+        ]
+      },
+      "WebviewAudioMutedRequest": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          },
+          {
+            "name": "muted",
+            "js_name": "muted",
+            "rust_type": "bool"
+          }
+        ]
+      },
+      "WebviewAudioStateEvent": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          },
+          {
+            "name": "native_tag",
+            "js_name": "nativeTag",
+            "rust_type": "String"
+          },
+          {
+            "name": "playing",
+            "js_name": "playing",
             "rust_type": "bool"
           }
         ]
@@ -3397,6 +3909,46 @@
           {
             "name": "page_end",
             "js_name": "pageEnd",
+            "rust_type": "bool"
+          },
+          {
+            "name": "load_error",
+            "js_name": "loadError",
+            "rust_type": "bool"
+          },
+          {
+            "name": "key_event",
+            "js_name": "keyEvent",
+            "rust_type": "bool"
+          },
+          {
+            "name": "audio_state",
+            "js_name": "audioState",
+            "rust_type": "bool"
+          },
+          {
+            "name": "window_exit",
+            "js_name": "windowExit",
+            "rust_type": "bool"
+          },
+          {
+            "name": "render_exited",
+            "js_name": "renderExited",
+            "rust_type": "bool"
+          },
+          {
+            "name": "permission_request",
+            "js_name": "permissionRequest",
+            "rust_type": "bool"
+          },
+          {
+            "name": "http_auth_request",
+            "js_name": "httpAuthRequest",
+            "rust_type": "bool"
+          },
+          {
+            "name": "ssl_error",
+            "js_name": "sslError",
             "rust_type": "bool"
           }
         ]
@@ -3639,6 +4191,11 @@
             "rust_type": "Option<Vec<String>>"
           },
           {
+            "name": "incognito",
+            "js_name": "incognito",
+            "rust_type": "Option<bool>"
+          },
+          {
             "name": "event_options",
             "js_name": "eventOptions",
             "rust_type": "WebviewCallbackOptions"
@@ -3665,11 +4222,22 @@
             "name": "value",
             "js_name": "value",
             "rust_type": "String"
+          },
+          {
+            "name": "incognito",
+            "js_name": "incognito",
+            "rust_type": "Option<bool>"
           }
         ]
       },
       "WebviewDefaultStoreRequest": {
-        "fields": []
+        "fields": [
+          {
+            "name": "incognito",
+            "js_name": "incognito",
+            "rust_type": "Option<bool>"
+          }
+        ]
       },
       "WebviewDocumentOptionsRequest": {
         "fields": [
@@ -3740,6 +4308,16 @@
             "name": "temp_path",
             "js_name": "tempPath",
             "rust_type": "Option<String>"
+          },
+          {
+            "name": "suggested_name",
+            "js_name": "suggestedName",
+            "rust_type": "Option<String>"
+          },
+          {
+            "name": "download_id",
+            "js_name": "downloadId",
+            "rust_type": "Option<String>"
           }
         ]
       },
@@ -3754,6 +4332,11 @@
             "name": "temp_path",
             "js_name": "tempPath",
             "rust_type": "Option<String>"
+          },
+          {
+            "name": "defer_start",
+            "js_name": "deferStart",
+            "rust_type": "Option<bool>"
           }
         ]
       },
@@ -3847,6 +4430,35 @@
           }
         ]
       },
+      "WebviewHttpAuthRequestEvent": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          },
+          {
+            "name": "native_tag",
+            "js_name": "nativeTag",
+            "rust_type": "String"
+          },
+          {
+            "name": "request_id",
+            "js_name": "requestId",
+            "rust_type": "String"
+          },
+          {
+            "name": "host",
+            "js_name": "host",
+            "rust_type": "String"
+          },
+          {
+            "name": "realm",
+            "js_name": "realm",
+            "rust_type": "String"
+          }
+        ]
+      },
       "WebviewHttpsInterceptRequest": {
         "fields": [
           {
@@ -3901,6 +4513,35 @@
             "name": "script_rules",
             "js_name": "scriptRules",
             "rust_type": "Vec<String>"
+          }
+        ]
+      },
+      "WebviewLoadErrorEvent": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          },
+          {
+            "name": "native_tag",
+            "js_name": "nativeTag",
+            "rust_type": "String"
+          },
+          {
+            "name": "url",
+            "js_name": "url",
+            "rust_type": "String"
+          },
+          {
+            "name": "code",
+            "js_name": "code",
+            "rust_type": "i32"
+          },
+          {
+            "name": "description",
+            "js_name": "description",
+            "rust_type": "String"
           }
         ]
       },
@@ -4049,6 +4690,35 @@
             "name": "should_print_background",
             "js_name": "shouldPrintBackground",
             "rust_type": "Option<bool>"
+          }
+        ]
+      },
+      "WebviewPermissionRequestEvent": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          },
+          {
+            "name": "native_tag",
+            "js_name": "nativeTag",
+            "rust_type": "String"
+          },
+          {
+            "name": "request_id",
+            "js_name": "requestId",
+            "rust_type": "String"
+          },
+          {
+            "name": "origin",
+            "js_name": "origin",
+            "rust_type": "String"
+          },
+          {
+            "name": "resources",
+            "js_name": "resources",
+            "rust_type": "Vec<String>"
           }
         ]
       },
@@ -4209,6 +4879,140 @@
           }
         ]
       },
+      "WebviewRenderExitedEvent": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          },
+          {
+            "name": "native_tag",
+            "js_name": "nativeTag",
+            "rust_type": "String"
+          },
+          {
+            "name": "reason",
+            "js_name": "reason",
+            "rust_type": "String"
+          },
+          {
+            "name": "reason_code",
+            "js_name": "reasonCode",
+            "rust_type": "i32"
+          }
+        ]
+      },
+      "WebviewResolveDownloadRequest": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          },
+          {
+            "name": "download_id",
+            "js_name": "downloadId",
+            "rust_type": "String"
+          },
+          {
+            "name": "allow",
+            "js_name": "allow",
+            "rust_type": "bool"
+          },
+          {
+            "name": "path",
+            "js_name": "path",
+            "rust_type": "Option<String>"
+          }
+        ]
+      },
+      "WebviewResolveHttpAuthRequest": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          },
+          {
+            "name": "request_id",
+            "js_name": "requestId",
+            "rust_type": "String"
+          },
+          {
+            "name": "action",
+            "js_name": "action",
+            "rust_type": "String"
+          },
+          {
+            "name": "username",
+            "js_name": "username",
+            "rust_type": "Option<String>"
+          },
+          {
+            "name": "password",
+            "js_name": "password",
+            "rust_type": "Option<String>"
+          }
+        ]
+      },
+      "WebviewResolvePermissionRequest": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          },
+          {
+            "name": "request_id",
+            "js_name": "requestId",
+            "rust_type": "String"
+          },
+          {
+            "name": "allow",
+            "js_name": "allow",
+            "rust_type": "bool"
+          },
+          {
+            "name": "resources",
+            "js_name": "resources",
+            "rust_type": "Vec<String>"
+          }
+        ]
+      },
+      "WebviewResolveSslErrorRequest": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          },
+          {
+            "name": "request_id",
+            "js_name": "requestId",
+            "rust_type": "String"
+          },
+          {
+            "name": "allow",
+            "js_name": "allow",
+            "rust_type": "bool"
+          }
+        ]
+      },
+      "WebviewRestoreStateRequest": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          },
+          {
+            "name": "state_base64",
+            "js_name": "stateBase64",
+            "rust_type": "String"
+          }
+        ]
+      },
       "WebviewSchemeDeclaration": {
         "fields": [
           {
@@ -4295,6 +5099,59 @@
             "name": "rgba_len",
             "js_name": "rgbaLen",
             "rust_type": "u32"
+          }
+        ]
+      },
+      "WebviewSslErrorEvent": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          },
+          {
+            "name": "native_tag",
+            "js_name": "nativeTag",
+            "rust_type": "String"
+          },
+          {
+            "name": "request_id",
+            "js_name": "requestId",
+            "rust_type": "String"
+          },
+          {
+            "name": "url",
+            "js_name": "url",
+            "rust_type": "String"
+          },
+          {
+            "name": "error_code",
+            "js_name": "errorCode",
+            "rust_type": "i32"
+          },
+          {
+            "name": "error_name",
+            "js_name": "errorName",
+            "rust_type": "String"
+          },
+          {
+            "name": "is_main_frame",
+            "js_name": "isMainFrame",
+            "rust_type": "bool"
+          },
+          {
+            "name": "cert_der_base64",
+            "js_name": "certDerBase64",
+            "rust_type": "Option<String>"
+          }
+        ]
+      },
+      "WebviewStateResponse": {
+        "fields": [
+          {
+            "name": "state_base64",
+            "js_name": "stateBase64",
+            "rust_type": "Option<String>"
           }
         ]
       },
@@ -4402,8 +5259,12 @@
     "type_names": {
       "NativeWebviewControllerEvent": "ohos.webview.NativeControllerEvent",
       "NativeWebviewEvent": "ohos.webview.NativeEvent",
+      "NativeWebviewKeyEvent": "ohos.webview.NativeKeyEvent",
       "NativeWebviewSettings": "ohos.webview.NativeSettings",
       "WebviewAcknowledgement": "ohos.webview.Acknowledgement",
+      "WebviewAsyncScriptResponse": "ohos.webview.AsyncScriptResponse",
+      "WebviewAudioMutedRequest": "ohos.webview.AudioMutedRequest",
+      "WebviewAudioStateEvent": "ohos.webview.AudioStateEvent",
       "WebviewBooleanResponse": "ohos.webview.BooleanResponse",
       "WebviewCaptureResponse": "ohos.webview.CaptureResponse",
       "WebviewControllerEvent": "ohos.webview.ControllerEvent",
@@ -4422,14 +5283,17 @@
       "WebviewEngineLifecycleEvent": "ohos.webview.EngineLifecycleEvent",
       "WebviewEngineLifecycleResponse": "ohos.webview.EngineLifecycleResponse",
       "WebviewEventAcknowledgement": "ohos.webview.EventAcknowledgement",
+      "WebviewHttpAuthRequestEvent": "ohos.webview.HttpAuthRequestEvent",
       "WebviewHttpsInterceptRequest": "ohos.webview.HttpsInterceptRequest",
       "WebviewHttpsInterceptResponse": "ohos.webview.HttpsInterceptResponse",
+      "WebviewLoadErrorEvent": "ohos.webview.LoadErrorEvent",
       "WebviewNativeCreateRequest": "ohos.webview.NativeCreateRequest",
       "WebviewNavigationRequest": "ohos.webview.NavigationRequest",
       "WebviewNavigationResponse": "ohos.webview.NavigationResponse",
       "WebviewNewWindowRequest": "ohos.webview.NewWindowRequest",
       "WebviewNewWindowResponse": "ohos.webview.NewWindowResponse",
       "WebviewPageEvent": "ohos.webview.PageEvent",
+      "WebviewPermissionRequestEvent": "ohos.webview.PermissionRequestEvent",
       "WebviewPickColorResponse": "ohos.webview.PickColorResponse",
       "WebviewPointerEvent": "ohos.webview.PointerEvent",
       "WebviewPointerEventsRequest": "ohos.webview.PointerEventsRequest",
@@ -4437,12 +5301,20 @@
       "WebviewPrintResponse": "ohos.webview.PrintResponse",
       "WebviewPrintStateEvent": "ohos.webview.PrintStateEvent",
       "WebviewRegisterHttpsInterceptRequest": "ohos.webview.RegisterHttpsInterceptRequest",
+      "WebviewRenderExitedEvent": "ohos.webview.RenderExitedEvent",
+      "WebviewResolveDownloadRequest": "ohos.webview.ResolveDownloadRequest",
+      "WebviewResolveHttpAuthRequest": "ohos.webview.ResolveHttpAuthRequest",
+      "WebviewResolvePermissionRequest": "ohos.webview.ResolvePermissionRequest",
+      "WebviewResolveSslErrorRequest": "ohos.webview.ResolveSslErrorRequest",
+      "WebviewRestoreStateRequest": "ohos.webview.RestoreStateRequest",
       "WebviewSchemeDeclaration": "ohos.webview.SchemeDeclaration",
       "WebviewScriptRequest": "ohos.webview.ScriptRequest",
       "WebviewScriptResponse": "ohos.webview.ScriptResponse",
       "WebviewSetCookieRequest": "ohos.webview.SetCookieRequest",
       "WebviewSnapshotRequest": "ohos.webview.SnapshotRequest",
       "WebviewSnapshotResponse": "ohos.webview.SnapshotResponse",
+      "WebviewSslErrorEvent": "ohos.webview.SslErrorEvent",
+      "WebviewStateResponse": "ohos.webview.StateResponse",
       "WebviewStringResponse": "ohos.webview.StringResponse",
       "WebviewTitleChangeEvent": "ohos.webview.TitleChangeEvent",
       "WebviewUserAgentRequest": "ohos.webview.UserAgentRequest",
@@ -4504,6 +5376,42 @@
         ]
       },
       {
+        "method": "call_async",
+        "action": "default-cookies",
+        "types": [
+          "WebviewBridgePlugin",
+          "WebviewDefaultStoreRequest",
+          "WebviewCookiesResponse"
+        ]
+      },
+      {
+        "method": "call_async",
+        "action": "default-clear-cookies",
+        "types": [
+          "WebviewBridgePlugin",
+          "WebviewDefaultStoreRequest",
+          "WebviewAcknowledgement"
+        ]
+      },
+      {
+        "method": "call_async",
+        "action": "default-clear-web-storage",
+        "types": [
+          "WebviewBridgePlugin",
+          "WebviewDefaultStoreRequest",
+          "WebviewAcknowledgement"
+        ]
+      },
+      {
+        "method": "call_async",
+        "action": "default-set-cookie",
+        "types": [
+          "WebviewBridgePlugin",
+          "WebviewDefaultSetCookieRequest",
+          "WebviewAcknowledgement"
+        ]
+      },
+      {
         "method": "call",
         "action": "create-native",
         "types": []
@@ -4530,6 +5438,38 @@
         "types": [
           "WebviewBridgePlugin",
           "WebviewRegisterHttpsInterceptRequest",
+          "WebviewAcknowledgement"
+        ]
+      },
+      {
+        "method": "call",
+        "action": "resolve-download",
+        "types": [
+          "WebviewResolveDownloadRequest",
+          "WebviewAcknowledgement"
+        ]
+      },
+      {
+        "method": "call",
+        "action": "resolve-permission-request",
+        "types": [
+          "WebviewResolvePermissionRequest",
+          "WebviewAcknowledgement"
+        ]
+      },
+      {
+        "method": "call",
+        "action": "resolve-http-auth",
+        "types": [
+          "WebviewResolveHttpAuthRequest",
+          "WebviewAcknowledgement"
+        ]
+      },
+      {
+        "method": "call",
+        "action": "resolve-ssl-error",
+        "types": [
+          "WebviewResolveSslErrorRequest",
           "WebviewAcknowledgement"
         ]
       },
@@ -4713,6 +5653,43 @@
         ]
       },
       {
+        "method": "call_with_options",
+        "action": "evaluate-async-script",
+        "types": [
+          "WebviewScriptRequest",
+          "WebviewAsyncScriptResponse"
+        ]
+      },
+      {
+        "method": "acknowledge",
+        "action": "reload-ignore-cache",
+        "types": []
+      },
+      {
+        "method": "call",
+        "action": "serialize-state",
+        "types": [
+          "WebviewControllerRequest",
+          "WebviewStateResponse"
+        ]
+      },
+      {
+        "method": "call",
+        "action": "restore-state",
+        "types": [
+          "WebviewRestoreStateRequest",
+          "WebviewBooleanResponse"
+        ]
+      },
+      {
+        "method": "call",
+        "action": "set-audio-muted",
+        "types": [
+          "WebviewAudioMutedRequest",
+          "WebviewAcknowledgement"
+        ]
+      },
+      {
         "method": "call",
         "action": "configure-native",
         "types": [
@@ -4862,6 +5839,12 @@
         "timeout_ms": 0
       },
       {
+        "action": "evaluate-async-script",
+        "request": "WebviewScriptRequest",
+        "response": "WebviewAsyncScriptResponse",
+        "timeout_ms": 60000
+      },
+      {
         "action": "evaluate-script",
         "request": "WebviewScriptRequest",
         "response": "WebviewScriptResponse",
@@ -4928,8 +5911,56 @@
         "timeout_ms": 0
       },
       {
+        "action": "reload-ignore-cache",
+        "request": "WebviewControllerRequest",
+        "response": "WebviewAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
         "action": "remove",
         "request": "WebviewControllerRequest",
+        "response": "WebviewAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "resolve-download",
+        "request": "WebviewResolveDownloadRequest",
+        "response": "WebviewAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "resolve-http-auth",
+        "request": "WebviewResolveHttpAuthRequest",
+        "response": "WebviewAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "resolve-permission-request",
+        "request": "WebviewResolvePermissionRequest",
+        "response": "WebviewAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "resolve-ssl-error",
+        "request": "WebviewResolveSslErrorRequest",
+        "response": "WebviewAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "restore-state",
+        "request": "WebviewRestoreStateRequest",
+        "response": "WebviewBooleanResponse",
+        "timeout_ms": 0
+      },
+      {
+        "action": "serialize-state",
+        "request": "WebviewControllerRequest",
+        "response": "WebviewStateResponse",
+        "timeout_ms": 0
+      },
+      {
+        "action": "set-audio-muted",
+        "request": "WebviewAudioMutedRequest",
         "response": "WebviewAcknowledgement",
         "timeout_ms": 0
       },
@@ -5038,6 +6069,11 @@
         "response": "WebviewEventAcknowledgement"
       },
       {
+        "event": "native-key-event",
+        "request": "NativeWebviewKeyEvent",
+        "response": "WebviewEventAcknowledgement"
+      },
+      {
         "event": "controller-attached",
         "request": "WebviewControllerEvent",
         "response": "WebviewEventAcknowledgement"
@@ -5093,6 +6129,11 @@
         "response": "WebviewEventAcknowledgement"
       },
       {
+        "event": "load-error",
+        "request": "WebviewLoadErrorEvent",
+        "response": "WebviewEventAcknowledgement"
+      },
+      {
         "event": "download-start",
         "request": "WebviewDownloadStartRequest",
         "response": "WebviewDownloadStartResponse"
@@ -5116,6 +6157,36 @@
         "event": "https-intercept",
         "request": "WebviewHttpsInterceptRequest",
         "response": "WebviewHttpsInterceptResponse"
+      },
+      {
+        "event": "audio-state-changed",
+        "request": "WebviewAudioStateEvent",
+        "response": "WebviewEventAcknowledgement"
+      },
+      {
+        "event": "window-exit",
+        "request": "WebviewControllerEvent",
+        "response": "WebviewEventAcknowledgement"
+      },
+      {
+        "event": "render-exited",
+        "request": "WebviewRenderExitedEvent",
+        "response": "WebviewEventAcknowledgement"
+      },
+      {
+        "event": "permission-request",
+        "request": "WebviewPermissionRequestEvent",
+        "response": "WebviewEventAcknowledgement"
+      },
+      {
+        "event": "http-auth-request",
+        "request": "WebviewHttpAuthRequestEvent",
+        "response": "WebviewEventAcknowledgement"
+      },
+      {
+        "event": "ssl-error",
+        "request": "WebviewSslErrorEvent",
+        "response": "WebviewEventAcknowledgement"
       }
     ]
   },
@@ -5566,6 +6637,25 @@
           }
         ]
       },
+      "WindowInputRegionRequest": {
+        "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "i64"
+          },
+          {
+            "name": "rects",
+            "js_name": "rects",
+            "rust_type": "Vec<RawRect>"
+          },
+          {
+            "name": "reset",
+            "js_name": "reset",
+            "rust_type": "bool"
+          }
+        ]
+      },
       "WindowKeepScreenOnRequest": {
         "fields": [
           {
@@ -5642,6 +6732,20 @@
           {
             "name": "start_moving",
             "js_name": "startMoving",
+            "rust_type": "bool"
+          }
+        ]
+      },
+      "WindowPrivacyRequest": {
+        "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "i64"
+          },
+          {
+            "name": "enabled",
+            "js_name": "enabled",
             "rust_type": "bool"
           }
         ]
@@ -5766,6 +6870,25 @@
           }
         ]
       },
+      "WindowShadowRequest": {
+        "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "i64"
+          },
+          {
+            "name": "enabled",
+            "js_name": "enabled",
+            "rust_type": "bool"
+          },
+          {
+            "name": "radius",
+            "js_name": "radius",
+            "rust_type": "f64"
+          }
+        ]
+      },
       "WindowStackRequest": {
         "fields": [
           {
@@ -5824,6 +6947,30 @@
             "name": "animated",
             "js_name": "animated",
             "rust_type": "bool"
+          }
+        ]
+      },
+      "WindowTitleButtonRectResponse": {
+        "fields": [
+          {
+            "name": "right",
+            "js_name": "right",
+            "rust_type": "i32"
+          },
+          {
+            "name": "top",
+            "js_name": "top",
+            "rust_type": "i32"
+          },
+          {
+            "name": "width",
+            "js_name": "width",
+            "rust_type": "i32"
+          },
+          {
+            "name": "height",
+            "js_name": "height",
+            "rust_type": "i32"
           }
         ]
       },
@@ -5895,20 +7042,24 @@
       "WindowFullscreenRequest": "ohos.window.FullscreenRequest",
       "WindowIconRequest": "ohos.window.WindowIconRequest",
       "WindowIdRequest": "ohos.window.WindowIdRequest",
+      "WindowInputRegionRequest": "ohos.window.InputRegionRequest",
       "WindowKeepScreenOnRequest": "ohos.window.KeepScreenOnRequest",
       "WindowLimitsRequest": "ohos.window.LimitsRequest",
       "WindowMoveRequest": "ohos.window.MoveRequest",
       "WindowMoveRequested": "ohos.window.MoveRequested",
       "WindowMoveResponse": "ohos.window.MoveResponse",
+      "WindowPrivacyRequest": "ohos.window.PrivacyRequest",
       "WindowPromptChoiceRequest": "ohos.window.PromptChoiceRequest",
       "WindowPromptChoiceResponse": "ohos.window.PromptChoiceResponse",
       "WindowPromptRequest": "ohos.window.PromptRequest",
       "WindowPromptResponse": "ohos.window.PromptResponse",
       "WindowResizeRequest": "ohos.window.ResizeRequest",
+      "WindowShadowRequest": "ohos.window.ShadowRequest",
       "WindowStackRequest": "ohos.window.StackRequest",
       "WindowStackResponse": "ohos.window.StackResponse",
       "WindowStateResponse": "ohos.window.StateResponse",
       "WindowStatusBarRequest": "ohos.window.StatusBarRequest",
+      "WindowTitleButtonRectResponse": "ohos.window.TitleButtonRectResponse",
       "WindowTitleRequest": "ohos.window.TitleRequest",
       "WindowTopmostRequest": "ohos.window.TopmostRequest",
       "WindowTouchableRequest": "ohos.window.TouchableRequest"
@@ -6165,6 +7316,38 @@
         ]
       },
       {
+        "method": "call",
+        "action": "set-privacy-mode",
+        "types": [
+          "WindowPrivacyRequest",
+          "WindowAcknowledgement"
+        ]
+      },
+      {
+        "method": "call",
+        "action": "set-shadow-radius",
+        "types": [
+          "WindowShadowRequest",
+          "WindowAcknowledgement"
+        ]
+      },
+      {
+        "method": "call",
+        "action": "get-title-button-rect",
+        "types": [
+          "WindowIdRequest",
+          "WindowTitleButtonRectResponse"
+        ]
+      },
+      {
+        "method": "call",
+        "action": "set-input-region",
+        "types": [
+          "WindowInputRegionRequest",
+          "WindowAcknowledgement"
+        ]
+      },
+      {
         "method": "call_async",
         "action": "show-prompt-choice",
         "types": [
@@ -6234,6 +7417,12 @@
         "action": "get-real-window-id",
         "request": "WindowIdRequest",
         "response": "RealWindowIdResponse",
+        "timeout_ms": 0
+      },
+      {
+        "action": "get-title-button-rect",
+        "request": "WindowIdRequest",
+        "response": "WindowTitleButtonRectResponse",
         "timeout_ms": 0
       },
       {
@@ -6369,6 +7558,12 @@
         "timeout_ms": 0
       },
       {
+        "action": "set-input-region",
+        "request": "WindowInputRegionRequest",
+        "response": "WindowAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
         "action": "set-keep-screen-on",
         "request": "WindowKeepScreenOnRequest",
         "response": "WindowAcknowledgement",
@@ -6377,6 +7572,18 @@
       {
         "action": "set-limits",
         "request": "WindowLimitsRequest",
+        "response": "WindowAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "set-privacy-mode",
+        "request": "WindowPrivacyRequest",
+        "response": "WindowAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "set-shadow-radius",
+        "request": "WindowShadowRequest",
         "response": "WindowAcknowledgement",
         "timeout_ms": 0
       },

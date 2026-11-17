@@ -98,6 +98,8 @@ ID: `ohos.files`. Execution: `AsyncBridge`. Header: `oh_ability_files.h`.
 | Action | Native request | Native response | Default timeout |
 |---|---|---|---|
 | `file-dialog` | `OHAbility_FileDialogOptions` | `OHAbility_FileDialogResponse` | 300s |
+| `get-file-icon` | `OHAbility_FileIconRequest` | `OHAbility_FileIconResponse` | 30s |
+| `trash-item` | `OHAbility_TrashItemRequest` | `OHAbility_TrashItemResponse` | host default |
 
 ## global-shortcut
 
@@ -199,18 +201,27 @@ ID: `ohos.system-state`. Execution: `AsyncBridge`. Header: `oh_ability_system_st
 
 | Action | Native request | Native response | Default timeout |
 |---|---|---|---|
+| `cancel-suspend-delay` | `OHAbility_ReleaseSleepRequest` | `OHAbility_ReleaseSleepResponse` | host default |
 | `get-available-area` | `OHAbility_GetAvailableAreaRequest` | `OHAbility_GetAvailableAreaResponse` | host default |
 | `get-bundle-code-dir` | `OHAbility_GetBundleCodeDirRequest` | `OHAbility_GetBundleCodeDirResponse` | host default |
 | `get-displays` | `OHAbility_GetDisplaysRequest` | `OHAbility_GetDisplaysResponse` | host default |
+| `get-locale-region` | `OHAbility_GetLocaleRegionRequest` | `OHAbility_GetLocaleRegionResponse` | host default |
+| `get-network-status` | `OHAbility_GetNetworkStatusRequest` | `OHAbility_GetNetworkStatusResponse` | host default |
+| `get-package-info` | `OHAbility_GetPackageInfoRequest` | `OHAbility_GetPackageInfoResponse` | host default |
+| `get-power-status` | `OHAbility_GetPowerStatusRequest` | `OHAbility_GetPowerStatusResponse` | host default |
 | `get-thermal-level` | `OHAbility_GetThermalLevelRequest` | `OHAbility_GetThermalLevelResponse` | host default |
 | `preferred-languages` | `OHAbility_PreferredLanguagesRequest` | `OHAbility_PreferredLanguagesResponse` | host default |
 | `prevent-sleep` | `OHAbility_PreventSleepRequest` | `OHAbility_PreventSleepResponse` | host default |
 | `release-sleep` | `OHAbility_ReleaseSleepRequest` | `OHAbility_ReleaseSleepResponse` | host default |
+| `request-suspend-delay` | `OHAbility_PreventSleepRequest` | `OHAbility_PreventSleepResponse` | host default |
 | `resolve-proxy` | `OHAbility_ResolveProxyRequest` | `OHAbility_ResolveProxyResponse` | host default |
+| `set-app-preferred-language` | `OHAbility_SetAppPreferredLanguageRequest` | `OHAbility_SetAppPreferredLanguageResponse` | host default |
+| `set-now-playing` | `OHAbility_SetNowPlayingRequest` | `OHAbility_SetNowPlayingResponse` | host default |
 
 | Reverse event | Native request | Native response |
 |---|---|---|
 | `state-changed` | `OHAbility_SystemStateChangedEvent` | `bool` |
+| `media-command` | `OHAbility_MediaCommandEvent` | `bool` |
 
 ## updater
 
@@ -256,6 +267,7 @@ ID: `ohos.webview`. Execution: `AsyncBridge`. Header: `oh_ability_webview.h`.
 | `default-clear-web-storage` | `OHAbility_WebviewDefaultStoreRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `default-cookies` | `OHAbility_WebviewDefaultStoreRequest` | `OHAbility_WebviewCookiesResponse` | host default |
 | `default-set-cookie` | `OHAbility_WebviewDefaultSetCookieRequest` | `OHAbility_WebviewAcknowledgement` | host default |
+| `evaluate-async-script` | `OHAbility_WebviewScriptRequest` | `OHAbility_WebviewAsyncScriptResponse` | 60s |
 | `evaluate-script` | `OHAbility_WebviewScriptRequest` | `OHAbility_WebviewScriptResponse` | host default |
 | `focus` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `get-url` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewStringResponse` | host default |
@@ -267,7 +279,15 @@ ID: `ohos.webview`. Execution: `AsyncBridge`. Header: `oh_ability_webview.h`.
 | `print` | `OHAbility_WebviewPrintRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `register-https-intercept` | `OHAbility_WebviewRegisterHttpsInterceptRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `reload` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
+| `reload-ignore-cache` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `remove` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
+| `resolve-download` | `OHAbility_WebviewResolveDownloadRequest` | `OHAbility_WebviewAcknowledgement` | host default |
+| `resolve-http-auth` | `OHAbility_WebviewResolveHttpAuthRequest` | `OHAbility_WebviewAcknowledgement` | host default |
+| `resolve-permission-request` | `OHAbility_WebviewResolvePermissionRequest` | `OHAbility_WebviewAcknowledgement` | host default |
+| `resolve-ssl-error` | `OHAbility_WebviewResolveSslErrorRequest` | `OHAbility_WebviewAcknowledgement` | host default |
+| `restore-state` | `OHAbility_WebviewRestoreStateRequest` | `OHAbility_WebviewBooleanResponse` | host default |
+| `serialize-state` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewStateResponse` | host default |
+| `set-audio-muted` | `OHAbility_WebviewAudioMutedRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `set-background-color` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `set-bounds` | `OHAbility_WebviewControllerRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `set-cookie` | `OHAbility_WebviewSetCookieRequest` | `OHAbility_WebviewAcknowledgement` | host default |
@@ -289,6 +309,7 @@ ID: `ohos.webview`. Execution: `AsyncBridge`. Header: `oh_ability_webview.h`.
 | `native-controller-attached` | `OHAbility_NativeWebviewControllerEvent` | `OHAbility_WebviewEventAcknowledgement` |
 | `native-controller-removed` | `OHAbility_NativeWebviewControllerEvent` | `OHAbility_WebviewEventAcknowledgement` |
 | `native-event` | `OHAbility_NativeWebviewEvent` | `OHAbility_WebviewEventAcknowledgement` |
+| `native-key-event` | `OHAbility_NativeWebviewKeyEvent` | `OHAbility_WebviewEventAcknowledgement` |
 | `controller-attached` | `OHAbility_WebviewControllerEvent` | `OHAbility_WebviewEventAcknowledgement` |
 | `controller-removed` | `OHAbility_WebviewControllerEvent` | `OHAbility_WebviewEventAcknowledgement` |
 | `navigation-request` | `OHAbility_WebviewNavigationRequest` | `OHAbility_WebviewNavigationResponse` |
@@ -300,11 +321,18 @@ ID: `ohos.webview`. Execution: `AsyncBridge`. Header: `oh_ability_webview.h`.
 | `pointer-down` | `OHAbility_WebviewPointerEvent` | `OHAbility_WebviewEventAcknowledgement` |
 | `page-begin` | `OHAbility_WebviewPageEvent` | `OHAbility_WebviewEventAcknowledgement` |
 | `page-end` | `OHAbility_WebviewPageEvent` | `OHAbility_WebviewEventAcknowledgement` |
+| `load-error` | `OHAbility_WebviewLoadErrorEvent` | `OHAbility_WebviewEventAcknowledgement` |
 | `download-start` | `OHAbility_WebviewDownloadStartRequest` | `OHAbility_WebviewDownloadStartResponse` |
 | `download-end` | `OHAbility_WebviewDownloadEndEvent` | `OHAbility_WebviewEventAcknowledgement` |
 | `title-change` | `OHAbility_WebviewTitleChangeEvent` | `OHAbility_WebviewEventAcknowledgement` |
 | `print-state` | `OHAbility_WebviewPrintStateEvent` | `OHAbility_WebviewEventAcknowledgement` |
 | `https-intercept` | `OHAbility_WebviewHttpsInterceptRequest` | `OHAbility_WebviewHttpsInterceptResponse` |
+| `audio-state-changed` | `OHAbility_WebviewAudioStateEvent` | `OHAbility_WebviewEventAcknowledgement` |
+| `window-exit` | `OHAbility_WebviewControllerEvent` | `OHAbility_WebviewEventAcknowledgement` |
+| `render-exited` | `OHAbility_WebviewRenderExitedEvent` | `OHAbility_WebviewEventAcknowledgement` |
+| `permission-request` | `OHAbility_WebviewPermissionRequestEvent` | `OHAbility_WebviewEventAcknowledgement` |
+| `http-auth-request` | `OHAbility_WebviewHttpAuthRequestEvent` | `OHAbility_WebviewEventAcknowledgement` |
+| `ssl-error` | `OHAbility_WebviewSslErrorEvent` | `OHAbility_WebviewEventAcknowledgement` |
 
 ## window
 
@@ -318,6 +346,7 @@ ID: `ohos.window`. Execution: `AsyncBridge`. Header: `oh_ability_window.h`.
 | `get-avoid-area` | `OHAbility_AvoidAreaRequest` | `OHAbility_AvoidAreaResponse` | host default |
 | `get-geometry-on-display` | `OHAbility_WindowIdRequest` | `OHAbility_WindowDisplayGeometry` | host default |
 | `get-real-window-id` | `OHAbility_WindowIdRequest` | `OHAbility_RealWindowIdResponse` | host default |
+| `get-title-button-rect` | `OHAbility_WindowIdRequest` | `OHAbility_WindowTitleButtonRectResponse` | host default |
 | `get-window-stack` | `OHAbility_WindowStackRequest` | `OHAbility_WindowStackResponse` | host default |
 | `is-maximized` | `OHAbility_WindowIdRequest` | `OHAbility_WindowStateResponse` | host default |
 | `is-minimized` | `OHAbility_WindowIdRequest` | `OHAbility_WindowStateResponse` | host default |
@@ -340,8 +369,11 @@ ID: `ohos.window`. Execution: `AsyncBridge`. Header: `oh_ability_window.h`.
 | `set-focusable` | `OHAbility_WindowFocusableRequest` | `OHAbility_WindowAcknowledgement` | host default |
 | `set-fullscreen` | `OHAbility_WindowFullscreenRequest` | `OHAbility_WindowAcknowledgement` | host default |
 | `set-ime-position` | `OHAbility_ImePositionRequest` | `OHAbility_ImePositionResponse` | host default |
+| `set-input-region` | `OHAbility_WindowInputRegionRequest` | `OHAbility_WindowAcknowledgement` | host default |
 | `set-keep-screen-on` | `OHAbility_WindowKeepScreenOnRequest` | `OHAbility_WindowAcknowledgement` | host default |
 | `set-limits` | `OHAbility_WindowLimitsRequest` | `OHAbility_WindowAcknowledgement` | host default |
+| `set-privacy-mode` | `OHAbility_WindowPrivacyRequest` | `OHAbility_WindowAcknowledgement` | host default |
+| `set-shadow-radius` | `OHAbility_WindowShadowRequest` | `OHAbility_WindowAcknowledgement` | host default |
 | `set-status-bar` | `OHAbility_WindowStatusBarRequest` | `OHAbility_WindowAcknowledgement` | host default |
 | `set-title` | `OHAbility_WindowTitleRequest` | `OHAbility_WindowAcknowledgement` | host default |
 | `set-topmost` | `OHAbility_WindowTopmostRequest` | `OHAbility_WindowAcknowledgement` | host default |

@@ -8,6 +8,10 @@ extern "C" {
 typedef struct OHAbility_FileDialogFilter OHAbility_FileDialogFilter;
 typedef struct OHAbility_FileDialogOptions OHAbility_FileDialogOptions;
 typedef struct OHAbility_FileDialogResponse OHAbility_FileDialogResponse;
+typedef struct OHAbility_FileIconRequest OHAbility_FileIconRequest;
+typedef struct OHAbility_FileIconResponse OHAbility_FileIconResponse;
+typedef struct OHAbility_TrashItemRequest OHAbility_TrashItemRequest;
+typedef struct OHAbility_TrashItemResponse OHAbility_TrashItemResponse;
 typedef struct {
     const OHAbility_FileDialogFilter *data;
     size_t length;
@@ -33,6 +37,22 @@ struct OHAbility_FileDialogResponse {
     OHAbility_StringList files;
     int32_t filter;
 };
+struct OHAbility_FileIconRequest {
+    bool has_path;
+    const char *path;
+    bool has_extension;
+    const char *extension;
+    int32_t size_px;
+};
+struct OHAbility_FileIconResponse {
+    const char *png_base64;
+};
+struct OHAbility_TrashItemRequest {
+    const char *path;
+};
+struct OHAbility_TrashItemResponse {
+    const char *trashed_uri;
+};
 OHAbility_FileDialogFilter *
 OHAbility_FileDialogFilter_Clone(const OHAbility_FileDialogFilter *value);
 void OHAbility_FileDialogFilter_Clear(OHAbility_FileDialogFilter *value);
@@ -45,14 +65,46 @@ OHAbility_FileDialogResponse *
 OHAbility_FileDialogResponse_Clone(const OHAbility_FileDialogResponse *value);
 void OHAbility_FileDialogResponse_Clear(OHAbility_FileDialogResponse *value);
 void OHAbility_FileDialogResponse_Destroy(OHAbility_FileDialogResponse *value);
+OHAbility_FileIconRequest *OHAbility_FileIconRequest_Clone(const OHAbility_FileIconRequest *value);
+void OHAbility_FileIconRequest_Clear(OHAbility_FileIconRequest *value);
+void OHAbility_FileIconRequest_Destroy(OHAbility_FileIconRequest *value);
+OHAbility_FileIconResponse *
+OHAbility_FileIconResponse_Clone(const OHAbility_FileIconResponse *value);
+void OHAbility_FileIconResponse_Clear(OHAbility_FileIconResponse *value);
+void OHAbility_FileIconResponse_Destroy(OHAbility_FileIconResponse *value);
+OHAbility_TrashItemRequest *
+OHAbility_TrashItemRequest_Clone(const OHAbility_TrashItemRequest *value);
+void OHAbility_TrashItemRequest_Clear(OHAbility_TrashItemRequest *value);
+void OHAbility_TrashItemRequest_Destroy(OHAbility_TrashItemRequest *value);
+OHAbility_TrashItemResponse *
+OHAbility_TrashItemResponse_Clone(const OHAbility_TrashItemResponse *value);
+void OHAbility_TrashItemResponse_Clear(OHAbility_TrashItemResponse *value);
+void OHAbility_TrashItemResponse_Destroy(OHAbility_TrashItemResponse *value);
 typedef void (*OHAbility_FileDialogResponse_Completion)(
     int status, const OHAbility_FileDialogResponse *response, const char *error, void *userdata);
+typedef void (*OHAbility_FileIconResponse_Completion)(int status,
+                                                      const OHAbility_FileIconResponse *response,
+                                                      const char *error, void *userdata);
+typedef void (*OHAbility_TrashItemResponse_Completion)(int status,
+                                                       const OHAbility_TrashItemResponse *response,
+                                                       const char *error, void *userdata);
 int OHAbility_Files_FileDialog(const OHAbility_FileDialogOptions *request,
                                const OHAbility_CallOptions *options,
                                OHAbility_FileDialogResponse_Completion completion, void *userdata);
 napi_value OHAbility_Files_FileDialogPromise(napi_env env,
                                              const OHAbility_FileDialogOptions *request,
                                              const OHAbility_CallOptions *options);
+int OHAbility_Files_GetFileIcon(const OHAbility_FileIconRequest *request,
+                                const OHAbility_CallOptions *options,
+                                OHAbility_FileIconResponse_Completion completion, void *userdata);
+napi_value OHAbility_Files_GetFileIconPromise(napi_env env,
+                                              const OHAbility_FileIconRequest *request,
+                                              const OHAbility_CallOptions *options);
+int OHAbility_Files_TrashItem(const OHAbility_TrashItemRequest *request,
+                              const OHAbility_CallOptions *options,
+                              OHAbility_TrashItemResponse_Completion completion, void *userdata);
+napi_value OHAbility_Files_TrashItemPromise(napi_env env, const OHAbility_TrashItemRequest *request,
+                                            const OHAbility_CallOptions *options);
 /* Handlers run synchronously on the N-API main thread. Reply exactly once before returning.
  * Request/reply context are borrowed until return; Clone a request to retain native data.
  * NULL handlers use conservative defaults (downloads/new windows denied, navigation allowed). */

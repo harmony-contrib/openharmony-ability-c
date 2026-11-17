@@ -11,8 +11,17 @@ static const OC_Type oc_GetBundleCodeDirRequest;
 static const OC_Type oc_GetBundleCodeDirResponse;
 static const OC_Type oc_GetDisplaysRequest;
 static const OC_Type oc_GetDisplaysResponse;
+static const OC_Type oc_GetLocaleRegionRequest;
+static const OC_Type oc_GetLocaleRegionResponse;
+static const OC_Type oc_GetNetworkStatusRequest;
+static const OC_Type oc_GetNetworkStatusResponse;
+static const OC_Type oc_GetPackageInfoRequest;
+static const OC_Type oc_GetPackageInfoResponse;
+static const OC_Type oc_GetPowerStatusRequest;
+static const OC_Type oc_GetPowerStatusResponse;
 static const OC_Type oc_GetThermalLevelRequest;
 static const OC_Type oc_GetThermalLevelResponse;
+static const OC_Type oc_MediaCommandEvent;
 static const OC_Type oc_PreferredLanguagesRequest;
 static const OC_Type oc_PreferredLanguagesResponse;
 static const OC_Type oc_PreventSleepRequest;
@@ -21,6 +30,10 @@ static const OC_Type oc_ReleaseSleepRequest;
 static const OC_Type oc_ReleaseSleepResponse;
 static const OC_Type oc_ResolveProxyRequest;
 static const OC_Type oc_ResolveProxyResponse;
+static const OC_Type oc_SetAppPreferredLanguageRequest;
+static const OC_Type oc_SetAppPreferredLanguageResponse;
+static const OC_Type oc_SetNowPlayingRequest;
+static const OC_Type oc_SetNowPlayingResponse;
 static const OC_Type oc_SystemStateChangedEvent;
 static const OC_Type oc_list_VecDisplaySnapshot = {OC_LIST, sizeof(OHAbility_DisplaySnapshotList),
                                                    NULL, 0, &oc_DisplaySnapshot};
@@ -147,6 +160,124 @@ void OHAbility_GetDisplaysResponse_Clear(OHAbility_GetDisplaysResponse *value) {
 void OHAbility_GetDisplaysResponse_Destroy(OHAbility_GetDisplaysResponse *value) {
     oc_destroy(&oc_GetDisplaysResponse, value);
 }
+static const OC_Type oc_GetLocaleRegionRequest = {
+    OC_OBJECT, sizeof(OHAbility_GetLocaleRegionRequest), NULL, 0, NULL};
+OHAbility_GetLocaleRegionRequest *
+OHAbility_GetLocaleRegionRequest_Clone(const OHAbility_GetLocaleRegionRequest *value) {
+    return oc_clone(&oc_GetLocaleRegionRequest, value);
+}
+void OHAbility_GetLocaleRegionRequest_Clear(OHAbility_GetLocaleRegionRequest *value) {
+    oc_clear(&oc_GetLocaleRegionRequest, value);
+}
+void OHAbility_GetLocaleRegionRequest_Destroy(OHAbility_GetLocaleRegionRequest *value) {
+    oc_destroy(&oc_GetLocaleRegionRequest, value);
+}
+static const OC_Field fields_GetLocaleRegionResponse[] = {
+    {"locale", offsetof(OHAbility_GetLocaleRegionResponse, locale), OC_REQUIRED, &oc_string},
+    {"firstWeekday", offsetof(OHAbility_GetLocaleRegionResponse, first_weekday), OC_REQUIRED,
+     &oc_i32},
+    {"hourCycle", offsetof(OHAbility_GetLocaleRegionResponse, hour_cycle), OC_REQUIRED, &oc_i32},
+    {"appPreferredLanguage", offsetof(OHAbility_GetLocaleRegionResponse, app_preferred_language),
+     OC_REQUIRED, &oc_string},
+};
+static const OC_Type oc_GetLocaleRegionResponse = {
+    OC_OBJECT, sizeof(OHAbility_GetLocaleRegionResponse), fields_GetLocaleRegionResponse, 4, NULL};
+OHAbility_GetLocaleRegionResponse *
+OHAbility_GetLocaleRegionResponse_Clone(const OHAbility_GetLocaleRegionResponse *value) {
+    return oc_clone(&oc_GetLocaleRegionResponse, value);
+}
+void OHAbility_GetLocaleRegionResponse_Clear(OHAbility_GetLocaleRegionResponse *value) {
+    oc_clear(&oc_GetLocaleRegionResponse, value);
+}
+void OHAbility_GetLocaleRegionResponse_Destroy(OHAbility_GetLocaleRegionResponse *value) {
+    oc_destroy(&oc_GetLocaleRegionResponse, value);
+}
+static const OC_Type oc_GetNetworkStatusRequest = {
+    OC_OBJECT, sizeof(OHAbility_GetNetworkStatusRequest), NULL, 0, NULL};
+OHAbility_GetNetworkStatusRequest *
+OHAbility_GetNetworkStatusRequest_Clone(const OHAbility_GetNetworkStatusRequest *value) {
+    return oc_clone(&oc_GetNetworkStatusRequest, value);
+}
+void OHAbility_GetNetworkStatusRequest_Clear(OHAbility_GetNetworkStatusRequest *value) {
+    oc_clear(&oc_GetNetworkStatusRequest, value);
+}
+void OHAbility_GetNetworkStatusRequest_Destroy(OHAbility_GetNetworkStatusRequest *value) {
+    oc_destroy(&oc_GetNetworkStatusRequest, value);
+}
+static const OC_Field fields_GetNetworkStatusResponse[] = {
+    {"online", offsetof(OHAbility_GetNetworkStatusResponse, online), OC_REQUIRED, &oc_bool},
+    {"metered", offsetof(OHAbility_GetNetworkStatusResponse, metered), OC_REQUIRED, &oc_bool},
+};
+static const OC_Type oc_GetNetworkStatusResponse = {OC_OBJECT,
+                                                    sizeof(OHAbility_GetNetworkStatusResponse),
+                                                    fields_GetNetworkStatusResponse, 2, NULL};
+OHAbility_GetNetworkStatusResponse *
+OHAbility_GetNetworkStatusResponse_Clone(const OHAbility_GetNetworkStatusResponse *value) {
+    return oc_clone(&oc_GetNetworkStatusResponse, value);
+}
+void OHAbility_GetNetworkStatusResponse_Clear(OHAbility_GetNetworkStatusResponse *value) {
+    oc_clear(&oc_GetNetworkStatusResponse, value);
+}
+void OHAbility_GetNetworkStatusResponse_Destroy(OHAbility_GetNetworkStatusResponse *value) {
+    oc_destroy(&oc_GetNetworkStatusResponse, value);
+}
+static const OC_Type oc_GetPackageInfoRequest = {OC_OBJECT, sizeof(OHAbility_GetPackageInfoRequest),
+                                                 NULL, 0, NULL};
+OHAbility_GetPackageInfoRequest *
+OHAbility_GetPackageInfoRequest_Clone(const OHAbility_GetPackageInfoRequest *value) {
+    return oc_clone(&oc_GetPackageInfoRequest, value);
+}
+void OHAbility_GetPackageInfoRequest_Clear(OHAbility_GetPackageInfoRequest *value) {
+    oc_clear(&oc_GetPackageInfoRequest, value);
+}
+void OHAbility_GetPackageInfoRequest_Destroy(OHAbility_GetPackageInfoRequest *value) {
+    oc_destroy(&oc_GetPackageInfoRequest, value);
+}
+static const OC_Field fields_GetPackageInfoResponse[] = {
+    {"identifier", offsetof(OHAbility_GetPackageInfoResponse, identifier), OC_REQUIRED, &oc_string},
+    {"name", offsetof(OHAbility_GetPackageInfoResponse, name), OC_REQUIRED, &oc_string},
+    {"version", offsetof(OHAbility_GetPackageInfoResponse, version), OC_REQUIRED, &oc_string},
+};
+static const OC_Type oc_GetPackageInfoResponse = {
+    OC_OBJECT, sizeof(OHAbility_GetPackageInfoResponse), fields_GetPackageInfoResponse, 3, NULL};
+OHAbility_GetPackageInfoResponse *
+OHAbility_GetPackageInfoResponse_Clone(const OHAbility_GetPackageInfoResponse *value) {
+    return oc_clone(&oc_GetPackageInfoResponse, value);
+}
+void OHAbility_GetPackageInfoResponse_Clear(OHAbility_GetPackageInfoResponse *value) {
+    oc_clear(&oc_GetPackageInfoResponse, value);
+}
+void OHAbility_GetPackageInfoResponse_Destroy(OHAbility_GetPackageInfoResponse *value) {
+    oc_destroy(&oc_GetPackageInfoResponse, value);
+}
+static const OC_Type oc_GetPowerStatusRequest = {OC_OBJECT, sizeof(OHAbility_GetPowerStatusRequest),
+                                                 NULL, 0, NULL};
+OHAbility_GetPowerStatusRequest *
+OHAbility_GetPowerStatusRequest_Clone(const OHAbility_GetPowerStatusRequest *value) {
+    return oc_clone(&oc_GetPowerStatusRequest, value);
+}
+void OHAbility_GetPowerStatusRequest_Clear(OHAbility_GetPowerStatusRequest *value) {
+    oc_clear(&oc_GetPowerStatusRequest, value);
+}
+void OHAbility_GetPowerStatusRequest_Destroy(OHAbility_GetPowerStatusRequest *value) {
+    oc_destroy(&oc_GetPowerStatusRequest, value);
+}
+static const OC_Field fields_GetPowerStatusResponse[] = {
+    {"onBattery", offsetof(OHAbility_GetPowerStatusResponse, on_battery), OC_REQUIRED, &oc_bool},
+    {"hasBattery", offsetof(OHAbility_GetPowerStatusResponse, has_battery), OC_REQUIRED, &oc_bool},
+};
+static const OC_Type oc_GetPowerStatusResponse = {
+    OC_OBJECT, sizeof(OHAbility_GetPowerStatusResponse), fields_GetPowerStatusResponse, 2, NULL};
+OHAbility_GetPowerStatusResponse *
+OHAbility_GetPowerStatusResponse_Clone(const OHAbility_GetPowerStatusResponse *value) {
+    return oc_clone(&oc_GetPowerStatusResponse, value);
+}
+void OHAbility_GetPowerStatusResponse_Clear(OHAbility_GetPowerStatusResponse *value) {
+    oc_clear(&oc_GetPowerStatusResponse, value);
+}
+void OHAbility_GetPowerStatusResponse_Destroy(OHAbility_GetPowerStatusResponse *value) {
+    oc_destroy(&oc_GetPowerStatusResponse, value);
+}
 static const OC_Type oc_GetThermalLevelRequest = {
     OC_OBJECT, sizeof(OHAbility_GetThermalLevelRequest), NULL, 0, NULL};
 OHAbility_GetThermalLevelRequest *
@@ -173,6 +304,22 @@ void OHAbility_GetThermalLevelResponse_Clear(OHAbility_GetThermalLevelResponse *
 }
 void OHAbility_GetThermalLevelResponse_Destroy(OHAbility_GetThermalLevelResponse *value) {
     oc_destroy(&oc_GetThermalLevelResponse, value);
+}
+static const OC_Field fields_MediaCommandEvent[] = {
+    {"command", offsetof(OHAbility_MediaCommandEvent, command), OC_REQUIRED, &oc_string},
+    {"positionMs", offsetof(OHAbility_MediaCommandEvent, position_ms), OC_REQUIRED, &oc_i64},
+};
+static const OC_Type oc_MediaCommandEvent = {OC_OBJECT, sizeof(OHAbility_MediaCommandEvent),
+                                             fields_MediaCommandEvent, 2, NULL};
+OHAbility_MediaCommandEvent *
+OHAbility_MediaCommandEvent_Clone(const OHAbility_MediaCommandEvent *value) {
+    return oc_clone(&oc_MediaCommandEvent, value);
+}
+void OHAbility_MediaCommandEvent_Clear(OHAbility_MediaCommandEvent *value) {
+    oc_clear(&oc_MediaCommandEvent, value);
+}
+void OHAbility_MediaCommandEvent_Destroy(OHAbility_MediaCommandEvent *value) {
+    oc_destroy(&oc_MediaCommandEvent, value);
 }
 static const OC_Type oc_PreferredLanguagesRequest = {
     OC_OBJECT, sizeof(OHAbility_PreferredLanguagesRequest), NULL, 0, NULL};
@@ -293,6 +440,82 @@ void OHAbility_ResolveProxyResponse_Clear(OHAbility_ResolveProxyResponse *value)
 void OHAbility_ResolveProxyResponse_Destroy(OHAbility_ResolveProxyResponse *value) {
     oc_destroy(&oc_ResolveProxyResponse, value);
 }
+static const OC_Field fields_SetAppPreferredLanguageRequest[] = {
+    {"tag", offsetof(OHAbility_SetAppPreferredLanguageRequest, tag), OC_REQUIRED, &oc_string},
+};
+static const OC_Type oc_SetAppPreferredLanguageRequest = {
+    OC_OBJECT, sizeof(OHAbility_SetAppPreferredLanguageRequest),
+    fields_SetAppPreferredLanguageRequest, 1, NULL};
+OHAbility_SetAppPreferredLanguageRequest *OHAbility_SetAppPreferredLanguageRequest_Clone(
+    const OHAbility_SetAppPreferredLanguageRequest *value) {
+    return oc_clone(&oc_SetAppPreferredLanguageRequest, value);
+}
+void OHAbility_SetAppPreferredLanguageRequest_Clear(
+    OHAbility_SetAppPreferredLanguageRequest *value) {
+    oc_clear(&oc_SetAppPreferredLanguageRequest, value);
+}
+void OHAbility_SetAppPreferredLanguageRequest_Destroy(
+    OHAbility_SetAppPreferredLanguageRequest *value) {
+    oc_destroy(&oc_SetAppPreferredLanguageRequest, value);
+}
+static const OC_Field fields_SetAppPreferredLanguageResponse[] = {
+    {"kept", offsetof(OHAbility_SetAppPreferredLanguageResponse, kept), OC_REQUIRED, &oc_bool},
+};
+static const OC_Type oc_SetAppPreferredLanguageResponse = {
+    OC_OBJECT, sizeof(OHAbility_SetAppPreferredLanguageResponse),
+    fields_SetAppPreferredLanguageResponse, 1, NULL};
+OHAbility_SetAppPreferredLanguageResponse *OHAbility_SetAppPreferredLanguageResponse_Clone(
+    const OHAbility_SetAppPreferredLanguageResponse *value) {
+    return oc_clone(&oc_SetAppPreferredLanguageResponse, value);
+}
+void OHAbility_SetAppPreferredLanguageResponse_Clear(
+    OHAbility_SetAppPreferredLanguageResponse *value) {
+    oc_clear(&oc_SetAppPreferredLanguageResponse, value);
+}
+void OHAbility_SetAppPreferredLanguageResponse_Destroy(
+    OHAbility_SetAppPreferredLanguageResponse *value) {
+    oc_destroy(&oc_SetAppPreferredLanguageResponse, value);
+}
+static const OC_Field fields_SetNowPlayingRequest[] = {
+    {"active", offsetof(OHAbility_SetNowPlayingRequest, active), OC_REQUIRED, &oc_bool},
+    {"title", offsetof(OHAbility_SetNowPlayingRequest, title), OC_REQUIRED, &oc_string},
+    {"artist", offsetof(OHAbility_SetNowPlayingRequest, artist), OC_REQUIRED, &oc_string},
+    {"album", offsetof(OHAbility_SetNowPlayingRequest, album), OC_REQUIRED, &oc_string},
+    {"artwork", offsetof(OHAbility_SetNowPlayingRequest, artwork),
+     offsetof(OHAbility_SetNowPlayingRequest, has_artwork), &oc_bytes},
+    {"state", offsetof(OHAbility_SetNowPlayingRequest, state), OC_REQUIRED, &oc_string},
+    {"durationMs", offsetof(OHAbility_SetNowPlayingRequest, duration_ms), OC_REQUIRED, &oc_i64},
+    {"positionMs", offsetof(OHAbility_SetNowPlayingRequest, position_ms), OC_REQUIRED, &oc_i64},
+    {"rate", offsetof(OHAbility_SetNowPlayingRequest, rate), OC_REQUIRED, &oc_f64},
+    {"commands", offsetof(OHAbility_SetNowPlayingRequest, commands), OC_REQUIRED, &oc_u32},
+};
+static const OC_Type oc_SetNowPlayingRequest = {OC_OBJECT, sizeof(OHAbility_SetNowPlayingRequest),
+                                                fields_SetNowPlayingRequest, 10, NULL};
+OHAbility_SetNowPlayingRequest *
+OHAbility_SetNowPlayingRequest_Clone(const OHAbility_SetNowPlayingRequest *value) {
+    return oc_clone(&oc_SetNowPlayingRequest, value);
+}
+void OHAbility_SetNowPlayingRequest_Clear(OHAbility_SetNowPlayingRequest *value) {
+    oc_clear(&oc_SetNowPlayingRequest, value);
+}
+void OHAbility_SetNowPlayingRequest_Destroy(OHAbility_SetNowPlayingRequest *value) {
+    oc_destroy(&oc_SetNowPlayingRequest, value);
+}
+static const OC_Field fields_SetNowPlayingResponse[] = {
+    {"accepted", offsetof(OHAbility_SetNowPlayingResponse, accepted), OC_REQUIRED, &oc_bool},
+};
+static const OC_Type oc_SetNowPlayingResponse = {OC_OBJECT, sizeof(OHAbility_SetNowPlayingResponse),
+                                                 fields_SetNowPlayingResponse, 1, NULL};
+OHAbility_SetNowPlayingResponse *
+OHAbility_SetNowPlayingResponse_Clone(const OHAbility_SetNowPlayingResponse *value) {
+    return oc_clone(&oc_SetNowPlayingResponse, value);
+}
+void OHAbility_SetNowPlayingResponse_Clear(OHAbility_SetNowPlayingResponse *value) {
+    oc_clear(&oc_SetNowPlayingResponse, value);
+}
+void OHAbility_SetNowPlayingResponse_Destroy(OHAbility_SetNowPlayingResponse *value) {
+    oc_destroy(&oc_SetNowPlayingResponse, value);
+}
 static const OC_Field fields_SystemStateChangedEvent[] = {
     {"kind", offsetof(OHAbility_SystemStateChangedEvent, kind), OC_REQUIRED, &oc_string},
     {"thermalLevel", offsetof(OHAbility_SystemStateChangedEvent, thermal_level),
@@ -345,6 +568,46 @@ static void completed_GetDisplaysResponse(int status, const void *value, const c
     free(ctx);
 }
 typedef struct {
+    OHAbility_GetLocaleRegionResponse_Completion fn;
+    void *data;
+} Completion_GetLocaleRegionResponse;
+static void completed_GetLocaleRegionResponse(int status, const void *value, const char *error,
+                                              void *data) {
+    Completion_GetLocaleRegionResponse *ctx = data;
+    ctx->fn(status, value, error, ctx->data);
+    free(ctx);
+}
+typedef struct {
+    OHAbility_GetNetworkStatusResponse_Completion fn;
+    void *data;
+} Completion_GetNetworkStatusResponse;
+static void completed_GetNetworkStatusResponse(int status, const void *value, const char *error,
+                                               void *data) {
+    Completion_GetNetworkStatusResponse *ctx = data;
+    ctx->fn(status, value, error, ctx->data);
+    free(ctx);
+}
+typedef struct {
+    OHAbility_GetPackageInfoResponse_Completion fn;
+    void *data;
+} Completion_GetPackageInfoResponse;
+static void completed_GetPackageInfoResponse(int status, const void *value, const char *error,
+                                             void *data) {
+    Completion_GetPackageInfoResponse *ctx = data;
+    ctx->fn(status, value, error, ctx->data);
+    free(ctx);
+}
+typedef struct {
+    OHAbility_GetPowerStatusResponse_Completion fn;
+    void *data;
+} Completion_GetPowerStatusResponse;
+static void completed_GetPowerStatusResponse(int status, const void *value, const char *error,
+                                             void *data) {
+    Completion_GetPowerStatusResponse *ctx = data;
+    ctx->fn(status, value, error, ctx->data);
+    free(ctx);
+}
+typedef struct {
     OHAbility_GetThermalLevelResponse_Completion fn;
     void *data;
 } Completion_GetThermalLevelResponse;
@@ -393,6 +656,54 @@ static void completed_ResolveProxyResponse(int status, const void *value, const 
     Completion_ResolveProxyResponse *ctx = data;
     ctx->fn(status, value, error, ctx->data);
     free(ctx);
+}
+typedef struct {
+    OHAbility_SetAppPreferredLanguageResponse_Completion fn;
+    void *data;
+} Completion_SetAppPreferredLanguageResponse;
+static void completed_SetAppPreferredLanguageResponse(int status, const void *value,
+                                                      const char *error, void *data) {
+    Completion_SetAppPreferredLanguageResponse *ctx = data;
+    ctx->fn(status, value, error, ctx->data);
+    free(ctx);
+}
+typedef struct {
+    OHAbility_SetNowPlayingResponse_Completion fn;
+    void *data;
+} Completion_SetNowPlayingResponse;
+static void completed_SetNowPlayingResponse(int status, const void *value, const char *error,
+                                            void *data) {
+    Completion_SetNowPlayingResponse *ctx = data;
+    ctx->fn(status, value, error, ctx->data);
+    free(ctx);
+}
+static const OHAbility_BridgeMethod method_CancelSuspendDelay = {
+    "ohos.system-state", "cancel-suspend-delay", "ohos.system-state.ReleaseSleepRequest",
+    "ohos.system-state.ReleaseSleepResponse"};
+int OHAbility_SystemState_CancelSuspendDelay(const OHAbility_ReleaseSleepRequest *request,
+                                             const OHAbility_CallOptions *options,
+                                             OHAbility_ReleaseSleepResponse_Completion completion,
+                                             void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_ReleaseSleepResponse *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_CancelSuspendDelay, &oc_ReleaseSleepRequest, &oc_ReleaseSleepResponse,
+                 request, options, completed_ReleaseSleepResponse, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_SystemState_CancelSuspendDelayPromise(napi_env env,
+                                                const OHAbility_ReleaseSleepRequest *request,
+                                                const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_CancelSuspendDelay, &oc_ReleaseSleepRequest, request, options,
+                      0);
 }
 static const OHAbility_BridgeMethod method_GetAvailableArea = {
     "ohos.system-state", "get-available-area", "ohos.system-state.GetAvailableAreaRequest",
@@ -474,6 +785,116 @@ napi_value OHAbility_SystemState_GetDisplaysPromise(napi_env env,
                                                     const OHAbility_GetDisplaysRequest *request,
                                                     const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_GetDisplays, &oc_GetDisplaysRequest, request, options, 0);
+}
+static const OHAbility_BridgeMethod method_GetLocaleRegion = {
+    "ohos.system-state", "get-locale-region", "ohos.system-state.GetLocaleRegionRequest",
+    "ohos.system-state.GetLocaleRegionResponse"};
+int OHAbility_SystemState_GetLocaleRegion(const OHAbility_GetLocaleRegionRequest *request,
+                                          const OHAbility_CallOptions *options,
+                                          OHAbility_GetLocaleRegionResponse_Completion completion,
+                                          void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_GetLocaleRegionResponse *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_GetLocaleRegion, &oc_GetLocaleRegionRequest, &oc_GetLocaleRegionResponse,
+                 request, options, completed_GetLocaleRegionResponse, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_SystemState_GetLocaleRegionPromise(napi_env env,
+                                             const OHAbility_GetLocaleRegionRequest *request,
+                                             const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_GetLocaleRegion, &oc_GetLocaleRegionRequest, request, options,
+                      0);
+}
+static const OHAbility_BridgeMethod method_GetNetworkStatus = {
+    "ohos.system-state", "get-network-status", "ohos.system-state.GetNetworkStatusRequest",
+    "ohos.system-state.GetNetworkStatusResponse"};
+int OHAbility_SystemState_GetNetworkStatus(const OHAbility_GetNetworkStatusRequest *request,
+                                           const OHAbility_CallOptions *options,
+                                           OHAbility_GetNetworkStatusResponse_Completion completion,
+                                           void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_GetNetworkStatusResponse *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_GetNetworkStatus, &oc_GetNetworkStatusRequest,
+                          &oc_GetNetworkStatusResponse, request, options,
+                          completed_GetNetworkStatusResponse, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_SystemState_GetNetworkStatusPromise(napi_env env,
+                                              const OHAbility_GetNetworkStatusRequest *request,
+                                              const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_GetNetworkStatus, &oc_GetNetworkStatusRequest, request, options,
+                      0);
+}
+static const OHAbility_BridgeMethod method_GetPackageInfo = {
+    "ohos.system-state", "get-package-info", "ohos.system-state.GetPackageInfoRequest",
+    "ohos.system-state.GetPackageInfoResponse"};
+int OHAbility_SystemState_GetPackageInfo(const OHAbility_GetPackageInfoRequest *request,
+                                         const OHAbility_CallOptions *options,
+                                         OHAbility_GetPackageInfoResponse_Completion completion,
+                                         void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_GetPackageInfoResponse *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_GetPackageInfo, &oc_GetPackageInfoRequest, &oc_GetPackageInfoResponse,
+                 request, options, completed_GetPackageInfoResponse, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_SystemState_GetPackageInfoPromise(napi_env env,
+                                            const OHAbility_GetPackageInfoRequest *request,
+                                            const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_GetPackageInfo, &oc_GetPackageInfoRequest, request, options, 0);
+}
+static const OHAbility_BridgeMethod method_GetPowerStatus = {
+    "ohos.system-state", "get-power-status", "ohos.system-state.GetPowerStatusRequest",
+    "ohos.system-state.GetPowerStatusResponse"};
+int OHAbility_SystemState_GetPowerStatus(const OHAbility_GetPowerStatusRequest *request,
+                                         const OHAbility_CallOptions *options,
+                                         OHAbility_GetPowerStatusResponse_Completion completion,
+                                         void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_GetPowerStatusResponse *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_GetPowerStatus, &oc_GetPowerStatusRequest, &oc_GetPowerStatusResponse,
+                 request, options, completed_GetPowerStatusResponse, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_SystemState_GetPowerStatusPromise(napi_env env,
+                                            const OHAbility_GetPowerStatusRequest *request,
+                                            const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_GetPowerStatus, &oc_GetPowerStatusRequest, request, options, 0);
 }
 static const OHAbility_BridgeMethod method_GetThermalLevel = {
     "ohos.system-state", "get-thermal-level", "ohos.system-state.GetThermalLevelRequest",
@@ -580,6 +1001,34 @@ napi_value OHAbility_SystemState_ReleaseSleepPromise(napi_env env,
                                                      const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_ReleaseSleep, &oc_ReleaseSleepRequest, request, options, 0);
 }
+static const OHAbility_BridgeMethod method_RequestSuspendDelay = {
+    "ohos.system-state", "request-suspend-delay", "ohos.system-state.PreventSleepRequest",
+    "ohos.system-state.PreventSleepResponse"};
+int OHAbility_SystemState_RequestSuspendDelay(const OHAbility_PreventSleepRequest *request,
+                                              const OHAbility_CallOptions *options,
+                                              OHAbility_PreventSleepResponse_Completion completion,
+                                              void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_PreventSleepResponse *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_RequestSuspendDelay, &oc_PreventSleepRequest, &oc_PreventSleepResponse,
+                 request, options, completed_PreventSleepResponse, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value
+OHAbility_SystemState_RequestSuspendDelayPromise(napi_env env,
+                                                 const OHAbility_PreventSleepRequest *request,
+                                                 const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_RequestSuspendDelay, &oc_PreventSleepRequest, request, options,
+                      0);
+}
 static const OHAbility_BridgeMethod method_ResolveProxy = {
     "ohos.system-state", "resolve-proxy", "ohos.system-state.ResolveProxyRequest",
     "ohos.system-state.ResolveProxyResponse"};
@@ -605,7 +1054,63 @@ napi_value OHAbility_SystemState_ResolveProxyPromise(napi_env env,
                                                      const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_ResolveProxy, &oc_ResolveProxyRequest, request, options, 0);
 }
+static const OHAbility_BridgeMethod method_SetAppPreferredLanguage = {
+    "ohos.system-state", "set-app-preferred-language",
+    "ohos.system-state.SetAppPreferredLanguageRequest",
+    "ohos.system-state.SetAppPreferredLanguageResponse"};
+int OHAbility_SystemState_SetAppPreferredLanguage(
+    const OHAbility_SetAppPreferredLanguageRequest *request, const OHAbility_CallOptions *options,
+    OHAbility_SetAppPreferredLanguageResponse_Completion completion, void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_SetAppPreferredLanguageResponse *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status = oc_async(&method_SetAppPreferredLanguage, &oc_SetAppPreferredLanguageRequest,
+                          &oc_SetAppPreferredLanguageResponse, request, options,
+                          completed_SetAppPreferredLanguageResponse, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_SystemState_SetAppPreferredLanguagePromise(
+    napi_env env, const OHAbility_SetAppPreferredLanguageRequest *request,
+    const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_SetAppPreferredLanguage, &oc_SetAppPreferredLanguageRequest,
+                      request, options, 0);
+}
+static const OHAbility_BridgeMethod method_SetNowPlaying = {
+    "ohos.system-state", "set-now-playing", "ohos.system-state.SetNowPlayingRequest",
+    "ohos.system-state.SetNowPlayingResponse"};
+int OHAbility_SystemState_SetNowPlaying(const OHAbility_SetNowPlayingRequest *request,
+                                        const OHAbility_CallOptions *options,
+                                        OHAbility_SetNowPlayingResponse_Completion completion,
+                                        void *userdata) {
+    if (!completion)
+        return OH_ABILITY_ERROR_INVALID_ARG;
+    Completion_SetNowPlayingResponse *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return OH_ABILITY_ERROR_BRIDGE;
+    ctx->fn = completion;
+    ctx->data = userdata;
+    int status =
+        oc_async(&method_SetNowPlaying, &oc_SetNowPlayingRequest, &oc_SetNowPlayingResponse,
+                 request, options, completed_SetNowPlayingResponse, ctx, 0);
+    if (status)
+        free(ctx);
+    return status;
+}
+napi_value OHAbility_SystemState_SetNowPlayingPromise(napi_env env,
+                                                      const OHAbility_SetNowPlayingRequest *request,
+                                                      const OHAbility_CallOptions *options) {
+    return oc_promise(env, &method_SetNowPlaying, &oc_SetNowPlayingRequest, request, options, 0);
+}
 static int reply_StateChanged(const bool *response, void *context) {
+    return oc_reply(response, context);
+}
+static int reply_MediaCommand(const bool *response, void *context) {
     return oc_reply(response, context);
 }
 static OHAbility_SystemState_Handlers handlers;
@@ -629,6 +1134,28 @@ static int on_event(napi_env env, const char *event, const char *request_type, n
             oc_reply(&response, &reply);
         }
         oc_clear(&oc_SystemStateChangedEvent, &request);
+        if (!reply.replied)
+            return OH_ABILITY_ERROR_BRIDGE;
+        *out = reply.value;
+        return reply.status;
+    }
+    if (!strcmp(event, "media-command")) {
+        if (!oc_named(request_type, response_type, "ohos.system-state.MediaCommandEvent",
+                      "std.bool"))
+            return OH_ABILITY_ERROR_INVALID_ARG;
+        OHAbility_MediaCommandEvent request = {0};
+        int status = oc_decode(env, &oc_MediaCommandEvent, value, &request);
+        if (status)
+            return status;
+        OC_Reply reply = {.env = env, .type = &oc_bool, .status = OH_ABILITY_ERROR_BRIDGE};
+        bool dispatch = true;
+        if (dispatch && handlers.on_media_command)
+            handlers.on_media_command(&request, reply_MediaCommand, &reply, handler_data);
+        else {
+            bool response = true;
+            oc_reply(&response, &reply);
+        }
+        oc_clear(&oc_MediaCommandEvent, &request);
         if (!reply.replied)
             return OH_ABILITY_ERROR_BRIDGE;
         *out = reply.value;

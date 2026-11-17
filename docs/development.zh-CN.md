@@ -162,6 +162,11 @@ context。worker-sync builder 不能带 destructor；已开始执行时，返回
 `readContinueSnapshot`。演进宿主 ABI 时保留 owner 身份校验、module 符号隐藏、先桥接后渲染，
 以及 detach 前清理资源的顺序。
 
+`OHAbility_FocusSurface(window_id)` 在 UI 线程把键盘焦点交回当前原生 surface；
+worker 使用 `OHAbility_WithMainThread()` 调度。ID 0 表示主 surface。执行时才查找
+当前挂载节点，不保留节点，也不抬升窗口。接口保留 ArkUI 焦点错误，拒绝已卸载
+surface 和错误线程调用；公开 API 15 焦点入口不可用时明确返回 unsupported。
+
 ## 验证与贡献
 
 ```bash

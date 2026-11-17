@@ -166,6 +166,14 @@ char *OHAbility_CopyContinueSnapshot(void);
 ArkUI_NodeHandle OHAbility_GetMountedNode(void);
 ArkUI_NodeHandle OHAbility_GetMountedNodeFor(uint32_t window_id);
 
+/** Transfers keyboard focus to this module's currently mounted native surface.
+ * UI thread only; use WithMainThread from a worker. Window ID 0 selects the
+ * main surface. A detached main surface returns NOT_READY; an absent sub-window
+ * returns NOT_FOUND. Requires the public API-15 ArkUI focus operation and
+ * returns UNSUPPORTED if unavailable. Positive ArkUI errors are preserved.
+ * No node or N-API value is retained, and no window is raised or created. */
+int OHAbility_FocusSurface(uint32_t window_id);
+
 typedef struct OHAbility_SubWindowOptions {
     const char *name;
     const char *native_module_name;

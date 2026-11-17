@@ -224,6 +224,13 @@ coordinates are window-relative pixels. Enter/drop attempt UDMF extraction; an
 unavailable payload is represented by empty strings. A drop succeeds when its
 event can be queued; applications should configure the operation before delivery.
 
+`OHAbility_FocusSurface(window_id)` transfers keyboard focus to the current
+native surface on the UI thread; workers can schedule it with
+`OHAbility_WithMainThread()`. ID 0 selects the main surface. The operation looks
+up the mount when executed, retains no node, and does not raise a window. It
+preserves ArkUI focus errors, rejects detached surfaces and wrong-thread calls,
+and reports unsupported when the public API-15 focus entry point is unavailable.
+
 `OHAbility_UpdateAccessibilityTree()` atomically replaces an owned snapshot from
 any thread, even before mount. Supply a single root with parent `-1`, consistent
 child edges, unique nonnegative IDs, screen-pixel bounds and at most 4096 nodes.

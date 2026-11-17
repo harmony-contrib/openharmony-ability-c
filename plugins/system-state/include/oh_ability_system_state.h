@@ -13,8 +13,17 @@ typedef struct OHAbility_GetBundleCodeDirRequest OHAbility_GetBundleCodeDirReque
 typedef struct OHAbility_GetBundleCodeDirResponse OHAbility_GetBundleCodeDirResponse;
 typedef struct OHAbility_GetDisplaysRequest OHAbility_GetDisplaysRequest;
 typedef struct OHAbility_GetDisplaysResponse OHAbility_GetDisplaysResponse;
+typedef struct OHAbility_GetLocaleRegionRequest OHAbility_GetLocaleRegionRequest;
+typedef struct OHAbility_GetLocaleRegionResponse OHAbility_GetLocaleRegionResponse;
+typedef struct OHAbility_GetNetworkStatusRequest OHAbility_GetNetworkStatusRequest;
+typedef struct OHAbility_GetNetworkStatusResponse OHAbility_GetNetworkStatusResponse;
+typedef struct OHAbility_GetPackageInfoRequest OHAbility_GetPackageInfoRequest;
+typedef struct OHAbility_GetPackageInfoResponse OHAbility_GetPackageInfoResponse;
+typedef struct OHAbility_GetPowerStatusRequest OHAbility_GetPowerStatusRequest;
+typedef struct OHAbility_GetPowerStatusResponse OHAbility_GetPowerStatusResponse;
 typedef struct OHAbility_GetThermalLevelRequest OHAbility_GetThermalLevelRequest;
 typedef struct OHAbility_GetThermalLevelResponse OHAbility_GetThermalLevelResponse;
+typedef struct OHAbility_MediaCommandEvent OHAbility_MediaCommandEvent;
 typedef struct OHAbility_PreferredLanguagesRequest OHAbility_PreferredLanguagesRequest;
 typedef struct OHAbility_PreferredLanguagesResponse OHAbility_PreferredLanguagesResponse;
 typedef struct OHAbility_PreventSleepRequest OHAbility_PreventSleepRequest;
@@ -23,6 +32,10 @@ typedef struct OHAbility_ReleaseSleepRequest OHAbility_ReleaseSleepRequest;
 typedef struct OHAbility_ReleaseSleepResponse OHAbility_ReleaseSleepResponse;
 typedef struct OHAbility_ResolveProxyRequest OHAbility_ResolveProxyRequest;
 typedef struct OHAbility_ResolveProxyResponse OHAbility_ResolveProxyResponse;
+typedef struct OHAbility_SetAppPreferredLanguageRequest OHAbility_SetAppPreferredLanguageRequest;
+typedef struct OHAbility_SetAppPreferredLanguageResponse OHAbility_SetAppPreferredLanguageResponse;
+typedef struct OHAbility_SetNowPlayingRequest OHAbility_SetNowPlayingRequest;
+typedef struct OHAbility_SetNowPlayingResponse OHAbility_SetNowPlayingResponse;
 typedef struct OHAbility_SystemStateChangedEvent OHAbility_SystemStateChangedEvent;
 typedef struct {
     const OHAbility_DisplaySnapshot *data;
@@ -49,11 +62,46 @@ struct OHAbility_GetDisplaysRequest {
 struct OHAbility_GetDisplaysResponse {
     OHAbility_DisplaySnapshotList displays;
 };
+struct OHAbility_GetLocaleRegionRequest {
+    uint8_t reserved; /* Empty named object: initialize to zero. */
+};
+struct OHAbility_GetLocaleRegionResponse {
+    const char *locale;
+    int32_t first_weekday;
+    int32_t hour_cycle;
+    const char *app_preferred_language;
+};
+struct OHAbility_GetNetworkStatusRequest {
+    uint8_t reserved; /* Empty named object: initialize to zero. */
+};
+struct OHAbility_GetNetworkStatusResponse {
+    bool online;
+    bool metered;
+};
+struct OHAbility_GetPackageInfoRequest {
+    uint8_t reserved; /* Empty named object: initialize to zero. */
+};
+struct OHAbility_GetPackageInfoResponse {
+    const char *identifier;
+    const char *name;
+    const char *version;
+};
+struct OHAbility_GetPowerStatusRequest {
+    uint8_t reserved; /* Empty named object: initialize to zero. */
+};
+struct OHAbility_GetPowerStatusResponse {
+    bool on_battery;
+    bool has_battery;
+};
 struct OHAbility_GetThermalLevelRequest {
     uint8_t reserved; /* Empty named object: initialize to zero. */
 };
 struct OHAbility_GetThermalLevelResponse {
     int32_t level;
+};
+struct OHAbility_MediaCommandEvent {
+    const char *command;
+    int64_t position_ms;
 };
 struct OHAbility_PreferredLanguagesRequest {
     uint8_t reserved; /* Empty named object: initialize to zero. */
@@ -78,6 +126,28 @@ struct OHAbility_ResolveProxyRequest {
 };
 struct OHAbility_ResolveProxyResponse {
     const char *directives;
+};
+struct OHAbility_SetAppPreferredLanguageRequest {
+    const char *tag;
+};
+struct OHAbility_SetAppPreferredLanguageResponse {
+    bool kept;
+};
+struct OHAbility_SetNowPlayingRequest {
+    bool active;
+    const char *title;
+    const char *artist;
+    const char *album;
+    bool has_artwork;
+    OHAbility_ByteList artwork;
+    const char *state;
+    int64_t duration_ms;
+    int64_t position_ms;
+    double rate;
+    uint32_t commands;
+};
+struct OHAbility_SetNowPlayingResponse {
+    bool accepted;
 };
 struct OHAbility_DisplaySnapshot {
     int64_t id;
@@ -132,6 +202,38 @@ OHAbility_GetDisplaysResponse *
 OHAbility_GetDisplaysResponse_Clone(const OHAbility_GetDisplaysResponse *value);
 void OHAbility_GetDisplaysResponse_Clear(OHAbility_GetDisplaysResponse *value);
 void OHAbility_GetDisplaysResponse_Destroy(OHAbility_GetDisplaysResponse *value);
+OHAbility_GetLocaleRegionRequest *
+OHAbility_GetLocaleRegionRequest_Clone(const OHAbility_GetLocaleRegionRequest *value);
+void OHAbility_GetLocaleRegionRequest_Clear(OHAbility_GetLocaleRegionRequest *value);
+void OHAbility_GetLocaleRegionRequest_Destroy(OHAbility_GetLocaleRegionRequest *value);
+OHAbility_GetLocaleRegionResponse *
+OHAbility_GetLocaleRegionResponse_Clone(const OHAbility_GetLocaleRegionResponse *value);
+void OHAbility_GetLocaleRegionResponse_Clear(OHAbility_GetLocaleRegionResponse *value);
+void OHAbility_GetLocaleRegionResponse_Destroy(OHAbility_GetLocaleRegionResponse *value);
+OHAbility_GetNetworkStatusRequest *
+OHAbility_GetNetworkStatusRequest_Clone(const OHAbility_GetNetworkStatusRequest *value);
+void OHAbility_GetNetworkStatusRequest_Clear(OHAbility_GetNetworkStatusRequest *value);
+void OHAbility_GetNetworkStatusRequest_Destroy(OHAbility_GetNetworkStatusRequest *value);
+OHAbility_GetNetworkStatusResponse *
+OHAbility_GetNetworkStatusResponse_Clone(const OHAbility_GetNetworkStatusResponse *value);
+void OHAbility_GetNetworkStatusResponse_Clear(OHAbility_GetNetworkStatusResponse *value);
+void OHAbility_GetNetworkStatusResponse_Destroy(OHAbility_GetNetworkStatusResponse *value);
+OHAbility_GetPackageInfoRequest *
+OHAbility_GetPackageInfoRequest_Clone(const OHAbility_GetPackageInfoRequest *value);
+void OHAbility_GetPackageInfoRequest_Clear(OHAbility_GetPackageInfoRequest *value);
+void OHAbility_GetPackageInfoRequest_Destroy(OHAbility_GetPackageInfoRequest *value);
+OHAbility_GetPackageInfoResponse *
+OHAbility_GetPackageInfoResponse_Clone(const OHAbility_GetPackageInfoResponse *value);
+void OHAbility_GetPackageInfoResponse_Clear(OHAbility_GetPackageInfoResponse *value);
+void OHAbility_GetPackageInfoResponse_Destroy(OHAbility_GetPackageInfoResponse *value);
+OHAbility_GetPowerStatusRequest *
+OHAbility_GetPowerStatusRequest_Clone(const OHAbility_GetPowerStatusRequest *value);
+void OHAbility_GetPowerStatusRequest_Clear(OHAbility_GetPowerStatusRequest *value);
+void OHAbility_GetPowerStatusRequest_Destroy(OHAbility_GetPowerStatusRequest *value);
+OHAbility_GetPowerStatusResponse *
+OHAbility_GetPowerStatusResponse_Clone(const OHAbility_GetPowerStatusResponse *value);
+void OHAbility_GetPowerStatusResponse_Clear(OHAbility_GetPowerStatusResponse *value);
+void OHAbility_GetPowerStatusResponse_Destroy(OHAbility_GetPowerStatusResponse *value);
 OHAbility_GetThermalLevelRequest *
 OHAbility_GetThermalLevelRequest_Clone(const OHAbility_GetThermalLevelRequest *value);
 void OHAbility_GetThermalLevelRequest_Clear(OHAbility_GetThermalLevelRequest *value);
@@ -140,6 +242,10 @@ OHAbility_GetThermalLevelResponse *
 OHAbility_GetThermalLevelResponse_Clone(const OHAbility_GetThermalLevelResponse *value);
 void OHAbility_GetThermalLevelResponse_Clear(OHAbility_GetThermalLevelResponse *value);
 void OHAbility_GetThermalLevelResponse_Destroy(OHAbility_GetThermalLevelResponse *value);
+OHAbility_MediaCommandEvent *
+OHAbility_MediaCommandEvent_Clone(const OHAbility_MediaCommandEvent *value);
+void OHAbility_MediaCommandEvent_Clear(OHAbility_MediaCommandEvent *value);
+void OHAbility_MediaCommandEvent_Destroy(OHAbility_MediaCommandEvent *value);
 OHAbility_PreferredLanguagesRequest *
 OHAbility_PreferredLanguagesRequest_Clone(const OHAbility_PreferredLanguagesRequest *value);
 void OHAbility_PreferredLanguagesRequest_Clear(OHAbility_PreferredLanguagesRequest *value);
@@ -172,6 +278,26 @@ OHAbility_ResolveProxyResponse *
 OHAbility_ResolveProxyResponse_Clone(const OHAbility_ResolveProxyResponse *value);
 void OHAbility_ResolveProxyResponse_Clear(OHAbility_ResolveProxyResponse *value);
 void OHAbility_ResolveProxyResponse_Destroy(OHAbility_ResolveProxyResponse *value);
+OHAbility_SetAppPreferredLanguageRequest *OHAbility_SetAppPreferredLanguageRequest_Clone(
+    const OHAbility_SetAppPreferredLanguageRequest *value);
+void OHAbility_SetAppPreferredLanguageRequest_Clear(
+    OHAbility_SetAppPreferredLanguageRequest *value);
+void OHAbility_SetAppPreferredLanguageRequest_Destroy(
+    OHAbility_SetAppPreferredLanguageRequest *value);
+OHAbility_SetAppPreferredLanguageResponse *OHAbility_SetAppPreferredLanguageResponse_Clone(
+    const OHAbility_SetAppPreferredLanguageResponse *value);
+void OHAbility_SetAppPreferredLanguageResponse_Clear(
+    OHAbility_SetAppPreferredLanguageResponse *value);
+void OHAbility_SetAppPreferredLanguageResponse_Destroy(
+    OHAbility_SetAppPreferredLanguageResponse *value);
+OHAbility_SetNowPlayingRequest *
+OHAbility_SetNowPlayingRequest_Clone(const OHAbility_SetNowPlayingRequest *value);
+void OHAbility_SetNowPlayingRequest_Clear(OHAbility_SetNowPlayingRequest *value);
+void OHAbility_SetNowPlayingRequest_Destroy(OHAbility_SetNowPlayingRequest *value);
+OHAbility_SetNowPlayingResponse *
+OHAbility_SetNowPlayingResponse_Clone(const OHAbility_SetNowPlayingResponse *value);
+void OHAbility_SetNowPlayingResponse_Clear(OHAbility_SetNowPlayingResponse *value);
+void OHAbility_SetNowPlayingResponse_Destroy(OHAbility_SetNowPlayingResponse *value);
 OHAbility_SystemStateChangedEvent *
 OHAbility_SystemStateChangedEvent_Clone(const OHAbility_SystemStateChangedEvent *value);
 void OHAbility_SystemStateChangedEvent_Clear(OHAbility_SystemStateChangedEvent *value);
@@ -184,6 +310,18 @@ typedef void (*OHAbility_GetBundleCodeDirResponse_Completion)(
     void *userdata);
 typedef void (*OHAbility_GetDisplaysResponse_Completion)(
     int status, const OHAbility_GetDisplaysResponse *response, const char *error, void *userdata);
+typedef void (*OHAbility_GetLocaleRegionResponse_Completion)(
+    int status, const OHAbility_GetLocaleRegionResponse *response, const char *error,
+    void *userdata);
+typedef void (*OHAbility_GetNetworkStatusResponse_Completion)(
+    int status, const OHAbility_GetNetworkStatusResponse *response, const char *error,
+    void *userdata);
+typedef void (*OHAbility_GetPackageInfoResponse_Completion)(
+    int status, const OHAbility_GetPackageInfoResponse *response, const char *error,
+    void *userdata);
+typedef void (*OHAbility_GetPowerStatusResponse_Completion)(
+    int status, const OHAbility_GetPowerStatusResponse *response, const char *error,
+    void *userdata);
 typedef void (*OHAbility_GetThermalLevelResponse_Completion)(
     int status, const OHAbility_GetThermalLevelResponse *response, const char *error,
     void *userdata);
@@ -196,6 +334,19 @@ typedef void (*OHAbility_ReleaseSleepResponse_Completion)(
     int status, const OHAbility_ReleaseSleepResponse *response, const char *error, void *userdata);
 typedef void (*OHAbility_ResolveProxyResponse_Completion)(
     int status, const OHAbility_ResolveProxyResponse *response, const char *error, void *userdata);
+typedef void (*OHAbility_SetAppPreferredLanguageResponse_Completion)(
+    int status, const OHAbility_SetAppPreferredLanguageResponse *response, const char *error,
+    void *userdata);
+typedef void (*OHAbility_SetNowPlayingResponse_Completion)(
+    int status, const OHAbility_SetNowPlayingResponse *response, const char *error, void *userdata);
+int OHAbility_SystemState_CancelSuspendDelay(const OHAbility_ReleaseSleepRequest *request,
+                                             const OHAbility_CallOptions *options,
+                                             OHAbility_ReleaseSleepResponse_Completion completion,
+                                             void *userdata);
+napi_value
+OHAbility_SystemState_CancelSuspendDelayPromise(napi_env env,
+                                                const OHAbility_ReleaseSleepRequest *request,
+                                                const OHAbility_CallOptions *options);
 int OHAbility_SystemState_GetAvailableArea(const OHAbility_GetAvailableAreaRequest *request,
                                            const OHAbility_CallOptions *options,
                                            OHAbility_GetAvailableAreaResponse_Completion completion,
@@ -219,6 +370,38 @@ int OHAbility_SystemState_GetDisplays(const OHAbility_GetDisplaysRequest *reques
 napi_value OHAbility_SystemState_GetDisplaysPromise(napi_env env,
                                                     const OHAbility_GetDisplaysRequest *request,
                                                     const OHAbility_CallOptions *options);
+int OHAbility_SystemState_GetLocaleRegion(const OHAbility_GetLocaleRegionRequest *request,
+                                          const OHAbility_CallOptions *options,
+                                          OHAbility_GetLocaleRegionResponse_Completion completion,
+                                          void *userdata);
+napi_value
+OHAbility_SystemState_GetLocaleRegionPromise(napi_env env,
+                                             const OHAbility_GetLocaleRegionRequest *request,
+                                             const OHAbility_CallOptions *options);
+int OHAbility_SystemState_GetNetworkStatus(const OHAbility_GetNetworkStatusRequest *request,
+                                           const OHAbility_CallOptions *options,
+                                           OHAbility_GetNetworkStatusResponse_Completion completion,
+                                           void *userdata);
+napi_value
+OHAbility_SystemState_GetNetworkStatusPromise(napi_env env,
+                                              const OHAbility_GetNetworkStatusRequest *request,
+                                              const OHAbility_CallOptions *options);
+int OHAbility_SystemState_GetPackageInfo(const OHAbility_GetPackageInfoRequest *request,
+                                         const OHAbility_CallOptions *options,
+                                         OHAbility_GetPackageInfoResponse_Completion completion,
+                                         void *userdata);
+napi_value
+OHAbility_SystemState_GetPackageInfoPromise(napi_env env,
+                                            const OHAbility_GetPackageInfoRequest *request,
+                                            const OHAbility_CallOptions *options);
+int OHAbility_SystemState_GetPowerStatus(const OHAbility_GetPowerStatusRequest *request,
+                                         const OHAbility_CallOptions *options,
+                                         OHAbility_GetPowerStatusResponse_Completion completion,
+                                         void *userdata);
+napi_value
+OHAbility_SystemState_GetPowerStatusPromise(napi_env env,
+                                            const OHAbility_GetPowerStatusRequest *request,
+                                            const OHAbility_CallOptions *options);
 int OHAbility_SystemState_GetThermalLevel(const OHAbility_GetThermalLevelRequest *request,
                                           const OHAbility_CallOptions *options,
                                           OHAbility_GetThermalLevelResponse_Completion completion,
@@ -248,6 +431,14 @@ int OHAbility_SystemState_ReleaseSleep(const OHAbility_ReleaseSleepRequest *requ
 napi_value OHAbility_SystemState_ReleaseSleepPromise(napi_env env,
                                                      const OHAbility_ReleaseSleepRequest *request,
                                                      const OHAbility_CallOptions *options);
+int OHAbility_SystemState_RequestSuspendDelay(const OHAbility_PreventSleepRequest *request,
+                                              const OHAbility_CallOptions *options,
+                                              OHAbility_PreventSleepResponse_Completion completion,
+                                              void *userdata);
+napi_value
+OHAbility_SystemState_RequestSuspendDelayPromise(napi_env env,
+                                                 const OHAbility_PreventSleepRequest *request,
+                                                 const OHAbility_CallOptions *options);
 int OHAbility_SystemState_ResolveProxy(const OHAbility_ResolveProxyRequest *request,
                                        const OHAbility_CallOptions *options,
                                        OHAbility_ResolveProxyResponse_Completion completion,
@@ -255,13 +446,30 @@ int OHAbility_SystemState_ResolveProxy(const OHAbility_ResolveProxyRequest *requ
 napi_value OHAbility_SystemState_ResolveProxyPromise(napi_env env,
                                                      const OHAbility_ResolveProxyRequest *request,
                                                      const OHAbility_CallOptions *options);
+int OHAbility_SystemState_SetAppPreferredLanguage(
+    const OHAbility_SetAppPreferredLanguageRequest *request, const OHAbility_CallOptions *options,
+    OHAbility_SetAppPreferredLanguageResponse_Completion completion, void *userdata);
+napi_value OHAbility_SystemState_SetAppPreferredLanguagePromise(
+    napi_env env, const OHAbility_SetAppPreferredLanguageRequest *request,
+    const OHAbility_CallOptions *options);
+int OHAbility_SystemState_SetNowPlaying(const OHAbility_SetNowPlayingRequest *request,
+                                        const OHAbility_CallOptions *options,
+                                        OHAbility_SetNowPlayingResponse_Completion completion,
+                                        void *userdata);
+napi_value OHAbility_SystemState_SetNowPlayingPromise(napi_env env,
+                                                      const OHAbility_SetNowPlayingRequest *request,
+                                                      const OHAbility_CallOptions *options);
 /* Handlers run synchronously on the N-API main thread. Reply exactly once before returning.
  * Request/reply context are borrowed until return; Clone a request to retain native data.
  * NULL handlers use conservative defaults (downloads/new windows denied, navigation allowed). */
 typedef int (*OHAbility_SystemState_StateChangedReply)(const bool *response, void *reply_context);
+typedef int (*OHAbility_SystemState_MediaCommandReply)(const bool *response, void *reply_context);
 typedef struct OHAbility_SystemState_Handlers {
     void (*on_state_changed)(const OHAbility_SystemStateChangedEvent *request,
                              OHAbility_SystemState_StateChangedReply reply, void *reply_context,
+                             void *userdata);
+    void (*on_media_command)(const OHAbility_MediaCommandEvent *request,
+                             OHAbility_SystemState_MediaCommandReply reply, void *reply_context,
                              void *userdata);
     void (*on_lifecycle)(const OHAbility_LifecycleEvent *event, void *userdata);
 } OHAbility_SystemState_Handlers;
