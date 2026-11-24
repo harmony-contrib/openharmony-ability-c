@@ -128,6 +128,7 @@ void OHAbility_NativeWebviewEvent_Destroy(OHAbility_NativeWebviewEvent *value) {
 }
 static const OC_Field fields_NativeWebviewKeyEvent[] = {
     {"id", offsetof(OHAbility_NativeWebviewKeyEvent, id), OC_REQUIRED, &oc_string},
+    {"nativeTag", offsetof(OHAbility_NativeWebviewKeyEvent, native_tag), OC_REQUIRED, &oc_string},
     {"targetId", offsetof(OHAbility_NativeWebviewKeyEvent, target_id), OC_REQUIRED, &oc_u32},
     {"kind", offsetof(OHAbility_NativeWebviewKeyEvent, kind), OC_REQUIRED, &oc_string},
     {"key", offsetof(OHAbility_NativeWebviewKeyEvent, key), OC_REQUIRED, &oc_string},
@@ -140,7 +141,7 @@ static const OC_Field fields_NativeWebviewKeyEvent[] = {
     {"repeat", offsetof(OHAbility_NativeWebviewKeyEvent, repeat), OC_REQUIRED, &oc_bool},
 };
 static const OC_Type oc_NativeWebviewKeyEvent = {OC_OBJECT, sizeof(OHAbility_NativeWebviewKeyEvent),
-                                                 fields_NativeWebviewKeyEvent, 11, NULL};
+                                                 fields_NativeWebviewKeyEvent, 12, NULL};
 OHAbility_NativeWebviewKeyEvent *
 OHAbility_NativeWebviewKeyEvent_Clone(const OHAbility_NativeWebviewKeyEvent *value) {
     return oc_clone(&oc_NativeWebviewKeyEvent, value);
@@ -159,9 +160,11 @@ static const OC_Field fields_NativeWebviewSettings[] = {
      offsetof(OHAbility_NativeWebviewSettings, has_injected_javascript), &oc_string},
     {"htmlBaseUrl", offsetof(OHAbility_NativeWebviewSettings, html_base_url),
      offsetof(OHAbility_NativeWebviewSettings, has_html_base_url), &oc_string},
+    {"forwardKeyEvents", offsetof(OHAbility_NativeWebviewSettings, forward_key_events),
+     offsetof(OHAbility_NativeWebviewSettings, has_forward_key_events), &oc_bool},
 };
 static const OC_Type oc_NativeWebviewSettings = {OC_OBJECT, sizeof(OHAbility_NativeWebviewSettings),
-                                                 fields_NativeWebviewSettings, 4, NULL};
+                                                 fields_NativeWebviewSettings, 5, NULL};
 OHAbility_NativeWebviewSettings *
 OHAbility_NativeWebviewSettings_Clone(const OHAbility_NativeWebviewSettings *value) {
     return oc_clone(&oc_NativeWebviewSettings, value);
@@ -441,11 +444,13 @@ static const OC_Field fields_WebviewCreateRequest[] = {
      offsetof(OHAbility_WebviewCreateRequest, has_https_intercept_protocol_list), &oc_strings},
     {"incognito", offsetof(OHAbility_WebviewCreateRequest, incognito),
      offsetof(OHAbility_WebviewCreateRequest, has_incognito), &oc_bool},
+    {"nativeKeyboard", offsetof(OHAbility_WebviewCreateRequest, native_keyboard),
+     offsetof(OHAbility_WebviewCreateRequest, has_native_keyboard), &oc_bool},
     {"eventOptions", offsetof(OHAbility_WebviewCreateRequest, event_options), OC_REQUIRED,
      &oc_WebviewCallbackOptions},
 };
 static const OC_Type oc_WebviewCreateRequest = {OC_OBJECT, sizeof(OHAbility_WebviewCreateRequest),
-                                                fields_WebviewCreateRequest, 20, NULL};
+                                                fields_WebviewCreateRequest, 21, NULL};
 OHAbility_WebviewCreateRequest *
 OHAbility_WebviewCreateRequest_Clone(const OHAbility_WebviewCreateRequest *value) {
     return oc_clone(&oc_WebviewCreateRequest, value);
@@ -1243,9 +1248,11 @@ void OHAbility_WebviewSchemeDeclaration_Destroy(OHAbility_WebviewSchemeDeclarati
 static const OC_Field fields_WebviewScriptRequest[] = {
     {"id", offsetof(OHAbility_WebviewScriptRequest, id), OC_REQUIRED, &oc_string},
     {"script", offsetof(OHAbility_WebviewScriptRequest, script), OC_REQUIRED, &oc_string},
+    {"timeoutMs", offsetof(OHAbility_WebviewScriptRequest, timeout_ms),
+     offsetof(OHAbility_WebviewScriptRequest, has_timeout_ms), &oc_u32},
 };
 static const OC_Type oc_WebviewScriptRequest = {OC_OBJECT, sizeof(OHAbility_WebviewScriptRequest),
-                                                fields_WebviewScriptRequest, 2, NULL};
+                                                fields_WebviewScriptRequest, 3, NULL};
 OHAbility_WebviewScriptRequest *
 OHAbility_WebviewScriptRequest_Clone(const OHAbility_WebviewScriptRequest *value) {
     return oc_clone(&oc_WebviewScriptRequest, value);
@@ -1863,33 +1870,6 @@ napi_value OHAbility_Webview_CreatePdfPromise(napi_env env,
                                               const OHAbility_WebviewPrintRequest *request,
                                               const OHAbility_CallOptions *options) {
     return oc_promise(env, &method_CreatePdf, &oc_WebviewPrintRequest, request, options, 0);
-}
-static const OHAbility_BridgeMethod method_CreateWithNativeKeyboard = {
-    "ohos.webview", "create-with-native-keyboard", "ohos.webview.CreateRequest",
-    "ohos.webview.CreateResponse"};
-int OHAbility_Webview_CreateWithNativeKeyboard(
-    const OHAbility_WebviewCreateRequest *request, const OHAbility_CallOptions *options,
-    OHAbility_WebviewCreateResponse_Completion completion, void *userdata) {
-    if (!completion)
-        return OH_ABILITY_ERROR_INVALID_ARG;
-    Completion_WebviewCreateResponse *ctx = malloc(sizeof(*ctx));
-    if (!ctx)
-        return OH_ABILITY_ERROR_BRIDGE;
-    ctx->fn = completion;
-    ctx->data = userdata;
-    int status = oc_async(&method_CreateWithNativeKeyboard, &oc_WebviewCreateRequest,
-                          &oc_WebviewCreateResponse, request, options,
-                          completed_WebviewCreateResponse, ctx, 0);
-    if (status)
-        free(ctx);
-    return status;
-}
-napi_value
-OHAbility_Webview_CreateWithNativeKeyboardPromise(napi_env env,
-                                                  const OHAbility_WebviewCreateRequest *request,
-                                                  const OHAbility_CallOptions *options) {
-    return oc_promise(env, &method_CreateWithNativeKeyboard, &oc_WebviewCreateRequest, request,
-                      options, 0);
 }
 static const OHAbility_BridgeMethod method_DefaultClearCookies = {
     "ohos.webview", "default-clear-cookies", "ohos.webview.DefaultStoreRequest",

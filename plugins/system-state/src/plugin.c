@@ -4,6 +4,8 @@
 #include <stdlib.h>
 #include <string.h>
 static const OC_Type oc_AvailableArea;
+static const OC_Type oc_CancelSuspendDelayRequest;
+static const OC_Type oc_CancelSuspendDelayResponse;
 static const OC_Type oc_DisplaySnapshot;
 static const OC_Type oc_GetAvailableAreaRequest;
 static const OC_Type oc_GetAvailableAreaResponse;
@@ -34,6 +36,8 @@ static const OC_Type oc_SetAppPreferredLanguageRequest;
 static const OC_Type oc_SetAppPreferredLanguageResponse;
 static const OC_Type oc_SetNowPlayingRequest;
 static const OC_Type oc_SetNowPlayingResponse;
+static const OC_Type oc_SuspendDelayRequest;
+static const OC_Type oc_SuspendDelayResponse;
 static const OC_Type oc_SystemStateChangedEvent;
 static const OC_Type oc_list_VecDisplaySnapshot = {OC_LIST, sizeof(OHAbility_DisplaySnapshotList),
                                                    NULL, 0, &oc_DisplaySnapshot};
@@ -53,6 +57,38 @@ void OHAbility_AvailableArea_Clear(OHAbility_AvailableArea *value) {
 }
 void OHAbility_AvailableArea_Destroy(OHAbility_AvailableArea *value) {
     oc_destroy(&oc_AvailableArea, value);
+}
+static const OC_Field fields_CancelSuspendDelayRequest[] = {
+    {"id", offsetof(OHAbility_CancelSuspendDelayRequest, id), OC_REQUIRED, &oc_string},
+};
+static const OC_Type oc_CancelSuspendDelayRequest = {OC_OBJECT,
+                                                     sizeof(OHAbility_CancelSuspendDelayRequest),
+                                                     fields_CancelSuspendDelayRequest, 1, NULL};
+OHAbility_CancelSuspendDelayRequest *
+OHAbility_CancelSuspendDelayRequest_Clone(const OHAbility_CancelSuspendDelayRequest *value) {
+    return oc_clone(&oc_CancelSuspendDelayRequest, value);
+}
+void OHAbility_CancelSuspendDelayRequest_Clear(OHAbility_CancelSuspendDelayRequest *value) {
+    oc_clear(&oc_CancelSuspendDelayRequest, value);
+}
+void OHAbility_CancelSuspendDelayRequest_Destroy(OHAbility_CancelSuspendDelayRequest *value) {
+    oc_destroy(&oc_CancelSuspendDelayRequest, value);
+}
+static const OC_Field fields_CancelSuspendDelayResponse[] = {
+    {"accepted", offsetof(OHAbility_CancelSuspendDelayResponse, accepted), OC_REQUIRED, &oc_bool},
+};
+static const OC_Type oc_CancelSuspendDelayResponse = {OC_OBJECT,
+                                                      sizeof(OHAbility_CancelSuspendDelayResponse),
+                                                      fields_CancelSuspendDelayResponse, 1, NULL};
+OHAbility_CancelSuspendDelayResponse *
+OHAbility_CancelSuspendDelayResponse_Clone(const OHAbility_CancelSuspendDelayResponse *value) {
+    return oc_clone(&oc_CancelSuspendDelayResponse, value);
+}
+void OHAbility_CancelSuspendDelayResponse_Clear(OHAbility_CancelSuspendDelayResponse *value) {
+    oc_clear(&oc_CancelSuspendDelayResponse, value);
+}
+void OHAbility_CancelSuspendDelayResponse_Destroy(OHAbility_CancelSuspendDelayResponse *value) {
+    oc_destroy(&oc_CancelSuspendDelayResponse, value);
 }
 static const OC_Field fields_DisplaySnapshot[] = {
     {"id", offsetof(OHAbility_DisplaySnapshot, id), OC_REQUIRED, &oc_i64},
@@ -516,6 +552,36 @@ void OHAbility_SetNowPlayingResponse_Clear(OHAbility_SetNowPlayingResponse *valu
 void OHAbility_SetNowPlayingResponse_Destroy(OHAbility_SetNowPlayingResponse *value) {
     oc_destroy(&oc_SetNowPlayingResponse, value);
 }
+static const OC_Field fields_SuspendDelayRequest[] = {
+    {"reason", offsetof(OHAbility_SuspendDelayRequest, reason), OC_REQUIRED, &oc_string},
+};
+static const OC_Type oc_SuspendDelayRequest = {OC_OBJECT, sizeof(OHAbility_SuspendDelayRequest),
+                                               fields_SuspendDelayRequest, 1, NULL};
+OHAbility_SuspendDelayRequest *
+OHAbility_SuspendDelayRequest_Clone(const OHAbility_SuspendDelayRequest *value) {
+    return oc_clone(&oc_SuspendDelayRequest, value);
+}
+void OHAbility_SuspendDelayRequest_Clear(OHAbility_SuspendDelayRequest *value) {
+    oc_clear(&oc_SuspendDelayRequest, value);
+}
+void OHAbility_SuspendDelayRequest_Destroy(OHAbility_SuspendDelayRequest *value) {
+    oc_destroy(&oc_SuspendDelayRequest, value);
+}
+static const OC_Field fields_SuspendDelayResponse[] = {
+    {"id", offsetof(OHAbility_SuspendDelayResponse, id), OC_REQUIRED, &oc_string},
+};
+static const OC_Type oc_SuspendDelayResponse = {OC_OBJECT, sizeof(OHAbility_SuspendDelayResponse),
+                                                fields_SuspendDelayResponse, 1, NULL};
+OHAbility_SuspendDelayResponse *
+OHAbility_SuspendDelayResponse_Clone(const OHAbility_SuspendDelayResponse *value) {
+    return oc_clone(&oc_SuspendDelayResponse, value);
+}
+void OHAbility_SuspendDelayResponse_Clear(OHAbility_SuspendDelayResponse *value) {
+    oc_clear(&oc_SuspendDelayResponse, value);
+}
+void OHAbility_SuspendDelayResponse_Destroy(OHAbility_SuspendDelayResponse *value) {
+    oc_destroy(&oc_SuspendDelayResponse, value);
+}
 static const OC_Field fields_SystemStateChangedEvent[] = {
     {"kind", offsetof(OHAbility_SystemStateChangedEvent, kind), OC_REQUIRED, &oc_string},
     {"thermalLevel", offsetof(OHAbility_SystemStateChangedEvent, thermal_level),
@@ -536,6 +602,16 @@ void OHAbility_SystemStateChangedEvent_Clear(OHAbility_SystemStateChangedEvent *
 }
 void OHAbility_SystemStateChangedEvent_Destroy(OHAbility_SystemStateChangedEvent *value) {
     oc_destroy(&oc_SystemStateChangedEvent, value);
+}
+typedef struct {
+    OHAbility_CancelSuspendDelayResponse_Completion fn;
+    void *data;
+} Completion_CancelSuspendDelayResponse;
+static void completed_CancelSuspendDelayResponse(int status, const void *value, const char *error,
+                                                 void *data) {
+    Completion_CancelSuspendDelayResponse *ctx = data;
+    ctx->fn(status, value, error, ctx->data);
+    free(ctx);
 }
 typedef struct {
     OHAbility_GetAvailableAreaResponse_Completion fn;
@@ -677,33 +753,42 @@ static void completed_SetNowPlayingResponse(int status, const void *value, const
     ctx->fn(status, value, error, ctx->data);
     free(ctx);
 }
+typedef struct {
+    OHAbility_SuspendDelayResponse_Completion fn;
+    void *data;
+} Completion_SuspendDelayResponse;
+static void completed_SuspendDelayResponse(int status, const void *value, const char *error,
+                                           void *data) {
+    Completion_SuspendDelayResponse *ctx = data;
+    ctx->fn(status, value, error, ctx->data);
+    free(ctx);
+}
 static const OHAbility_BridgeMethod method_CancelSuspendDelay = {
-    "ohos.system-state", "cancel-suspend-delay", "ohos.system-state.ReleaseSleepRequest",
-    "ohos.system-state.ReleaseSleepResponse"};
-int OHAbility_SystemState_CancelSuspendDelay(const OHAbility_ReleaseSleepRequest *request,
-                                             const OHAbility_CallOptions *options,
-                                             OHAbility_ReleaseSleepResponse_Completion completion,
-                                             void *userdata) {
+    "ohos.system-state", "cancel-suspend-delay", "ohos.system-state.CancelSuspendDelayRequest",
+    "ohos.system-state.CancelSuspendDelayResponse"};
+int OHAbility_SystemState_CancelSuspendDelay(
+    const OHAbility_CancelSuspendDelayRequest *request, const OHAbility_CallOptions *options,
+    OHAbility_CancelSuspendDelayResponse_Completion completion, void *userdata) {
     if (!completion)
         return OH_ABILITY_ERROR_INVALID_ARG;
-    Completion_ReleaseSleepResponse *ctx = malloc(sizeof(*ctx));
+    Completion_CancelSuspendDelayResponse *ctx = malloc(sizeof(*ctx));
     if (!ctx)
         return OH_ABILITY_ERROR_BRIDGE;
     ctx->fn = completion;
     ctx->data = userdata;
-    int status =
-        oc_async(&method_CancelSuspendDelay, &oc_ReleaseSleepRequest, &oc_ReleaseSleepResponse,
-                 request, options, completed_ReleaseSleepResponse, ctx, 0);
+    int status = oc_async(&method_CancelSuspendDelay, &oc_CancelSuspendDelayRequest,
+                          &oc_CancelSuspendDelayResponse, request, options,
+                          completed_CancelSuspendDelayResponse, ctx, 0);
     if (status)
         free(ctx);
     return status;
 }
 napi_value
 OHAbility_SystemState_CancelSuspendDelayPromise(napi_env env,
-                                                const OHAbility_ReleaseSleepRequest *request,
+                                                const OHAbility_CancelSuspendDelayRequest *request,
                                                 const OHAbility_CallOptions *options) {
-    return oc_promise(env, &method_CancelSuspendDelay, &oc_ReleaseSleepRequest, request, options,
-                      0);
+    return oc_promise(env, &method_CancelSuspendDelay, &oc_CancelSuspendDelayRequest, request,
+                      options, 0);
 }
 static const OHAbility_BridgeMethod method_GetAvailableArea = {
     "ohos.system-state", "get-available-area", "ohos.system-state.GetAvailableAreaRequest",
@@ -1002,31 +1087,31 @@ napi_value OHAbility_SystemState_ReleaseSleepPromise(napi_env env,
     return oc_promise(env, &method_ReleaseSleep, &oc_ReleaseSleepRequest, request, options, 0);
 }
 static const OHAbility_BridgeMethod method_RequestSuspendDelay = {
-    "ohos.system-state", "request-suspend-delay", "ohos.system-state.PreventSleepRequest",
-    "ohos.system-state.PreventSleepResponse"};
-int OHAbility_SystemState_RequestSuspendDelay(const OHAbility_PreventSleepRequest *request,
+    "ohos.system-state", "request-suspend-delay", "ohos.system-state.SuspendDelayRequest",
+    "ohos.system-state.SuspendDelayResponse"};
+int OHAbility_SystemState_RequestSuspendDelay(const OHAbility_SuspendDelayRequest *request,
                                               const OHAbility_CallOptions *options,
-                                              OHAbility_PreventSleepResponse_Completion completion,
+                                              OHAbility_SuspendDelayResponse_Completion completion,
                                               void *userdata) {
     if (!completion)
         return OH_ABILITY_ERROR_INVALID_ARG;
-    Completion_PreventSleepResponse *ctx = malloc(sizeof(*ctx));
+    Completion_SuspendDelayResponse *ctx = malloc(sizeof(*ctx));
     if (!ctx)
         return OH_ABILITY_ERROR_BRIDGE;
     ctx->fn = completion;
     ctx->data = userdata;
     int status =
-        oc_async(&method_RequestSuspendDelay, &oc_PreventSleepRequest, &oc_PreventSleepResponse,
-                 request, options, completed_PreventSleepResponse, ctx, 0);
+        oc_async(&method_RequestSuspendDelay, &oc_SuspendDelayRequest, &oc_SuspendDelayResponse,
+                 request, options, completed_SuspendDelayResponse, ctx, 0);
     if (status)
         free(ctx);
     return status;
 }
 napi_value
 OHAbility_SystemState_RequestSuspendDelayPromise(napi_env env,
-                                                 const OHAbility_PreventSleepRequest *request,
+                                                 const OHAbility_SuspendDelayRequest *request,
                                                  const OHAbility_CallOptions *options) {
-    return oc_promise(env, &method_RequestSuspendDelay, &oc_PreventSleepRequest, request, options,
+    return oc_promise(env, &method_RequestSuspendDelay, &oc_SuspendDelayRequest, request, options,
                       0);
 }
 static const OHAbility_BridgeMethod method_ResolveProxy = {

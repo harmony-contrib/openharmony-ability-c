@@ -146,9 +146,6 @@ ID: `ohos.notification`. Execution: `AsyncBridge`. Header: `oh_ability_notificat
 | `parse-response` | `OHAbility_NotificationResponseRequest` | `OHAbility_NotificationResponse` | host default |
 | `set-badge` | `OHAbility_SetBadgeRequest` | `OHAbility_NotificationAcknowledgement` | host default |
 | `show` | `OHAbility_ShowNotificationRequest` | `OHAbility_NotificationAcknowledgement` | 120s |
-| `show-social` | `OHAbility_ShowNotificationAvatarRequest` | `OHAbility_NotificationAcknowledgement` | 120s |
-| `show-with-avatar` | `OHAbility_ShowNotificationAvatarRequest` | `OHAbility_NotificationAcknowledgement` | 120s |
-| `show-with-options` | `OHAbility_ShowNotificationOptionsRequest` | `OHAbility_NotificationAcknowledgement` | 120s |
 
 ## permission
 
@@ -201,7 +198,7 @@ ID: `ohos.system-state`. Execution: `AsyncBridge`. Header: `oh_ability_system_st
 
 | Action | Native request | Native response | Default timeout |
 |---|---|---|---|
-| `cancel-suspend-delay` | `OHAbility_ReleaseSleepRequest` | `OHAbility_ReleaseSleepResponse` | host default |
+| `cancel-suspend-delay` | `OHAbility_CancelSuspendDelayRequest` | `OHAbility_CancelSuspendDelayResponse` | host default |
 | `get-available-area` | `OHAbility_GetAvailableAreaRequest` | `OHAbility_GetAvailableAreaResponse` | host default |
 | `get-bundle-code-dir` | `OHAbility_GetBundleCodeDirRequest` | `OHAbility_GetBundleCodeDirResponse` | host default |
 | `get-displays` | `OHAbility_GetDisplaysRequest` | `OHAbility_GetDisplaysResponse` | host default |
@@ -213,7 +210,7 @@ ID: `ohos.system-state`. Execution: `AsyncBridge`. Header: `oh_ability_system_st
 | `preferred-languages` | `OHAbility_PreferredLanguagesRequest` | `OHAbility_PreferredLanguagesResponse` | host default |
 | `prevent-sleep` | `OHAbility_PreventSleepRequest` | `OHAbility_PreventSleepResponse` | host default |
 | `release-sleep` | `OHAbility_ReleaseSleepRequest` | `OHAbility_ReleaseSleepResponse` | host default |
-| `request-suspend-delay` | `OHAbility_PreventSleepRequest` | `OHAbility_PreventSleepResponse` | host default |
+| `request-suspend-delay` | `OHAbility_SuspendDelayRequest` | `OHAbility_SuspendDelayResponse` | host default |
 | `resolve-proxy` | `OHAbility_ResolveProxyRequest` | `OHAbility_ResolveProxyResponse` | host default |
 | `set-app-preferred-language` | `OHAbility_SetAppPreferredLanguageRequest` | `OHAbility_SetAppPreferredLanguageResponse` | host default |
 | `set-now-playing` | `OHAbility_SetNowPlayingRequest` | `OHAbility_SetNowPlayingResponse` | host default |
@@ -260,7 +257,6 @@ ID: `ohos.webview`. Execution: `AsyncBridge`. Header: `oh_ability_webview.h`.
 | `create` | `OHAbility_WebviewCreateRequest` | `OHAbility_WebviewCreateResponse` | host default |
 | `create-native` | `OHAbility_WebviewNativeCreateRequest` | `OHAbility_WebviewCreateResponse` | host default |
 | `create-pdf` | `OHAbility_WebviewPrintRequest` | `OHAbility_WebviewPrintResponse` | host default |
-| `create-with-native-keyboard` | `OHAbility_WebviewCreateRequest` | `OHAbility_WebviewCreateResponse` | host default |
 | `default-clear-cookies` | `OHAbility_WebviewDefaultStoreRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `default-clear-http-auth` | `OHAbility_WebviewDefaultStoreRequest` | `OHAbility_WebviewAcknowledgement` | host default |
 | `default-clear-resource-cache` | `OHAbility_WebviewDefaultStoreRequest` | `OHAbility_WebviewAcknowledgement` | host default |
@@ -373,7 +369,7 @@ ID: `ohos.window`. Execution: `AsyncBridge`. Header: `oh_ability_window.h`.
 | `set-keep-screen-on` | `OHAbility_WindowKeepScreenOnRequest` | `OHAbility_WindowAcknowledgement` | host default |
 | `set-limits` | `OHAbility_WindowLimitsRequest` | `OHAbility_WindowAcknowledgement` | host default |
 | `set-privacy-mode` | `OHAbility_WindowPrivacyRequest` | `OHAbility_WindowAcknowledgement` | host default |
-| `set-shadow-radius` | `OHAbility_WindowShadowRequest` | `OHAbility_WindowAcknowledgement` | host default |
+| `set-shadow` | `OHAbility_WindowShadowRequest` | `OHAbility_WindowAcknowledgement` | host default |
 | `set-status-bar` | `OHAbility_WindowStatusBarRequest` | `OHAbility_WindowAcknowledgement` | host default |
 | `set-title` | `OHAbility_WindowTitleRequest` | `OHAbility_WindowAcknowledgement` | host default |
 | `set-topmost` | `OHAbility_WindowTopmostRequest` | `OHAbility_WindowAcknowledgement` | host default |

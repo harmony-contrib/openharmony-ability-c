@@ -12,8 +12,6 @@ typedef struct OHAbility_NotificationEmptyRequest OHAbility_NotificationEmptyReq
 typedef struct OHAbility_NotificationResponse OHAbility_NotificationResponse;
 typedef struct OHAbility_NotificationResponseRequest OHAbility_NotificationResponseRequest;
 typedef struct OHAbility_SetBadgeRequest OHAbility_SetBadgeRequest;
-typedef struct OHAbility_ShowNotificationAvatarRequest OHAbility_ShowNotificationAvatarRequest;
-typedef struct OHAbility_ShowNotificationOptionsRequest OHAbility_ShowNotificationOptionsRequest;
 typedef struct OHAbility_ShowNotificationRequest OHAbility_ShowNotificationRequest;
 typedef struct {
     const OHAbility_NotificationAction *data;
@@ -43,25 +41,23 @@ struct OHAbility_NotificationResponseRequest {
 struct OHAbility_SetBadgeRequest {
     uint32_t count;
 };
-struct OHAbility_ShowNotificationOptionsRequest {
-    const char *tag;
-    const char *title;
-    const char *body;
-    OHAbility_NotificationActionList actions;
-    bool silent;
-    const char *group;
-    OHAbility_ByteList image;
-    const char *sender_name;
-};
 struct OHAbility_ShowNotificationRequest {
     const char *tag;
     const char *title;
     const char *body;
     OHAbility_NotificationActionList actions;
-};
-struct OHAbility_ShowNotificationAvatarRequest {
-    OHAbility_ShowNotificationOptionsRequest options;
+    bool has_silent;
+    bool silent;
+    bool has_group;
+    const char *group;
+    bool has_sender_name;
+    const char *sender_name;
+    bool has_image;
+    OHAbility_ByteList image;
+    bool has_avatar;
     OHAbility_ByteList avatar;
+    bool has_slot;
+    const char *slot;
 };
 OHAbility_DismissNotificationRequest *
 OHAbility_DismissNotificationRequest_Clone(const OHAbility_DismissNotificationRequest *value);
@@ -90,17 +86,6 @@ void OHAbility_NotificationResponseRequest_Destroy(OHAbility_NotificationRespons
 OHAbility_SetBadgeRequest *OHAbility_SetBadgeRequest_Clone(const OHAbility_SetBadgeRequest *value);
 void OHAbility_SetBadgeRequest_Clear(OHAbility_SetBadgeRequest *value);
 void OHAbility_SetBadgeRequest_Destroy(OHAbility_SetBadgeRequest *value);
-OHAbility_ShowNotificationAvatarRequest *
-OHAbility_ShowNotificationAvatarRequest_Clone(const OHAbility_ShowNotificationAvatarRequest *value);
-void OHAbility_ShowNotificationAvatarRequest_Clear(OHAbility_ShowNotificationAvatarRequest *value);
-void OHAbility_ShowNotificationAvatarRequest_Destroy(
-    OHAbility_ShowNotificationAvatarRequest *value);
-OHAbility_ShowNotificationOptionsRequest *OHAbility_ShowNotificationOptionsRequest_Clone(
-    const OHAbility_ShowNotificationOptionsRequest *value);
-void OHAbility_ShowNotificationOptionsRequest_Clear(
-    OHAbility_ShowNotificationOptionsRequest *value);
-void OHAbility_ShowNotificationOptionsRequest_Destroy(
-    OHAbility_ShowNotificationOptionsRequest *value);
 OHAbility_ShowNotificationRequest *
 OHAbility_ShowNotificationRequest_Clone(const OHAbility_ShowNotificationRequest *value);
 void OHAbility_ShowNotificationRequest_Clear(OHAbility_ShowNotificationRequest *value);
@@ -148,27 +133,6 @@ int OHAbility_Notification_Show(const OHAbility_ShowNotificationRequest *request
 napi_value OHAbility_Notification_ShowPromise(napi_env env,
                                               const OHAbility_ShowNotificationRequest *request,
                                               const OHAbility_CallOptions *options);
-int OHAbility_Notification_ShowSocial(const OHAbility_ShowNotificationAvatarRequest *request,
-                                      const OHAbility_CallOptions *options,
-                                      OHAbility_NotificationAcknowledgement_Completion completion,
-                                      void *userdata);
-napi_value
-OHAbility_Notification_ShowSocialPromise(napi_env env,
-                                         const OHAbility_ShowNotificationAvatarRequest *request,
-                                         const OHAbility_CallOptions *options);
-int OHAbility_Notification_ShowWithAvatar(
-    const OHAbility_ShowNotificationAvatarRequest *request, const OHAbility_CallOptions *options,
-    OHAbility_NotificationAcknowledgement_Completion completion, void *userdata);
-napi_value
-OHAbility_Notification_ShowWithAvatarPromise(napi_env env,
-                                             const OHAbility_ShowNotificationAvatarRequest *request,
-                                             const OHAbility_CallOptions *options);
-int OHAbility_Notification_ShowWithOptions(
-    const OHAbility_ShowNotificationOptionsRequest *request, const OHAbility_CallOptions *options,
-    OHAbility_NotificationAcknowledgement_Completion completion, void *userdata);
-napi_value OHAbility_Notification_ShowWithOptionsPromise(
-    napi_env env, const OHAbility_ShowNotificationOptionsRequest *request,
-    const OHAbility_CallOptions *options);
 /* Handlers run synchronously on the N-API main thread. Reply exactly once before returning.
  * Request/reply context are borrowed until return; Clone a request to retain native data.
  * NULL handlers use conservative defaults (downloads/new windows denied, navigation allowed). */

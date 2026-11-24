@@ -1893,21 +1893,7 @@
           }
         ]
       },
-      "ShowNotificationAvatarRequest": {
-        "fields": [
-          {
-            "name": "options",
-            "js_name": "options",
-            "rust_type": "ShowNotificationOptionsRequest"
-          },
-          {
-            "name": "avatar",
-            "js_name": "avatar",
-            "rust_type": "Vec<u8>"
-          }
-        ]
-      },
-      "ShowNotificationOptionsRequest": {
+      "ShowNotificationRequest": {
         "fields": [
           {
             "name": "tag",
@@ -1932,46 +1918,32 @@
           {
             "name": "silent",
             "js_name": "silent",
-            "rust_type": "bool"
+            "rust_type": "Option<bool>"
           },
           {
             "name": "group",
             "js_name": "group",
-            "rust_type": "String"
-          },
-          {
-            "name": "image",
-            "js_name": "image",
-            "rust_type": "Vec<u8>"
+            "rust_type": "Option<String>"
           },
           {
             "name": "sender_name",
             "js_name": "senderName",
-            "rust_type": "String"
-          }
-        ]
-      },
-      "ShowNotificationRequest": {
-        "fields": [
-          {
-            "name": "tag",
-            "js_name": "tag",
-            "rust_type": "String"
+            "rust_type": "Option<String>"
           },
           {
-            "name": "title",
-            "js_name": "title",
-            "rust_type": "String"
+            "name": "image",
+            "js_name": "image",
+            "rust_type": "Option<Vec<u8>>"
           },
           {
-            "name": "body",
-            "js_name": "body",
-            "rust_type": "String"
+            "name": "avatar",
+            "js_name": "avatar",
+            "rust_type": "Option<Vec<u8>>"
           },
           {
-            "name": "actions",
-            "js_name": "actions",
-            "rust_type": "Vec<NotificationAction>"
+            "name": "slot",
+            "js_name": "slot",
+            "rust_type": "Option<String>"
           }
         ]
       }
@@ -1983,8 +1955,6 @@
       "NotificationResponse": "ohos.notification.Response",
       "NotificationResponseRequest": "ohos.notification.ResponseRequest",
       "SetBadgeRequest": "ohos.notification.SetBadgeRequest",
-      "ShowNotificationAvatarRequest": "ohos.notification.ShowAvatarRequest",
-      "ShowNotificationOptionsRequest": "ohos.notification.ShowOptionsRequest",
       "ShowNotificationRequest": "ohos.notification.ShowRequest"
     },
     "calls": [
@@ -2003,33 +1973,6 @@
         "types": [
           "NotificationBridgePlugin",
           "ShowNotificationRequest",
-          "NotificationAcknowledgement"
-        ]
-      },
-      {
-        "method": "call_async",
-        "action": "show-with-options",
-        "types": [
-          "NotificationBridgePlugin",
-          "ShowNotificationOptionsRequest",
-          "NotificationAcknowledgement"
-        ]
-      },
-      {
-        "method": "call_async",
-        "action": "show-with-avatar",
-        "types": [
-          "NotificationBridgePlugin",
-          "ShowNotificationAvatarRequest",
-          "NotificationAcknowledgement"
-        ]
-      },
-      {
-        "method": "call_async",
-        "action": "show-social",
-        "types": [
-          "NotificationBridgePlugin",
-          "ShowNotificationAvatarRequest",
           "NotificationAcknowledgement"
         ]
       },
@@ -2089,24 +2032,6 @@
       {
         "action": "show",
         "request": "ShowNotificationRequest",
-        "response": "NotificationAcknowledgement",
-        "timeout_ms": 120000
-      },
-      {
-        "action": "show-social",
-        "request": "ShowNotificationAvatarRequest",
-        "response": "NotificationAcknowledgement",
-        "timeout_ms": 120000
-      },
-      {
-        "action": "show-with-avatar",
-        "request": "ShowNotificationAvatarRequest",
-        "response": "NotificationAcknowledgement",
-        "timeout_ms": 120000
-      },
-      {
-        "action": "show-with-options",
-        "request": "ShowNotificationOptionsRequest",
         "response": "NotificationAcknowledgement",
         "timeout_ms": 120000
       }
@@ -2755,6 +2680,24 @@
           }
         ]
       },
+      "CancelSuspendDelayRequest": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "CancelSuspendDelayResponse": {
+        "fields": [
+          {
+            "name": "accepted",
+            "js_name": "accepted",
+            "rust_type": "bool"
+          }
+        ]
+      },
       "DisplaySnapshot": {
         "fields": [
           {
@@ -3086,6 +3029,24 @@
           }
         ]
       },
+      "SuspendDelayRequest": {
+        "fields": [
+          {
+            "name": "reason",
+            "js_name": "reason",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "SuspendDelayResponse": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "String"
+          }
+        ]
+      },
       "SystemStateChangedEvent": {
         "fields": [
           {
@@ -3112,6 +3073,8 @@
       }
     },
     "type_names": {
+      "CancelSuspendDelayRequest": "ohos.system-state.CancelSuspendDelayRequest",
+      "CancelSuspendDelayResponse": "ohos.system-state.CancelSuspendDelayResponse",
       "GetAvailableAreaRequest": "ohos.system-state.GetAvailableAreaRequest",
       "GetAvailableAreaResponse": "ohos.system-state.GetAvailableAreaResponse",
       "GetBundleCodeDirRequest": "ohos.system-state.GetBundleCodeDirRequest",
@@ -3141,6 +3104,8 @@
       "SetAppPreferredLanguageResponse": "ohos.system-state.SetAppPreferredLanguageResponse",
       "SetNowPlayingRequest": "ohos.system-state.SetNowPlayingRequest",
       "SetNowPlayingResponse": "ohos.system-state.SetNowPlayingResponse",
+      "SuspendDelayRequest": "ohos.system-state.SuspendDelayRequest",
+      "SuspendDelayResponse": "ohos.system-state.SuspendDelayResponse",
       "SystemStateChangedEvent": "ohos.system-state.ChangedEvent"
     },
     "calls": [
@@ -3266,8 +3231,8 @@
         "action": "request-suspend-delay",
         "types": [
           "SystemStateBridgePlugin",
-          "PreventSleepRequest",
-          "PreventSleepResponse"
+          "SuspendDelayRequest",
+          "SuspendDelayResponse"
         ]
       },
       {
@@ -3275,8 +3240,8 @@
         "action": "cancel-suspend-delay",
         "types": [
           "SystemStateBridgePlugin",
-          "ReleaseSleepRequest",
-          "ReleaseSleepResponse"
+          "CancelSuspendDelayRequest",
+          "CancelSuspendDelayResponse"
         ]
       },
       {
@@ -3292,8 +3257,8 @@
     "routes": [
       {
         "action": "cancel-suspend-delay",
-        "request": "ReleaseSleepRequest",
-        "response": "ReleaseSleepResponse",
+        "request": "CancelSuspendDelayRequest",
+        "response": "CancelSuspendDelayResponse",
         "timeout_ms": 0
       },
       {
@@ -3364,8 +3329,8 @@
       },
       {
         "action": "request-suspend-delay",
-        "request": "PreventSleepRequest",
-        "response": "PreventSleepResponse",
+        "request": "SuspendDelayRequest",
+        "response": "SuspendDelayResponse",
         "timeout_ms": 0
       },
       {
@@ -3719,6 +3684,11 @@
             "rust_type": "String"
           },
           {
+            "name": "native_tag",
+            "js_name": "nativeTag",
+            "rust_type": "String"
+          },
+          {
             "name": "target_id",
             "js_name": "targetId",
             "rust_type": "u32"
@@ -3791,6 +3761,11 @@
             "name": "html_base_url",
             "js_name": "htmlBaseUrl",
             "rust_type": "Option<String>"
+          },
+          {
+            "name": "forward_key_events",
+            "js_name": "forwardKeyEvents",
+            "rust_type": "Option<bool>"
           }
         ]
       },
@@ -4193,6 +4168,11 @@
           {
             "name": "incognito",
             "js_name": "incognito",
+            "rust_type": "Option<bool>"
+          },
+          {
+            "name": "native_keyboard",
+            "js_name": "nativeKeyboard",
             "rust_type": "Option<bool>"
           },
           {
@@ -5038,6 +5018,11 @@
             "name": "script",
             "js_name": "script",
             "rust_type": "String"
+          },
+          {
+            "name": "timeout_ms",
+            "js_name": "timeoutMs",
+            "rust_type": "Option<u32>"
           }
         ]
       },
@@ -5376,53 +5361,9 @@
         ]
       },
       {
-        "method": "call_async",
-        "action": "default-cookies",
-        "types": [
-          "WebviewBridgePlugin",
-          "WebviewDefaultStoreRequest",
-          "WebviewCookiesResponse"
-        ]
-      },
-      {
-        "method": "call_async",
-        "action": "default-clear-cookies",
-        "types": [
-          "WebviewBridgePlugin",
-          "WebviewDefaultStoreRequest",
-          "WebviewAcknowledgement"
-        ]
-      },
-      {
-        "method": "call_async",
-        "action": "default-clear-web-storage",
-        "types": [
-          "WebviewBridgePlugin",
-          "WebviewDefaultStoreRequest",
-          "WebviewAcknowledgement"
-        ]
-      },
-      {
-        "method": "call_async",
-        "action": "default-set-cookie",
-        "types": [
-          "WebviewBridgePlugin",
-          "WebviewDefaultSetCookieRequest",
-          "WebviewAcknowledgement"
-        ]
-      },
-      {
         "method": "call",
         "action": "create-native",
         "types": []
-      },
-      {
-        "method": "call",
-        "action": "create-with-native-keyboard",
-        "types": [
-          "WebviewCreateRequest",
-          "WebviewCreateResponse"
-        ]
       },
       {
         "method": "call",
@@ -5794,12 +5735,6 @@
         "action": "create-pdf",
         "request": "WebviewPrintRequest",
         "response": "WebviewPrintResponse",
-        "timeout_ms": 0
-      },
-      {
-        "action": "create-with-native-keyboard",
-        "request": "WebviewCreateRequest",
-        "response": "WebviewCreateResponse",
         "timeout_ms": 0
       },
       {
@@ -6953,6 +6888,11 @@
       "WindowTitleButtonRectResponse": {
         "fields": [
           {
+            "name": "available",
+            "js_name": "available",
+            "rust_type": "bool"
+          },
+          {
             "name": "right",
             "js_name": "right",
             "rust_type": "i32"
@@ -7325,7 +7265,7 @@
       },
       {
         "method": "call",
-        "action": "set-shadow-radius",
+        "action": "set-shadow",
         "types": [
           "WindowShadowRequest",
           "WindowAcknowledgement"
@@ -7582,7 +7522,7 @@
         "timeout_ms": 0
       },
       {
-        "action": "set-shadow-radius",
+        "action": "set-shadow",
         "request": "WindowShadowRequest",
         "response": "WindowAcknowledgement",
         "timeout_ms": 0

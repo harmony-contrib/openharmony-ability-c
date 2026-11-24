@@ -6,6 +6,8 @@
 extern "C" {
 #endif
 typedef struct OHAbility_AvailableArea OHAbility_AvailableArea;
+typedef struct OHAbility_CancelSuspendDelayRequest OHAbility_CancelSuspendDelayRequest;
+typedef struct OHAbility_CancelSuspendDelayResponse OHAbility_CancelSuspendDelayResponse;
 typedef struct OHAbility_DisplaySnapshot OHAbility_DisplaySnapshot;
 typedef struct OHAbility_GetAvailableAreaRequest OHAbility_GetAvailableAreaRequest;
 typedef struct OHAbility_GetAvailableAreaResponse OHAbility_GetAvailableAreaResponse;
@@ -36,6 +38,8 @@ typedef struct OHAbility_SetAppPreferredLanguageRequest OHAbility_SetAppPreferre
 typedef struct OHAbility_SetAppPreferredLanguageResponse OHAbility_SetAppPreferredLanguageResponse;
 typedef struct OHAbility_SetNowPlayingRequest OHAbility_SetNowPlayingRequest;
 typedef struct OHAbility_SetNowPlayingResponse OHAbility_SetNowPlayingResponse;
+typedef struct OHAbility_SuspendDelayRequest OHAbility_SuspendDelayRequest;
+typedef struct OHAbility_SuspendDelayResponse OHAbility_SuspendDelayResponse;
 typedef struct OHAbility_SystemStateChangedEvent OHAbility_SystemStateChangedEvent;
 typedef struct {
     const OHAbility_DisplaySnapshot *data;
@@ -46,6 +50,12 @@ struct OHAbility_AvailableArea {
     int32_t top;
     int32_t width;
     int32_t height;
+};
+struct OHAbility_CancelSuspendDelayRequest {
+    const char *id;
+};
+struct OHAbility_CancelSuspendDelayResponse {
+    bool accepted;
 };
 struct OHAbility_GetAvailableAreaRequest {
     uint8_t reserved; /* Empty named object: initialize to zero. */
@@ -149,6 +159,12 @@ struct OHAbility_SetNowPlayingRequest {
 struct OHAbility_SetNowPlayingResponse {
     bool accepted;
 };
+struct OHAbility_SuspendDelayRequest {
+    const char *reason;
+};
+struct OHAbility_SuspendDelayResponse {
+    const char *id;
+};
 struct OHAbility_DisplaySnapshot {
     int64_t id;
     int32_t width;
@@ -175,6 +191,14 @@ struct OHAbility_SystemStateChangedEvent {
 OHAbility_AvailableArea *OHAbility_AvailableArea_Clone(const OHAbility_AvailableArea *value);
 void OHAbility_AvailableArea_Clear(OHAbility_AvailableArea *value);
 void OHAbility_AvailableArea_Destroy(OHAbility_AvailableArea *value);
+OHAbility_CancelSuspendDelayRequest *
+OHAbility_CancelSuspendDelayRequest_Clone(const OHAbility_CancelSuspendDelayRequest *value);
+void OHAbility_CancelSuspendDelayRequest_Clear(OHAbility_CancelSuspendDelayRequest *value);
+void OHAbility_CancelSuspendDelayRequest_Destroy(OHAbility_CancelSuspendDelayRequest *value);
+OHAbility_CancelSuspendDelayResponse *
+OHAbility_CancelSuspendDelayResponse_Clone(const OHAbility_CancelSuspendDelayResponse *value);
+void OHAbility_CancelSuspendDelayResponse_Clear(OHAbility_CancelSuspendDelayResponse *value);
+void OHAbility_CancelSuspendDelayResponse_Destroy(OHAbility_CancelSuspendDelayResponse *value);
 OHAbility_DisplaySnapshot *OHAbility_DisplaySnapshot_Clone(const OHAbility_DisplaySnapshot *value);
 void OHAbility_DisplaySnapshot_Clear(OHAbility_DisplaySnapshot *value);
 void OHAbility_DisplaySnapshot_Destroy(OHAbility_DisplaySnapshot *value);
@@ -298,10 +322,21 @@ OHAbility_SetNowPlayingResponse *
 OHAbility_SetNowPlayingResponse_Clone(const OHAbility_SetNowPlayingResponse *value);
 void OHAbility_SetNowPlayingResponse_Clear(OHAbility_SetNowPlayingResponse *value);
 void OHAbility_SetNowPlayingResponse_Destroy(OHAbility_SetNowPlayingResponse *value);
+OHAbility_SuspendDelayRequest *
+OHAbility_SuspendDelayRequest_Clone(const OHAbility_SuspendDelayRequest *value);
+void OHAbility_SuspendDelayRequest_Clear(OHAbility_SuspendDelayRequest *value);
+void OHAbility_SuspendDelayRequest_Destroy(OHAbility_SuspendDelayRequest *value);
+OHAbility_SuspendDelayResponse *
+OHAbility_SuspendDelayResponse_Clone(const OHAbility_SuspendDelayResponse *value);
+void OHAbility_SuspendDelayResponse_Clear(OHAbility_SuspendDelayResponse *value);
+void OHAbility_SuspendDelayResponse_Destroy(OHAbility_SuspendDelayResponse *value);
 OHAbility_SystemStateChangedEvent *
 OHAbility_SystemStateChangedEvent_Clone(const OHAbility_SystemStateChangedEvent *value);
 void OHAbility_SystemStateChangedEvent_Clear(OHAbility_SystemStateChangedEvent *value);
 void OHAbility_SystemStateChangedEvent_Destroy(OHAbility_SystemStateChangedEvent *value);
+typedef void (*OHAbility_CancelSuspendDelayResponse_Completion)(
+    int status, const OHAbility_CancelSuspendDelayResponse *response, const char *error,
+    void *userdata);
 typedef void (*OHAbility_GetAvailableAreaResponse_Completion)(
     int status, const OHAbility_GetAvailableAreaResponse *response, const char *error,
     void *userdata);
@@ -339,13 +374,14 @@ typedef void (*OHAbility_SetAppPreferredLanguageResponse_Completion)(
     void *userdata);
 typedef void (*OHAbility_SetNowPlayingResponse_Completion)(
     int status, const OHAbility_SetNowPlayingResponse *response, const char *error, void *userdata);
-int OHAbility_SystemState_CancelSuspendDelay(const OHAbility_ReleaseSleepRequest *request,
-                                             const OHAbility_CallOptions *options,
-                                             OHAbility_ReleaseSleepResponse_Completion completion,
-                                             void *userdata);
+typedef void (*OHAbility_SuspendDelayResponse_Completion)(
+    int status, const OHAbility_SuspendDelayResponse *response, const char *error, void *userdata);
+int OHAbility_SystemState_CancelSuspendDelay(
+    const OHAbility_CancelSuspendDelayRequest *request, const OHAbility_CallOptions *options,
+    OHAbility_CancelSuspendDelayResponse_Completion completion, void *userdata);
 napi_value
 OHAbility_SystemState_CancelSuspendDelayPromise(napi_env env,
-                                                const OHAbility_ReleaseSleepRequest *request,
+                                                const OHAbility_CancelSuspendDelayRequest *request,
                                                 const OHAbility_CallOptions *options);
 int OHAbility_SystemState_GetAvailableArea(const OHAbility_GetAvailableAreaRequest *request,
                                            const OHAbility_CallOptions *options,
@@ -431,13 +467,13 @@ int OHAbility_SystemState_ReleaseSleep(const OHAbility_ReleaseSleepRequest *requ
 napi_value OHAbility_SystemState_ReleaseSleepPromise(napi_env env,
                                                      const OHAbility_ReleaseSleepRequest *request,
                                                      const OHAbility_CallOptions *options);
-int OHAbility_SystemState_RequestSuspendDelay(const OHAbility_PreventSleepRequest *request,
+int OHAbility_SystemState_RequestSuspendDelay(const OHAbility_SuspendDelayRequest *request,
                                               const OHAbility_CallOptions *options,
-                                              OHAbility_PreventSleepResponse_Completion completion,
+                                              OHAbility_SuspendDelayResponse_Completion completion,
                                               void *userdata);
 napi_value
 OHAbility_SystemState_RequestSuspendDelayPromise(napi_env env,
-                                                 const OHAbility_PreventSleepRequest *request,
+                                                 const OHAbility_SuspendDelayRequest *request,
                                                  const OHAbility_CallOptions *options);
 int OHAbility_SystemState_ResolveProxy(const OHAbility_ResolveProxyRequest *request,
                                        const OHAbility_CallOptions *options,

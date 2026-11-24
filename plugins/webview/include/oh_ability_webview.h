@@ -112,6 +112,7 @@ struct OHAbility_NativeWebviewEvent {
 };
 struct OHAbility_NativeWebviewKeyEvent {
     const char *id;
+    const char *native_tag;
     uint32_t target_id;
     const char *kind;
     const char *key;
@@ -130,6 +131,8 @@ struct OHAbility_NativeWebviewSettings {
     const char *injected_javascript;
     bool has_html_base_url;
     const char *html_base_url;
+    bool has_forward_key_events;
+    bool forward_key_events;
 };
 struct OHAbility_WebviewAcknowledgement {
     bool accepted;
@@ -446,6 +449,8 @@ struct OHAbility_WebviewSchemeDeclaration {
 struct OHAbility_WebviewScriptRequest {
     const char *id;
     const char *script;
+    bool has_timeout_ms;
+    uint32_t timeout_ms;
 };
 struct OHAbility_WebviewScriptResponse {
     bool has_result;
@@ -544,6 +549,8 @@ struct OHAbility_WebviewCreateRequest {
     OHAbility_StringList https_intercept_protocol_list;
     bool has_incognito;
     bool incognito;
+    bool has_native_keyboard;
+    bool native_keyboard;
     OHAbility_WebviewCallbackOptions event_options;
 };
 struct OHAbility_WebviewPrintRequest {
@@ -959,13 +966,6 @@ int OHAbility_Webview_CreatePdf(const OHAbility_WebviewPrintRequest *request,
 napi_value OHAbility_Webview_CreatePdfPromise(napi_env env,
                                               const OHAbility_WebviewPrintRequest *request,
                                               const OHAbility_CallOptions *options);
-int OHAbility_Webview_CreateWithNativeKeyboard(
-    const OHAbility_WebviewCreateRequest *request, const OHAbility_CallOptions *options,
-    OHAbility_WebviewCreateResponse_Completion completion, void *userdata);
-napi_value
-OHAbility_Webview_CreateWithNativeKeyboardPromise(napi_env env,
-                                                  const OHAbility_WebviewCreateRequest *request,
-                                                  const OHAbility_CallOptions *options);
 int OHAbility_Webview_DefaultClearCookies(const OHAbility_WebviewDefaultStoreRequest *request,
                                           const OHAbility_CallOptions *options,
                                           OHAbility_WebviewAcknowledgement_Completion completion,

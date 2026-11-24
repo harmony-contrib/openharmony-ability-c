@@ -249,6 +249,7 @@ struct OHAbility_WindowStatusBarRequest {
     bool animated;
 };
 struct OHAbility_WindowTitleButtonRectResponse {
+    bool available;
     int32_t right;
     int32_t top;
     int32_t width;
@@ -714,13 +715,13 @@ int OHAbility_Window_SetPrivacyMode(const OHAbility_WindowPrivacyRequest *reques
 napi_value OHAbility_Window_SetPrivacyModePromise(napi_env env,
                                                   const OHAbility_WindowPrivacyRequest *request,
                                                   const OHAbility_CallOptions *options);
-int OHAbility_Window_SetShadowRadius(const OHAbility_WindowShadowRequest *request,
-                                     const OHAbility_CallOptions *options,
-                                     OHAbility_WindowAcknowledgement_Completion completion,
-                                     void *userdata);
-napi_value OHAbility_Window_SetShadowRadiusPromise(napi_env env,
-                                                   const OHAbility_WindowShadowRequest *request,
-                                                   const OHAbility_CallOptions *options);
+int OHAbility_Window_SetShadow(const OHAbility_WindowShadowRequest *request,
+                               const OHAbility_CallOptions *options,
+                               OHAbility_WindowAcknowledgement_Completion completion,
+                               void *userdata);
+napi_value OHAbility_Window_SetShadowPromise(napi_env env,
+                                             const OHAbility_WindowShadowRequest *request,
+                                             const OHAbility_CallOptions *options);
 int OHAbility_Window_SetStatusBar(const OHAbility_WindowStatusBarRequest *request,
                                   const OHAbility_CallOptions *options,
                                   OHAbility_WindowAcknowledgement_Completion completion,
