@@ -111,7 +111,16 @@ static void oh_on_surface_created(OH_NativeXComponent *component, void *window) 
     event.data.surface.offset_x = rect.left;
     event.data.surface.offset_y = rect.top;
     event.window_id = window_id;
-    oh_event_post(&event);
+    oh_state_lock();
+    void (*surface_created)(uint32_t, const OHAbility_Event *, void *) =
+        g_oh_state.host_callbacks.surface_created;
+    void *hooks_data = g_oh_state.host_callbacks_data;
+    oh_state_unlock();
+    if (surface_created != NULL) {
+        surface_created(window_id, &event, hooks_data);
+    } else {
+        oh_event_post(&event);
+    }
 }
 
 static void oh_on_surface_changed(OH_NativeXComponent *component, void *window) {

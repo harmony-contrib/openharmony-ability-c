@@ -139,6 +139,13 @@ typedef struct OHAbility_HostCallbacks {
      * queue. All hooks run outside locks. */
     bool (*main_thread_event)(napi_env env, const OHAbility_Event *event, void *userdata);
     void (*before_render_detach_window)(napi_env env, uint32_t window_id, void *userdata);
+    /** UI-thread hook called from OnSurfaceCreated after the native window and
+     * content rect snapshots are updated, replacing the default oh_event_post.
+     * When set, the host is responsible for posting `event` via
+     * OHAbility_PostEvent and may wait briefly for the application thread to
+     * commit the initial frame before ArkUI flushes the surface to
+     * RenderService. Runs outside framework locks. */
+    void (*surface_created)(uint32_t window_id, const OHAbility_Event *event, void *userdata);
 } OHAbility_HostCallbacks;
 int OHAbility_SetHostCallbacks(const OHAbility_HostCallbacks *callbacks, void *userdata);
 

@@ -94,6 +94,12 @@ static bool immediate_host_event(napi_env env, const OHAbility_Event *event, voi
     return true;
 }
 
+static void surface_created_hook(uint32_t window_id, const OHAbility_Event *event, void *data) {
+    assert(data == (void *)(uintptr_t)73);
+    assert(event != NULL && event->window_id == window_id);
+    (void)OHAbility_PostEvent(event);
+}
+
 static void session_disposed(napi_env env, void *data) {
     assert(data == (void *)(uintptr_t)73);
     if (getenv("OH_ABILITY_TEST_CLEANUP") != NULL) {
@@ -521,8 +527,12 @@ __attribute__((visibility("default"))) napi_value napi_register_module_v1(napi_e
     oh_test_native();
     assert(OHAbility_RegisterModule(env, exports) == 0);
     const OHAbility_HostCallbacks hooks = {.session_disposed = session_disposed,
-                                           .main_thread_event = immediate_host_event};
+                                           .main_thread_event = immediate_host_event,
+                                           .surface_created = surface_created_hook};
     assert(OHAbility_SetHostCallbacks(&hooks, (void *)(uintptr_t)73) == 0);
+    oh_state_lock();
+    assert(g_oh_state.host_callbacks.surface_created == surface_created_hook);
+    oh_state_unlock();
     const OHAbility_Plugin plugin = {.execution = OH_ABILITY_PLUGIN_ASYNC,
                                      .required_contexts =
                                          OH_ABILITY_CONTEXT_ABILITY | OH_ABILITY_CONTEXT_UI,
