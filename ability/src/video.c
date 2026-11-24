@@ -516,10 +516,29 @@ static int copy_frame(OHAbility_VideoNativeFrame *f, OHAbility_VideoFrame *out) 
     stage = "convert-planes";
     result = 0;
     if (!result && planes.planeCount >= (uint32_t)expected && planes.planeCount <= 4) {
-        for (int i = 0; i < expected; ++i)
-            source[i] = (OHAbility_VideoPlane){planes.planes[i].offset, planes.planes[i].rowStride,
-                                               planes.planes[i].columnStride};
+        bool ten = format == VIDEO_P010 || format == VIDEO_P010_VU;
+        bool planar = format == VIDEO_I420 || format == VIDEO_YV12;
+        uint32_t y_step = rgb ? 4u : ten ? 2u : 1u;
+        uint32_t uv_step = ten ? 4u : planar ? 1u : 2u;
         int32_t width = f->width, height = f->height;
+        /* Real HarmonyOS hardware allocators can populate OH_NativeBuffer_Plane
+         * with rowStride = pixel step and columnStride = row pitch (swapped vs.
+         * the NDK header comments). Normalize that exact layout before passing
+         * planes to oh_video_pixels_color, which still enforces strict bounds. */
+        bool swapped = width > 1 && config.stride > 0 &&
+                       planes.planes[0].columnStride >= (uint32_t)config.stride &&
+                       planes.planes[0].rowStride == y_step &&
+                       planes.planes[0].columnStride > planes.planes[0].rowStride;
+        for (int i = 1; i < expected && swapped; ++i) {
+            if (planes.planes[i].rowStride != uv_step ||
+                planes.planes[i].columnStride < planes.planes[i].rowStride)
+                swapped = false;
+        }
+        for (int i = 0; i < expected; ++i) {
+            uint32_t row = swapped ? planes.planes[i].columnStride : planes.planes[i].rowStride;
+            uint32_t step = swapped ? planes.planes[i].rowStride : planes.planes[i].columnStride;
+            source[i] = (OHAbility_VideoPlane){planes.planes[i].offset, row, step};
+        }
         /* Exclude decoder padding. Plane offsets/strides still describe the
          * full allocation, and are checked against its actual byte size. */
         if (width <= 0 || height <= 0 || width > config.width || height > config.height)

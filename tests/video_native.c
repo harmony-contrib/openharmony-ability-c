@@ -52,6 +52,7 @@ static int color_error, native_format = NATIVEBUFFER_PIXEL_FMT_RGBA_8888;
 static bool track_available = true;
 static int delayed_track_reads;
 static bool empty_rgb_planes;
+static bool swapped_planes;
 const char *OH_MD_KEY_COLOR_PRIMARIES = "color_primaries";
 const char *OH_MD_KEY_TRANSFER_CHARACTERISTICS = "transfer";
 const char *OH_MD_KEY_MATRIX_COEFFICIENTS = "matrix";
@@ -296,7 +297,9 @@ BufferHandle *OH_NativeWindow_GetBufferHandleFromNative(OHNativeWindowBuffer *b)
 }
 void OH_NativeBuffer_GetConfig(OH_NativeBuffer *b, OH_NativeBuffer_Config *out) {
     (void)b;
-    *out = (OH_NativeBuffer_Config){.width = 2, .height = 1, .stride = 8, .format = native_format};
+    int32_t stride = native_format == NATIVEBUFFER_PIXEL_FMT_YCBCR_420_SP ? 2 : 8;
+    *out = (OH_NativeBuffer_Config){
+        .width = 2, .height = 1, .stride = stride, .format = native_format};
 }
 int32_t OH_NativeBuffer_GetColorSpace(OH_NativeBuffer *b, OH_NativeBuffer_ColorSpace *out) {
     (void)b;
@@ -306,6 +309,12 @@ int32_t OH_NativeBuffer_GetColorSpace(OH_NativeBuffer *b, OH_NativeBuffer_ColorS
 int32_t OH_NativeBuffer_MapPlanes(OH_NativeBuffer *b, void **out, OH_NativeBuffer_Planes *planes) {
     *out = b->bytes;
     *planes = (OH_NativeBuffer_Planes){.planeCount = 1, .planes = {{0, 8, 4}}};
+    if (swapped_planes && native_format == NATIVEBUFFER_PIXEL_FMT_YCBCR_420_SP) {
+        *planes =
+            (OH_NativeBuffer_Planes){.planeCount = 3, .planes = {{0, 1, 2}, {2, 2, 2}, {3, 2, 2}}};
+    } else if (swapped_planes) {
+        *planes = (OH_NativeBuffer_Planes){.planeCount = 1, .planes = {{0, 4, 8}}};
+    }
     if (empty_rgb_planes)
         memset(planes, 0, sizeof(*planes));
     return 0;
@@ -392,6 +401,29 @@ int main(void) {
     empty_rgb_planes = true;
     color_case(NATIVEBUFFER_PIXEL_FMT_RGBA_8888, 2, 2, 2, 0, NATIVE_ERROR_UNKNOWN, 0, 3, 0);
     empty_rgb_planes = false;
+    swapped_planes = true;
+    color_case(NATIVEBUFFER_PIXEL_FMT_RGBA_8888, 2, 2, 2, 0, NATIVE_ERROR_UNKNOWN, 0, 3, 0);
+    {
+        native_format = NATIVEBUFFER_PIXEL_FMT_YCBCR_420_SP;
+        color_error = 0;
+        OHAbility_Video *sv = NULL;
+        OHAbility_VideoNativeFrame *sframe = NULL;
+        assert(OHAbility_VideoOpen(&source, wake, 42, &sv) == 0);
+        assert(OHAbility_VideoAcquireFrame(sv, &sframe) == 0);
+        /* 2x1 NV12 in 8 bytes: Y=[235,235], UV=[128,128], stride=2. */
+        sframe->window_buffer->native.bytes[0] = 235;
+        sframe->window_buffer->native.bytes[1] = 235;
+        sframe->window_buffer->native.bytes[2] = 128;
+        sframe->window_buffer->native.bytes[3] = 128;
+        OHAbility_VideoFrame spixels;
+        assert(OHAbility_VideoNativeFrameCopyRGBA(sframe, &spixels) == 0);
+        assert(spixels.rgba[0] >= 250 && spixels.rgba[1] >= 250 && spixels.rgba[2] >= 250);
+        free(spixels.rgba);
+        OHAbility_VideoNativeFrameRelease(sframe);
+        OHAbility_VideoClose(sv);
+        assert(live == 0);
+    }
+    swapped_planes = false;
     for (unsigned i = 0; i < sizeof(unavailable) / sizeof(*unavailable); i++)
         color_case(NATIVEBUFFER_PIXEL_FMT_RGBA_8888, 2, 2, 2, 0, unavailable[i], 0, 3, 0);
     color_case(NATIVEBUFFER_PIXEL_FMT_YCBCR_420_SP, 2, 2, 2, 0, NATIVE_ERROR_UNKNOWN, 0, 0, 0);
