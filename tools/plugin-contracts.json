@@ -1523,6 +1523,15 @@
           }
         ]
       },
+      "MenuCloseEvent": {
+        "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "String"
+          }
+        ]
+      },
       "MenuPopupCommandsRequest": {
         "fields": [
           {
@@ -1691,6 +1700,7 @@
       "MenuClickEvent": "ohos.menu.MenuClickEvent",
       "MenuCommandItem": "ohos.menu.CommandItem",
       "MenuOpenEvent": "ohos.menu.MenuOpenEvent",
+      "MenuCloseEvent": "ohos.menu.MenuCloseEvent",
       "MenuPopupCommandsRequest": "ohos.menu.PopupCommandsRequest",
       "MenuPopupMenubarRequest": "ohos.menu.PopupMenubarRequest",
       "MenuPopupRequest": "ohos.menu.PopupRequest",
@@ -1809,6 +1819,11 @@
       {
         "event": "menu-open",
         "request": "MenuOpenEvent",
+        "response": "bool"
+      },
+      {
+        "event": "menu-close",
+        "request": "MenuCloseEvent",
         "response": "bool"
       }
     ]

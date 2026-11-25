@@ -11,6 +11,7 @@ typedef struct OHAbility_MenuClickEvent OHAbility_MenuClickEvent;
 typedef struct OHAbility_MenuCommandItem OHAbility_MenuCommandItem;
 typedef struct OHAbility_MenuItemData OHAbility_MenuItemData;
 typedef struct OHAbility_MenuOpenEvent OHAbility_MenuOpenEvent;
+typedef struct OHAbility_MenuCloseEvent OHAbility_MenuCloseEvent;
 typedef struct OHAbility_MenuPopupCommandsRequest OHAbility_MenuPopupCommandsRequest;
 typedef struct OHAbility_MenuPopupMenubarRequest OHAbility_MenuPopupMenubarRequest;
 typedef struct OHAbility_MenuPopupRequest OHAbility_MenuPopupRequest;
@@ -51,6 +52,9 @@ struct OHAbility_MenuAcknowledgement {
 struct OHAbility_MenuClickEvent {
     const char *menu_id;
     bool has_window_id;
+    const char *window_id;
+};
+struct OHAbility_MenuCloseEvent {
     const char *window_id;
 };
 struct OHAbility_MenuCommandItem {
@@ -155,6 +159,9 @@ void OHAbility_MenuItemData_Destroy(OHAbility_MenuItemData *value);
 OHAbility_MenuOpenEvent *OHAbility_MenuOpenEvent_Clone(const OHAbility_MenuOpenEvent *value);
 void OHAbility_MenuOpenEvent_Clear(OHAbility_MenuOpenEvent *value);
 void OHAbility_MenuOpenEvent_Destroy(OHAbility_MenuOpenEvent *value);
+OHAbility_MenuCloseEvent *OHAbility_MenuCloseEvent_Clone(const OHAbility_MenuCloseEvent *value);
+void OHAbility_MenuCloseEvent_Clear(OHAbility_MenuCloseEvent *value);
+void OHAbility_MenuCloseEvent_Destroy(OHAbility_MenuCloseEvent *value);
 OHAbility_MenuPopupCommandsRequest *
 OHAbility_MenuPopupCommandsRequest_Clone(const OHAbility_MenuPopupCommandsRequest *value);
 void OHAbility_MenuPopupCommandsRequest_Clear(OHAbility_MenuPopupCommandsRequest *value);
@@ -247,11 +254,14 @@ napi_value OHAbility_Menu_SetMenubarVisiblePromise(napi_env env,
  * NULL handlers use conservative defaults (downloads/new windows denied, navigation allowed). */
 typedef int (*OHAbility_Menu_MenuClickReply)(const bool *response, void *reply_context);
 typedef int (*OHAbility_Menu_MenuOpenReply)(const bool *response, void *reply_context);
+typedef int (*OHAbility_Menu_MenuCloseReply)(const bool *response, void *reply_context);
 typedef struct OHAbility_Menu_Handlers {
     void (*on_menu_click)(const OHAbility_MenuClickEvent *request,
                           OHAbility_Menu_MenuClickReply reply, void *reply_context, void *userdata);
     void (*on_menu_open)(const OHAbility_MenuOpenEvent *request, OHAbility_Menu_MenuOpenReply reply,
                          void *reply_context, void *userdata);
+    void (*on_menu_close)(const OHAbility_MenuCloseEvent *request,
+                          OHAbility_Menu_MenuCloseReply reply, void *reply_context, void *userdata);
     void (*on_lifecycle)(const OHAbility_LifecycleEvent *event, void *userdata);
 } OHAbility_Menu_Handlers;
 int OHAbility_Menu_RegisterPlugin(const OHAbility_Menu_Handlers *handlers, void *userdata);

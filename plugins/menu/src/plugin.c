@@ -9,6 +9,7 @@ static const OC_Type oc_MenuClickEvent;
 static const OC_Type oc_MenuCommandItem;
 static const OC_Type oc_MenuItemData;
 static const OC_Type oc_MenuOpenEvent;
+static const OC_Type oc_MenuCloseEvent;
 static const OC_Type oc_MenuPopupCommandsRequest;
 static const OC_Type oc_MenuPopupMenubarRequest;
 static const OC_Type oc_MenuPopupRequest;
@@ -146,6 +147,20 @@ void OHAbility_MenuOpenEvent_Clear(OHAbility_MenuOpenEvent *value) {
 }
 void OHAbility_MenuOpenEvent_Destroy(OHAbility_MenuOpenEvent *value) {
     oc_destroy(&oc_MenuOpenEvent, value);
+}
+static const OC_Field fields_MenuCloseEvent[] = {
+    {"windowId", offsetof(OHAbility_MenuCloseEvent, window_id), OC_REQUIRED, &oc_string},
+};
+static const OC_Type oc_MenuCloseEvent = {OC_OBJECT, sizeof(OHAbility_MenuCloseEvent),
+                                          fields_MenuCloseEvent, 1, NULL};
+OHAbility_MenuCloseEvent *OHAbility_MenuCloseEvent_Clone(const OHAbility_MenuCloseEvent *value) {
+    return oc_clone(&oc_MenuCloseEvent, value);
+}
+void OHAbility_MenuCloseEvent_Clear(OHAbility_MenuCloseEvent *value) {
+    oc_clear(&oc_MenuCloseEvent, value);
+}
+void OHAbility_MenuCloseEvent_Destroy(OHAbility_MenuCloseEvent *value) {
+    oc_destroy(&oc_MenuCloseEvent, value);
 }
 static const OC_Field fields_MenuPopupCommandsRequest[] = {
     {"windowId", offsetof(OHAbility_MenuPopupCommandsRequest, window_id), OC_REQUIRED, &oc_string},
@@ -514,6 +529,9 @@ static int reply_MenuClick(const bool *response, void *context) {
 static int reply_MenuOpen(const bool *response, void *context) {
     return oc_reply(response, context);
 }
+static int reply_MenuClose(const bool *response, void *context) {
+    return oc_reply(response, context);
+}
 static OHAbility_Menu_Handlers handlers;
 static void *handler_data;
 static int on_event(napi_env env, const char *event, const char *request_type, napi_value value,
@@ -556,6 +574,27 @@ static int on_event(napi_env env, const char *event, const char *request_type, n
             oc_reply(&response, &reply);
         }
         oc_clear(&oc_MenuOpenEvent, &request);
+        if (!reply.replied)
+            return OH_ABILITY_ERROR_BRIDGE;
+        *out = reply.value;
+        return reply.status;
+    }
+    if (!strcmp(event, "menu-close")) {
+        if (!oc_named(request_type, response_type, "ohos.menu.MenuCloseEvent", "std.bool"))
+            return OH_ABILITY_ERROR_INVALID_ARG;
+        OHAbility_MenuCloseEvent request = {0};
+        int status = oc_decode(env, &oc_MenuCloseEvent, value, &request);
+        if (status)
+            return status;
+        OC_Reply reply = {.env = env, .type = &oc_bool, .status = OH_ABILITY_ERROR_BRIDGE};
+        bool dispatch = true;
+        if (dispatch && handlers.on_menu_close)
+            handlers.on_menu_close(&request, reply_MenuClose, &reply, handler_data);
+        else {
+            bool response = true;
+            oc_reply(&response, &reply);
+        }
+        oc_clear(&oc_MenuCloseEvent, &request);
         if (!reply.replied)
             return OH_ABILITY_ERROR_BRIDGE;
         *out = reply.value;

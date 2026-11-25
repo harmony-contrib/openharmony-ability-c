@@ -125,6 +125,7 @@ typedef struct OHAbility_State {
 
     /* Application loop. */
     OHAbility_AppCallbacks app_callbacks;
+    void *app_state;
     int app_callbacks_valid;
     int event_driven;
     OHAbility_HostCallbacks host_callbacks;

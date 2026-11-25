@@ -508,6 +508,70 @@ static void app_quit(void *state, int result) {
     assert(result == 7);
     app_quits++;
 }
+static int step_order[4];
+static int step_count;
+static pthread_mutex_t step_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t step_cond = PTHREAD_COND_INITIALIZER;
+static int step_quits;
+static int step_quit_result;
+static int step_app_init(void **state, int argc, char **argv) {
+    (void)argc;
+    (void)argv;
+    *state = (void *)(uintptr_t)42;
+    return 0;
+}
+static void step_app_event(void *state, const OHAbility_Event *event) {
+    assert(state == (void *)(uintptr_t)42);
+    if (event->kind != OH_ABILITY_EVENT_USER)
+        return;
+    int tag = (int)event->window_id;
+    assert(step_count < 4);
+    step_order[step_count++] = tag;
+    if (tag == 1) {
+        /* Nested step must dispatch FIFO event 2, then observe quit (0). */
+        assert(OHAbility_StepAppEvent() == 1);
+        assert(step_count == 2 && step_order[1] == 2);
+        assert(OHAbility_RequestQuit(9) == 0);
+        assert(OHAbility_StepAppEvent() == 0);
+    }
+}
+static void step_app_quit(void *state, int result) {
+    assert(state == (void *)(uintptr_t)42);
+    pthread_mutex_lock(&step_lock);
+    step_quits++;
+    step_quit_result = result;
+    pthread_cond_signal(&step_cond);
+    pthread_mutex_unlock(&step_lock);
+}
+static napi_value test_step_app(napi_env env, napi_callback_info info) {
+    (void)env;
+    (void)info;
+    /* Wrong thread must be rejected before an application thread runs. */
+    assert(OHAbility_StepAppEvent() == OH_ABILITY_ERROR_MAIN_THREAD);
+    step_count = 0;
+    pthread_mutex_lock(&step_lock);
+    step_quits = 0;
+    step_quit_result = 0;
+    pthread_mutex_unlock(&step_lock);
+    OHAbility_AppCallbacks callbacks = {
+        .init = step_app_init, .event = step_app_event, .quit = step_app_quit};
+    assert(OHAbility_StartApp(&callbacks) == 0);
+    OHAbility_Event first = {.kind = OH_ABILITY_EVENT_USER, .window_id = 1};
+    OHAbility_Event second = {.kind = OH_ABILITY_EVENT_USER, .window_id = 2};
+    assert(OHAbility_PostEvent(&first) == 0);
+    assert(OHAbility_PostEvent(&second) == 0);
+    oh_app_maybe_start();
+    assert(OHAbility_StepAppEvent() == OH_ABILITY_ERROR_MAIN_THREAD);
+    pthread_mutex_lock(&step_lock);
+    while (step_quits == 0)
+        pthread_cond_wait(&step_cond, &step_lock);
+    pthread_mutex_unlock(&step_lock);
+    oh_app_join();
+    assert(step_count == 2 && step_order[0] == 1 && step_order[1] == 2);
+    assert(step_quits == 1 && step_quit_result == 9);
+    return NULL;
+}
+
 static napi_value test_app(napi_env env, napi_callback_info info) {
     (void)env;
     (void)info;
@@ -555,6 +619,7 @@ __attribute__((visibility("default"))) napi_value napi_register_module_v1(napi_e
         {"joinWorker", NULL, join_worker, NULL, NULL, NULL, napi_default, NULL},
         {"snapshots", NULL, snapshots, NULL, NULL, NULL, napi_default, NULL},
         {"testApp", NULL, test_app, NULL, NULL, NULL, napi_default, NULL},
+        {"testStepApp", NULL, test_step_app, NULL, NULL, NULL, napi_default, NULL},
         {"testSurfaceFocus", NULL, test_surface_focus, NULL, NULL, NULL, napi_default, NULL},
         {"testPoll", NULL, test_poll, NULL, NULL, NULL, napi_default, NULL},
         {"mainGuard", NULL, on_main_guard, NULL, NULL, NULL, napi_default, NULL},

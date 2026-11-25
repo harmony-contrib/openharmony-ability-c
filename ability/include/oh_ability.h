@@ -115,6 +115,15 @@ int OHAbility_SetEventDriven(bool enabled);
  * deep-copied. */
 int OHAbility_PostEvent(const OHAbility_Event *event);
 
+/**
+ * Processes one queued application event on the application thread, blocking
+ * until an event arrives or quit is requested. Valid only inside StartApp
+ * callbacks on the application thread (for nested waits such as modal popup
+ * menus). Returns 1 if an event or idle tick ran, 0 if quit was requested, or
+ * a negative OHAbility_Error otherwise.
+ */
+int OHAbility_StepAppEvent(void);
+
 /** Alternative to StartApp: drain on the module's N-API main thread. Returns 1
  * for an owned event, 0 for an empty queue, or an error. Never mix with app
  * callbacks. Release every successful result with FreeEvent, including events

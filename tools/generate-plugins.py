@@ -27,7 +27,7 @@ EVENTS = {
 ('reduce-motion-changed','AccessibilityMotionState','AccessibilityEventAcknowledgement')],
 'clipboard':[],
 'global-shortcut':[('on-shortcut-triggered','ShortcutTriggeredEvent','bool')],
-'menu':[('menu-click','MenuClickEvent','bool'),('menu-open','MenuOpenEvent','bool')],
+'menu':[('menu-click','MenuClickEvent','bool'),('menu-open','MenuOpenEvent','bool'),('menu-close','MenuCloseEvent','bool')],
 'window':[('move-requested','WindowMoveRequested','WindowMoveResponse'),('close-requested','WindowCloseRequested','WindowCloseResponse')],
 'statusbar':[('icon-click','StatusBarIconClickEvent','bool'),('menu-click','StatusBarMenuClickEvent','bool')],
 'system-state':[('state-changed','SystemStateChangedEvent','bool'),('media-command','MediaCommandEvent','bool')],

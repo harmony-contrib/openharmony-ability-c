@@ -179,6 +179,13 @@ const testSubWindows = async (lifecycle) => {
     lifecycle.environmentCallback.onConfigurationUpdated({ language: 'zh-CN' });
     addon.snapshots();
     addon.testApp();
+    addon.disposeBridge(owner);
+    owner = 'step-app';
+    addon.init(bindings, owner, { basePath: '/tmp/test' });
+    addon.testStepApp();
+    addon.disposeBridge(owner);
+    owner = 'after-step';
+    addon.init(bindings, owner, { basePath: '/tmp/test' });
     addon.worker();
     for (let i = 0; i < 100 && addon.stats()[4] === 123; i++) await tick();
     addon.joinWorker();

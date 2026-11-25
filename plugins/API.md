@@ -134,6 +134,7 @@ ID: `ohos.menu`. Execution: `AsyncBridge`. Header: `oh_ability_menu.h`.
 |---|---|---|
 | `menu-click` | `OHAbility_MenuClickEvent` | `bool` |
 | `menu-open` | `OHAbility_MenuOpenEvent` | `bool` |
+| `menu-close` | `OHAbility_MenuCloseEvent` | `bool` |
 
 ## notification
 

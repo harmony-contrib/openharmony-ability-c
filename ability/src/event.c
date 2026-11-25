@@ -268,6 +268,63 @@ static void app_loop_idle_tick(void) {
     pthread_cond_timedwait(&g_oh_state.event_cond, &g_oh_state.lock, &deadline);
 }
 
+static int app_step_one(OHAbility_AppCallbacks callbacks, void *appstate) {
+    oh_state_lock();
+    while (g_oh_state.queue_count == 0) {
+        if (g_oh_state.quit_requested) {
+            oh_state_unlock();
+            return 0;
+        }
+        if (g_oh_state.event_driven) {
+            pthread_cond_wait(&g_oh_state.event_cond, &g_oh_state.lock);
+        } else {
+            app_loop_idle_tick();
+            int quit = g_oh_state.quit_requested;
+            size_t pending = g_oh_state.queue_count;
+            oh_state_unlock();
+            if (quit)
+                return 0;
+            if (pending == 0) {
+                if (callbacks.iterate != NULL) {
+                    callbacks.iterate(appstate);
+                }
+                return 1;
+            }
+            oh_state_lock();
+        }
+    }
+    if (g_oh_state.quit_requested) {
+        oh_state_unlock();
+        return 0;
+    }
+    OHAbility_Event ev = g_oh_state.queue[g_oh_state.queue_head];
+    g_oh_state.queue_head = (g_oh_state.queue_head + 1) % OHABILITY_QUEUE_CAPACITY;
+    g_oh_state.queue_count--;
+    oh_state_unlock();
+
+    if (callbacks.event != NULL) {
+        callbacks.event(appstate, &ev);
+    }
+    oh_event_free_strings(&ev);
+    return 1;
+}
+
+int OHAbility_StepAppEvent(void) {
+    oh_state_lock();
+    if (!g_oh_state.app_thread_started || !pthread_equal(g_oh_state.app_thread, pthread_self())) {
+        oh_state_unlock();
+        return OH_ABILITY_ERROR_MAIN_THREAD;
+    }
+    if (g_oh_state.quit_requested) {
+        oh_state_unlock();
+        return 0;
+    }
+    OHAbility_AppCallbacks callbacks = g_oh_state.app_callbacks;
+    void *appstate = g_oh_state.app_state;
+    oh_state_unlock();
+    return app_step_one(callbacks, appstate);
+}
+
 static void *app_thread_main(void *arg) {
     (void)arg;
     void *appstate = NULL;
@@ -288,48 +345,15 @@ static void *app_thread_main(void *arg) {
         }
     }
 
-    for (;;) {
-        oh_state_lock();
-        int quitting = g_oh_state.quit_requested;
-        oh_state_unlock();
-        if (quitting)
-            break;
-        OHAbility_Event batch[32];
-        int n = oh_event_try_pop_batch(batch, 32);
+    oh_state_lock();
+    g_oh_state.app_state = appstate;
+    oh_state_unlock();
 
-        if (n == 0) {
-            oh_state_lock();
-            if (g_oh_state.quit_requested) {
-                oh_state_unlock();
-                break;
-            }
-            if (g_oh_state.queue_count == 0) {
-                if (g_oh_state.event_driven) {
-                    pthread_cond_wait(&g_oh_state.event_cond, &g_oh_state.lock);
-                } else {
-                    app_loop_idle_tick();
-                }
-            }
-            int quit = g_oh_state.quit_requested;
-            oh_state_unlock();
-            if (quit) {
-                break;
-            }
-            if (callbacks.iterate != NULL) {
-                callbacks.iterate(appstate);
-            }
-            continue;
-        }
-
-        for (int i = 0; i < n; i++) {
-            if (callbacks.event != NULL) {
-                callbacks.event(appstate, &batch[i]);
-            }
-            oh_event_free_strings(&batch[i]);
-        }
+    while (app_step_one(callbacks, appstate) > 0) {
     }
 
     oh_state_lock();
+    g_oh_state.app_state = NULL;
     int result = g_oh_state.quit_result;
     oh_state_unlock();
 
