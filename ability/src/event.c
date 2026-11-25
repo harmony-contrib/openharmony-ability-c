@@ -7,6 +7,9 @@
  * posted from any thread; string fields are deep-copied on post and freed after
  * `AppEvent` returns.
  */
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include "oh_state.h"
 
 #include <stdlib.h>

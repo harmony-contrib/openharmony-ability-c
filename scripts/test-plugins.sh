@@ -30,7 +30,7 @@ if [[ "$(uname -s)" == Darwin ]]; then FLAGS+=(-undefined dynamic_lookup); fi
   "$ROOT_DIR/ability/src/secrets.c" "$ROOT_DIR/ability/src/audio.c" \
   "$ROOT_DIR/ability/src/state.c" "$ROOT_DIR/ability/src/module.c" "$ROOT_DIR/ability/src/lifecycle.c" \
   "$ROOT_DIR/ability/src/registry.c" "$ROOT_DIR/ability/src/bridge.c" "$ROOT_DIR/ability/src/event.c" "$ROOT_DIR/ability/src/configuration.c" \
-  "${SOURCES[@]}" -o "$TEST_DIR/plugins.node"
+  "${SOURCES[@]}" -lm -o "$TEST_DIR/plugins.node"
 if [[ "${1:-}" == --asan && "$(uname -s)" == Darwin ]]; then
   ASAN_RUNTIME="$($CC_BIN -print-file-name=libclang_rt.asan_osx_dynamic.dylib)"
   DYLD_INSERT_LIBRARIES="$ASAN_RUNTIME" ASAN_OPTIONS=detect_leaks=0 "$NODE_BIN" "$ROOT_DIR/tests/plugins.cjs" "$TEST_DIR/plugins.node" "$TEST_DIR/plugins.json"

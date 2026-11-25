@@ -7,9 +7,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: openharmony-rs/setup-ohos-sdk@v0.1
+      - uses: openharmony-rs/setup-ohos-sdk@v1
         with:
-          version: "5.0.0"
+          version: "7.0"
+          components: "native"
       - run: scripts/build.sh --example=sdl3 --minimal
       - run: cmake -S example/sdl3/tests -B build/sdl3-test -G Ninja
       - run: cmake --build build/sdl3-test --parallel
@@ -18,13 +19,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: openharmony-rs/setup-ohos-sdk@v0.1
+      - uses: openharmony-rs/setup-ohos-sdk@v1
         with:
-          version: "5.0.0"
+          version: "7.0"
+          components: "native"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: scripts/test.sh
+      - run: scripts/test-plugins.sh
+      - run: scripts/test-display-layout.sh
+      - run: scripts/test-video.sh
+      - run: scripts/test-webview-stream.sh
+      - run: scripts/test-window-color.sh
   build:
     runs-on: ubuntu-latest
     strategy:
@@ -33,9 +40,10 @@ jobs:
         configuration: [default, minimal]
     steps:
       - uses: actions/checkout@v4
-      - uses: openharmony-rs/setup-ohos-sdk@v0.1
+      - uses: openharmony-rs/setup-ohos-sdk@v1
         with:
-          version: "5.0.0"
+          version: "7.0"
+          components: "native"
       - name: Build
         shell: bash
         run: |

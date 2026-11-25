@@ -1,5 +1,8 @@
 /* Host NDK double: executes the real facade, including all failure cleanup.
  * Does not claim to exercise the OS media service or graphics allocator. */
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include "oh_ability_video.h"
 #include "video_internal.h"
 #include <assert.h>
@@ -405,7 +408,11 @@ int main(void) {
     color_case(NATIVEBUFFER_PIXEL_FMT_RGBA_8888, 2, 2, 2, 0, NATIVE_ERROR_UNKNOWN, 0, 3, 0);
     {
         native_format = NATIVEBUFFER_PIXEL_FMT_YCBCR_420_SP;
-        color_error = 0;
+        track_color[0] = 2;
+        track_color[1] = 2;
+        track_color[2] = 2;
+        track_color[3] = 0;
+        color_error = NATIVE_ERROR_UNKNOWN;
         OHAbility_Video *sv = NULL;
         OHAbility_VideoNativeFrame *sframe = NULL;
         assert(OHAbility_VideoOpen(&source, wake, 42, &sv) == 0);

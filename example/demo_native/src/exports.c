@@ -4,6 +4,9 @@
  * the per-plugin directories under src/plugins/ (each gated by its own OH_ABILITY_PLUGIN_* macro,
  * with explicit-error stubs when disabled).
  */
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -1,3 +1,6 @@
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include "oh_ability_webview_native.h"
 #include "oh_ability_webview_stream.h"
 #include <assert.h>

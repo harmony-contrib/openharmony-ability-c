@@ -1,4 +1,7 @@
 /* Session-scoped N-API transport. Only native data enters TSFN queues. */
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include "oh_state.h"
 
 #include <errno.h>

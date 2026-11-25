@@ -146,7 +146,7 @@ static void drag_payload(ArkUI_DragEvent *drag, OHAbility_Event *event) {
                             OH_UdsHtml_Destroy(html);
                         continue;
                     }
-                    char *type = strdup(types[j]);
+                    char *type = oh_strdup(types[j]);
                     unsigned char *copy = malloc(length ? length : 1);
                     if (!type || !copy) {
                         free(type);

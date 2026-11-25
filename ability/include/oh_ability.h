@@ -39,7 +39,15 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef __has_include
+#if __has_include(<arkui/common_type.h>)
 #include <arkui/common_type.h>
+#else
+#include <arkui/native_type.h>
+#endif
+#else
+#include <arkui/native_type.h>
+#endif
 #include <napi/native_api.h>
 #include <native_window/external_window.h>
 
