@@ -6,7 +6,7 @@ jobs:
   sdl3:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: openharmony-rs/setup-ohos-sdk@v1
         with:
           version: "7.0"
@@ -18,12 +18,12 @@ jobs:
   transport:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: openharmony-rs/setup-ohos-sdk@v1
         with:
           version: "7.0"
           components: "native"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - run: scripts/test.sh
@@ -39,7 +39,7 @@ jobs:
         arch: [arm64-v8a, x86_64]
         configuration: [default, minimal]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: openharmony-rs/setup-ohos-sdk@v1
         with:
           version: "7.0"

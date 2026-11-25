@@ -1,3 +1,6 @@
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include "video_internal.h"
 #include "video_pixels.h"
 #include <errno.h>

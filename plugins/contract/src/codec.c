@@ -1,3 +1,6 @@
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include "contract_internal.h"
 #include <math.h>
 #include <stdlib.h>
