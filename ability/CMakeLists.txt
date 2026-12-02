@@ -11,6 +11,7 @@ option(OH_ABILITY_ENABLE_IME "Enable IME support (links ohinputmethod)" ON)
 option(OH_ABILITY_ENABLE_DISPLAY "Enable display density queries (links native_display_manager)" ON)
 option(OH_ABILITY_PLUGIN_NODE "Enable the built-in ohos.node surface plugin" ON)
 option(OH_ABILITY_ENABLE_VIDEO "Enable AVPlayer video frame consumers (API 20+)" OFF)
+option(OH_ABILITY_ENABLE_CAMERA "Enable NDK Camera preview/photo and external textures" OFF)
 
 set(OH_ABILITY_SOURCES
     src/state.c
@@ -26,10 +27,14 @@ set(OH_ABILITY_SOURCES
     src/secrets.c
     src/audio.c
     src/configuration.c
+    src/device.c
     src/window_color.c
 )
 if(OH_ABILITY_ENABLE_VIDEO)
     list(APPEND OH_ABILITY_SOURCES src/video.c src/video_pixels.c src/video_gl.c src/video_gl_import.c)
+endif()
+if(OH_ABILITY_ENABLE_CAMERA)
+    list(APPEND OH_ABILITY_SOURCES src/camera.c)
 endif()
 if(OH_ABILITY_ENABLE_IME)
     list(APPEND OH_ABILITY_SOURCES src/ime.c)
@@ -73,7 +78,7 @@ if(OH_ABILITY_ENABLE_DISPLAY)
     target_link_libraries(oh_ability PUBLIC ${OHOS_DISPLAY_MANAGER_LIB})
 endif()
 
-foreach(native_lib udmf pixelmap asset_ndk ohaudio)
+foreach(native_lib udmf pixelmap asset_ndk ohaudio deviceinfo_ndk ohvibrator ohbattery_info native_window_manager)
     ohos_find_library(OHOS_${native_lib}_LIB ${native_lib})
     target_link_libraries(oh_ability PUBLIC ${OHOS_${native_lib}_LIB})
 endforeach()
@@ -82,5 +87,12 @@ if(OH_ABILITY_ENABLE_VIDEO)
     foreach(video_lib avplayer native_media_core native_media_codecbase native_image native_buffer EGL GLESv3)
         ohos_find_library(OHOS_${video_lib}_LIB ${video_lib})
         target_link_libraries(oh_ability PUBLIC ${OHOS_${video_lib}_LIB})
+    endforeach()
+endif()
+if(OH_ABILITY_ENABLE_CAMERA)
+    target_link_libraries(oh_ability PUBLIC m)
+    foreach(camera_lib ohcamera ohimage native_image native_buffer EGL GLESv3)
+        ohos_find_library(OHOS_${camera_lib}_LIB ${camera_lib})
+        target_link_libraries(oh_ability PUBLIC ${OHOS_${camera_lib}_LIB})
     endforeach()
 endif()

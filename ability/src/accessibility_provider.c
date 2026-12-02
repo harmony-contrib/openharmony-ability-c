@@ -1,16 +1,65 @@
 #include "oh_state.h"
 #include <limits.h>
 #include <math.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #if defined(__OHOS__) || defined(OH_ABILITY_NATIVE_TESTS)
 #include <arkui/native_interface_accessibility.h>
 #endif
 
+#define OH_ACCESS_SLOTS (OHABILITY_MAX_WINDOWS + 1)
+
+typedef struct OHAbility_AccessSlot {
+    bool in_use;
+    uint32_t window_id;
+    char instance_id[32];
+    OHAbility_AccessibilityNode *tree;
+    size_t tree_count;
+    int64_t accessibility_focus;
+    int64_t cursor_node;
+    int32_t cursor_position;
+    bool provider_active;
+#ifdef __OHOS__
+    ArkUI_AccessibilityProvider *provider;
+#endif
+} OHAbility_AccessSlot;
+
 static pthread_mutex_t tree_lock = PTHREAD_MUTEX_INITIALIZER;
-static OHAbility_AccessibilityNode *tree;
-static size_t tree_count;
-static int64_t accessibility_focus = -1;
+static OHAbility_AccessSlot slots[OH_ACCESS_SLOTS];
+
+static void init_slot_locked(OHAbility_AccessSlot *slot, uint32_t window_id) {
+    memset(slot, 0, sizeof(*slot));
+    slot->in_use = true;
+    slot->window_id = window_id;
+    slot->accessibility_focus = -1;
+    slot->cursor_node = -1;
+    snprintf(slot->instance_id, sizeof(slot->instance_id), "oh_ability_win_%u", window_id);
+}
+
+static OHAbility_AccessSlot *find_slot_locked(uint32_t window_id, bool create) {
+    if (window_id == 0) {
+        if (!slots[0].in_use)
+            init_slot_locked(&slots[0], 0);
+        return &slots[0];
+    }
+    OHAbility_AccessSlot *free_slot = NULL;
+    for (size_t i = 1; i < OH_ACCESS_SLOTS; ++i) {
+        if (slots[i].in_use && slots[i].window_id == window_id)
+            return &slots[i];
+        if (!slots[i].in_use && !free_slot)
+            free_slot = &slots[i];
+    }
+    if (!create || !free_slot)
+        return NULL;
+    init_slot_locked(free_slot, window_id);
+    return free_slot;
+}
+
+static void maybe_reclaim_slot_locked(OHAbility_AccessSlot *slot) {
+    if (slot && slot->window_id != 0 && !slot->provider_active && slot->tree_count == 0)
+        slot->in_use = false;
+}
 
 static ptrdiff_t find_node(const OHAbility_AccessibilityNode *nodes, size_t count, int64_t id) {
     for (size_t i = 0; i < count; ++i)
@@ -18,6 +67,7 @@ static ptrdiff_t find_node(const OHAbility_AccessibilityNode *nodes, size_t coun
             return (ptrdiff_t)i;
     return -1;
 }
+
 static void free_tree(OHAbility_AccessibilityNode *nodes, size_t count) {
     for (size_t i = 0; i < count; ++i) {
         free((void *)nodes[i].child_ids);
@@ -28,6 +78,7 @@ static void free_tree(OHAbility_AccessibilityNode *nodes, size_t count) {
     }
     free(nodes);
 }
+
 static int validate_tree(const OHAbility_AccessibilityNode *nodes, size_t count) {
     if ((!nodes && count) || count > 4096)
         return OH_ABILITY_ERROR_INVALID_ARG;
@@ -77,7 +128,9 @@ static int validate_tree(const OHAbility_AccessibilityNode *nodes, size_t count)
     return 0;
 }
 
-int OHAbility_UpdateAccessibilityTree(const OHAbility_AccessibilityNode *nodes, size_t count) {
+int OHAbility_UpdateAccessibilityTree(uint32_t window_id,
+                                      const OHAbility_AccessibilityNode *nodes,
+                                      size_t count) {
     int rc = validate_tree(nodes, count);
     if (rc)
         return rc;
@@ -104,44 +157,61 @@ int OHAbility_UpdateAccessibilityTree(const OHAbility_AccessibilityNode *nodes, 
         }
     }
     pthread_mutex_lock(&tree_lock);
-    OHAbility_AccessibilityNode *old = tree;
-    size_t old_count = tree_count;
-    tree = copy;
-    tree_count = count;
-    if (find_node(tree, tree_count, accessibility_focus) < 0)
-        accessibility_focus = -1;
+    OHAbility_AccessSlot *slot = find_slot_locked(window_id, count > 0);
+    if (!slot) {
+        pthread_mutex_unlock(&tree_lock);
+        free_tree(copy, count);
+        return count > 0 ? OH_ABILITY_ERROR_BRIDGE : 0;
+    }
+    OHAbility_AccessibilityNode *old = slot->tree;
+    size_t old_count = slot->tree_count;
+    slot->tree = copy;
+    slot->tree_count = count;
+    if (find_node(slot->tree, slot->tree_count, slot->accessibility_focus) < 0)
+        slot->accessibility_focus = -1;
+    maybe_reclaim_slot_locked(slot);
     pthread_mutex_unlock(&tree_lock);
     free_tree(old, old_count);
     return 0;
 }
 
 #if defined(__OHOS__) || defined(OH_ABILITY_NATIVE_TESTS)
-static int64_t cursor_node = -1;
-static int32_t cursor_position;
-static bool provider_active;
-#ifdef __OHOS__
-static ArkUI_AccessibilityProvider *provider;
-#endif
-static ptrdiff_t lookup(int64_t id) {
-    if (!provider_active)
+static OHAbility_AccessSlot *slot_for_instance_locked(const char *instance_id) {
+    if (!instance_id)
+        return find_slot_locked(0, false);
+    const char *prefix = "oh_ability_win_";
+    size_t plen = strlen(prefix);
+    if (strncmp(instance_id, prefix, plen) != 0)
+        return NULL;
+    char *end = NULL;
+    unsigned long wid = strtoul(instance_id + plen, &end, 10);
+    if (!*(instance_id + plen) || !end || *end != '\0' || wid > UINT32_MAX)
+        return NULL;
+    return find_slot_locked((uint32_t)wid, false);
+}
+
+static ptrdiff_t lookup_slot(const OHAbility_AccessSlot *slot, int64_t id) {
+    if (!slot || !slot->provider_active)
         return -1;
     if (id == -1) {
-        for (size_t i = 0; i < tree_count; ++i)
-            if (tree[i].parent_id == -1)
+        for (size_t i = 0; i < slot->tree_count; ++i)
+            if (slot->tree[i].parent_id == -1)
                 return (ptrdiff_t)i;
     }
-    return find_node(tree, tree_count, id);
+    return find_node(slot->tree, slot->tree_count, id);
 }
-static bool descendant(size_t index, int64_t root) {
+
+static bool descendant_slot(const OHAbility_AccessSlot *slot, size_t index, int64_t root) {
     for (;;) {
-        if (tree[index].id == root)
+        if (slot->tree[index].id == root)
             return true;
-        ptrdiff_t parent = find_node(tree, tree_count, tree[index].parent_id);
+        ptrdiff_t parent = find_node(slot->tree, slot->tree_count, slot->tree[index].parent_id);
         if (parent < 0)
             return false;
         index = (size_t)parent;
     }
 }
+
 static int32_t utf16_length(const char *value) {
     int32_t count = 0;
     for (const unsigned char *p = (const unsigned char *)value; *p && count < INT32_MAX - 2; ++p)
@@ -149,10 +219,12 @@ static int32_t utf16_length(const char *value) {
             count += (*p >= 0xf0 && *p <= 0xf4) ? 2 : 1;
     return count;
 }
-static int fill_info(size_t index, ArkUI_AccessibilityElementInfo *info) {
+
+static int fill_info_slot(const OHAbility_AccessSlot *slot, size_t index,
+                          ArkUI_AccessibilityElementInfo *info) {
     if (!info)
         return ARKUI_ACCESSIBILITY_NATIVE_RESULT_OUT_OF_MEMORY;
-    const OHAbility_AccessibilityNode *n = &tree[index];
+    const OHAbility_AccessibilityNode *n = &slot->tree[index];
     ArkUI_AccessibleRect rect = {(int32_t)n->x, (int32_t)n->y, (int32_t)((double)n->x + n->width),
                                  (int32_t)((double)n->y + n->height)};
     ArkUI_AccessibleAction actions[32];
@@ -175,7 +247,7 @@ static int fill_info(size_t index, ArkUI_AccessibilityElementInfo *info) {
     SET(AccessibilityDescription, n->description);
     SET(ScreenRect, &rect);
     SET(Focused, n->focused);
-    SET(AccessibilityFocused, n->id == accessibility_focus);
+    SET(AccessibilityFocused, n->id == slot->accessibility_focus);
     SET(Focusable, n->focusable);
     SET(Enabled, !n->disabled);
     SET(Visible, true);
@@ -194,82 +266,96 @@ static int fill_info(size_t index, ArkUI_AccessibilityElementInfo *info) {
         rc = -1;
     return rc;
 }
-static int32_t find_by_id(int64_t id, ArkUI_AccessibilitySearchMode mode, int32_t request,
-                          ArkUI_AccessibilityElementInfoList *list) {
+
+static int32_t find_by_id_inst(const char *instance_id, int64_t id,
+                               ArkUI_AccessibilitySearchMode mode, int32_t request,
+                               ArkUI_AccessibilityElementInfoList *list) {
     (void)request;
     if (!list || ((unsigned)mode & ~15u))
         return ARKUI_ACCESSIBILITY_NATIVE_RESULT_BAD_PARAMETER;
     pthread_mutex_lock(&tree_lock);
-    ptrdiff_t index = lookup(id);
+    OHAbility_AccessSlot *slot = slot_for_instance_locked(instance_id);
+    ptrdiff_t index = lookup_slot(slot, id);
     int rc = -1;
     if (index >= 0) {
-        rc = fill_info((size_t)index, OH_ArkUI_AddAndGetAccessibilityElementInfo(list));
-        for (size_t i = 0; !rc && i < tree_count; ++i) {
+        rc = fill_info_slot(slot, (size_t)index, OH_ArkUI_AddAndGetAccessibilityElementInfo(list));
+        for (size_t i = 0; !rc && i < slot->tree_count; ++i) {
             if (i == (size_t)index)
                 continue;
             bool include =
                 ((mode & ARKUI_ACCESSIBILITY_NATIVE_SEARCH_MODE_PREFETCH_PREDECESSORS) &&
-                 descendant((size_t)index, tree[i].id)) ||
+                 descendant_slot(slot, (size_t)index, slot->tree[i].id)) ||
                 ((mode & ARKUI_ACCESSIBILITY_NATIVE_SEARCH_MODE_PREFETCH_SIBLINGS) &&
-                 tree[i].parent_id == tree[index].parent_id) ||
+                 slot->tree[i].parent_id == slot->tree[index].parent_id) ||
                 ((mode & ARKUI_ACCESSIBILITY_NATIVE_SEARCH_MODE_PREFETCH_CHILDREN) &&
-                 tree[i].parent_id == tree[index].id) ||
+                 slot->tree[i].parent_id == slot->tree[index].id) ||
                 ((mode & ARKUI_ACCESSIBILITY_NATIVE_SEARCH_MODE_PREFETCH_RECURSIVE_CHILDREN) &&
-                 descendant(i, tree[index].id));
+                 descendant_slot(slot, i, slot->tree[index].id));
             if (include)
-                rc = fill_info(i, OH_ArkUI_AddAndGetAccessibilityElementInfo(list));
+                rc = fill_info_slot(slot, i, OH_ArkUI_AddAndGetAccessibilityElementInfo(list));
         }
     }
     pthread_mutex_unlock(&tree_lock);
     return rc;
 }
-static int32_t find_by_text(int64_t id, const char *text, int32_t request,
-                            ArkUI_AccessibilityElementInfoList *list) {
+
+static int32_t find_by_text_inst(const char *instance_id, int64_t id, const char *text,
+                                 int32_t request, ArkUI_AccessibilityElementInfoList *list) {
     (void)request;
     if (!text || !list)
         return ARKUI_ACCESSIBILITY_NATIVE_RESULT_BAD_PARAMETER;
     pthread_mutex_lock(&tree_lock);
-    ptrdiff_t root = lookup(id);
+    OHAbility_AccessSlot *slot = slot_for_instance_locked(instance_id);
+    ptrdiff_t root = lookup_slot(slot, id);
     int rc = root < 0 ? -1 : 0;
-    for (size_t i = 0; root >= 0 && !rc && i < tree_count; ++i)
-        if (descendant(i, tree[root].id) &&
-            (strstr(tree[i].label, text) || (!tree[i].password && strstr(tree[i].value, text)) ||
-             strstr(tree[i].description, text)))
-            rc = fill_info(i, OH_ArkUI_AddAndGetAccessibilityElementInfo(list));
+    for (size_t i = 0; root >= 0 && !rc && i < slot->tree_count; ++i)
+        if (descendant_slot(slot, i, slot->tree[root].id) &&
+            (strstr(slot->tree[i].label, text) ||
+             (!slot->tree[i].password && strstr(slot->tree[i].value, text)) ||
+             strstr(slot->tree[i].description, text)))
+            rc = fill_info_slot(slot, i, OH_ArkUI_AddAndGetAccessibilityElementInfo(list));
     pthread_mutex_unlock(&tree_lock);
     return rc;
 }
-static int32_t find_focused(int64_t id, ArkUI_AccessibilityFocusType type, int32_t request,
-                            ArkUI_AccessibilityElementInfo *info) {
+
+static int32_t find_focused_inst(const char *instance_id, int64_t id,
+                                 ArkUI_AccessibilityFocusType type, int32_t request,
+                                 ArkUI_AccessibilityElementInfo *info) {
     (void)request;
     if (type != ARKUI_ACCESSIBILITY_NATIVE_FOCUS_TYPE_INPUT &&
         type != ARKUI_ACCESSIBILITY_NATIVE_FOCUS_TYPE_ACCESSIBILITY)
         return -2;
     pthread_mutex_lock(&tree_lock);
-    ptrdiff_t root = lookup(id);
+    OHAbility_AccessSlot *slot = slot_for_instance_locked(instance_id);
+    ptrdiff_t root = lookup_slot(slot, id);
     int rc = -1;
-    for (size_t i = 0; root >= 0 && i < tree_count; ++i)
+    for (size_t i = 0; root >= 0 && i < slot->tree_count; ++i)
         if ((type == ARKUI_ACCESSIBILITY_NATIVE_FOCUS_TYPE_INPUT
-                 ? tree[i].focused
-                 : tree[i].id == accessibility_focus) &&
-            descendant(i, tree[root].id)) {
-            rc = fill_info(i, info);
+                 ? slot->tree[i].focused
+                 : slot->tree[i].id == slot->accessibility_focus) &&
+            descendant_slot(slot, i, slot->tree[root].id)) {
+            rc = fill_info_slot(slot, i, info);
             break;
         }
     pthread_mutex_unlock(&tree_lock);
     return rc;
 }
-static int32_t find_next(int64_t id, ArkUI_AccessibilityFocusMoveDirection direction,
-                         int32_t request, ArkUI_AccessibilityElementInfo *info) {
+
+static int32_t find_next_inst(const char *instance_id, int64_t id,
+                              ArkUI_AccessibilityFocusMoveDirection direction, int32_t request,
+                              ArkUI_AccessibilityElementInfo *info) {
     (void)request;
     pthread_mutex_lock(&tree_lock);
-    ptrdiff_t index = lookup(id), best = -1;
+    OHAbility_AccessSlot *slot = slot_for_instance_locked(instance_id);
+    ptrdiff_t index = lookup_slot(slot, id), best = -1;
     double best_distance = HUGE_VAL;
-    for (size_t i = 0; index >= 0 && i < tree_count; ++i) {
-        if (i == (size_t)index || !tree[i].focusable || tree[i].disabled)
+    for (size_t i = 0; index >= 0 && i < slot->tree_count; ++i) {
+        if (i == (size_t)index || !slot->tree[i].focusable || slot->tree[i].disabled)
             continue;
-        double dx = (double)tree[i].x + tree[i].width / 2 - tree[index].x - tree[index].width / 2;
-        double dy = (double)tree[i].y + tree[i].height / 2 - tree[index].y - tree[index].height / 2;
+        double dx = (double)slot->tree[i].x + slot->tree[i].width / 2 - slot->tree[index].x -
+                    slot->tree[index].width / 2;
+        double dy = (double)slot->tree[i].y + slot->tree[i].height / 2 - slot->tree[index].y -
+                    slot->tree[index].height / 2;
         double distance = dx * dx + dy * dy;
         bool eligible = false;
         switch (direction) {
@@ -301,18 +387,21 @@ static int32_t find_next(int64_t id, ArkUI_AccessibilityFocusMoveDirection direc
             best_distance = distance;
         }
     }
-    int rc = best < 0 ? -1 : fill_info((size_t)best, info);
+    int rc = best < 0 ? -1 : fill_info_slot(slot, (size_t)best, info);
     pthread_mutex_unlock(&tree_lock);
     return rc;
 }
+
 static const char *action_argument(ArkUI_AccessibilityActionArguments *args, const char *key) {
     char *value = NULL;
     if (args)
         OH_ArkUI_FindAccessibilityActionArgumentByKey(args, key, &value);
     return value ? value : "";
 }
-static int32_t execute_action(int64_t id, ArkUI_Accessibility_ActionType action,
-                              ArkUI_AccessibilityActionArguments *args, int32_t request) {
+
+static int32_t execute_action_inst(const char *instance_id, int64_t id,
+                                   ArkUI_Accessibility_ActionType action,
+                                   ArkUI_AccessibilityActionArguments *args, int32_t request) {
     (void)request;
     const char *argument = "";
     char selection[128];
@@ -331,36 +420,40 @@ static int32_t execute_action(int64_t id, ArkUI_Accessibility_ActionType action,
                action == ARKUI_ACCESSIBILITY_NATIVE_ACTION_TYPE_PREVIOUS_HTML_ITEM)
         argument = action_argument(args, "htmlElement");
     pthread_mutex_lock(&tree_lock);
-    ptrdiff_t index = lookup(id);
+    OHAbility_AccessSlot *slot = slot_for_instance_locked(instance_id);
+    ptrdiff_t index = lookup_slot(slot, id);
     bool focus_action = action == ARKUI_ACCESSIBILITY_NATIVE_ACTION_TYPE_GAIN_ACCESSIBILITY_FOCUS ||
                         action == ARKUI_ACCESSIBILITY_NATIVE_ACTION_TYPE_CLEAR_ACCESSIBILITY_FOCUS;
     int rc = -1;
     uint32_t bit = (uint32_t)action;
-    if (index >= 0 && !tree[index].disabled && bit && !(bit & (bit - 1)) &&
-        ((tree[index].actions & bit) || (focus_action && tree[index].focusable))) {
+    if (index >= 0 && !slot->tree[index].disabled && bit && !(bit & (bit - 1)) &&
+        ((slot->tree[index].actions & bit) || (focus_action && slot->tree[index].focusable))) {
         int32_t cursor = 0;
         bool valid = true;
         if (action == ARKUI_ACCESSIBILITY_NATIVE_ACTION_TYPE_SET_CURSOR_POSITION) {
             char *end;
             long position = strtol(argument, &end, 10);
-            valid =
-                *argument && !*end && position >= 0 && position <= utf16_length(tree[index].value);
+            valid = *argument && !*end && position >= 0 &&
+                    position <= utf16_length(slot->tree[index].value);
             if (valid)
                 cursor = (int32_t)position;
         }
-        OHAbility_Event event = {.kind = OH_ABILITY_EVENT_ACCESSIBILITY_ACTION};
-        event.data.accessibility_action.node_id = tree[index].id;
+        OHAbility_Event event = {
+            .kind = OH_ABILITY_EVENT_ACCESSIBILITY_ACTION,
+            .window_id = slot->window_id,
+        };
+        event.data.accessibility_action.node_id = slot->tree[index].id;
         event.data.accessibility_action.action = action;
         event.data.accessibility_action.argument = argument;
         if (valid && !oh_event_post(&event)) {
             if (action == ARKUI_ACCESSIBILITY_NATIVE_ACTION_TYPE_GAIN_ACCESSIBILITY_FOCUS)
-                accessibility_focus = tree[index].id;
+                slot->accessibility_focus = slot->tree[index].id;
             if (action == ARKUI_ACCESSIBILITY_NATIVE_ACTION_TYPE_CLEAR_ACCESSIBILITY_FOCUS &&
-                accessibility_focus == tree[index].id)
-                accessibility_focus = -1;
+                slot->accessibility_focus == slot->tree[index].id)
+                slot->accessibility_focus = -1;
             if (action == ARKUI_ACCESSIBILITY_NATIVE_ACTION_TYPE_SET_CURSOR_POSITION) {
-                cursor_node = tree[index].id;
-                cursor_position = cursor;
+                slot->cursor_node = slot->tree[index].id;
+                slot->cursor_position = cursor;
             }
             rc = 0;
         }
@@ -368,83 +461,186 @@ static int32_t execute_action(int64_t id, ArkUI_Accessibility_ActionType action,
     pthread_mutex_unlock(&tree_lock);
     return rc;
 }
-static int32_t clear_focus(void) {
+
+static int32_t clear_focus_inst(const char *instance_id) {
     pthread_mutex_lock(&tree_lock);
+    OHAbility_AccessSlot *slot = slot_for_instance_locked(instance_id);
     int rc = 0;
-    if (accessibility_focus >= 0) {
-        OHAbility_Event event = {.kind = OH_ABILITY_EVENT_ACCESSIBILITY_ACTION};
-        event.data.accessibility_action.node_id = accessibility_focus;
+    if (slot && slot->provider_active && slot->accessibility_focus >= 0) {
+        OHAbility_Event event = {
+            .kind = OH_ABILITY_EVENT_ACCESSIBILITY_ACTION,
+            .window_id = slot->window_id,
+        };
+        event.data.accessibility_action.node_id = slot->accessibility_focus;
         event.data.accessibility_action.action =
             ARKUI_ACCESSIBILITY_NATIVE_ACTION_TYPE_CLEAR_ACCESSIBILITY_FOCUS;
         rc = oh_event_post(&event);
         if (!rc)
-            accessibility_focus = -1;
+            slot->accessibility_focus = -1;
     }
     pthread_mutex_unlock(&tree_lock);
     return rc ? -1 : 0;
 }
-static int32_t get_cursor(int64_t id, int32_t request, int32_t *position) {
+
+static int32_t get_cursor_inst(const char *instance_id, int64_t id, int32_t request,
+                               int32_t *position) {
     (void)request;
     if (!position)
         return -2;
     pthread_mutex_lock(&tree_lock);
-    ptrdiff_t index = lookup(id);
+    OHAbility_AccessSlot *slot = slot_for_instance_locked(instance_id);
+    ptrdiff_t index = lookup_slot(slot, id);
     int rc = -1;
-    if (index >= 0 && tree[index].editable) {
-        int32_t length = utf16_length(tree[index].value);
-        *position =
-            tree[index].id == cursor_node && cursor_position <= length ? cursor_position : length;
+    if (index >= 0 && slot->tree[index].editable) {
+        int32_t length = utf16_length(slot->tree[index].value);
+        *position = slot->tree[index].id == slot->cursor_node && slot->cursor_position <= length
+                        ? slot->cursor_position
+                        : length;
         rc = 0;
     }
     pthread_mutex_unlock(&tree_lock);
     return rc;
 }
-static ArkUI_AccessibilityProviderCallbacks callbacks = {
-    .findAccessibilityNodeInfosById = find_by_id,
-    .findAccessibilityNodeInfosByText = find_by_text,
-    .findFocusedAccessibilityNode = find_focused,
-    .findNextFocusAccessibilityNode = find_next,
-    .executeAccessibilityAction = execute_action,
-    .clearFocusedFocusAccessibilityNode = clear_focus,
-    .getAccessibilityNodeCursorPosition = get_cursor,
+
+static ArkUI_AccessibilityProviderCallbacksWithInstance callbacks_with_instance = {
+    .findAccessibilityNodeInfosById = find_by_id_inst,
+    .findAccessibilityNodeInfosByText = find_by_text_inst,
+    .findFocusedAccessibilityNode = find_focused_inst,
+    .findNextFocusAccessibilityNode = find_next_inst,
+    .executeAccessibilityAction = execute_action_inst,
+    .clearFocusedFocusAccessibilityNode = clear_focus_inst,
+    .getAccessibilityNodeCursorPosition = get_cursor_inst,
 };
+
+static int32_t find_by_id_main(int64_t id, ArkUI_AccessibilitySearchMode mode, int32_t request,
+                               ArkUI_AccessibilityElementInfoList *list) {
+    return find_by_id_inst(NULL, id, mode, request, list);
+}
+static int32_t find_by_text_main(int64_t id, const char *text, int32_t request,
+                                 ArkUI_AccessibilityElementInfoList *list) {
+    return find_by_text_inst(NULL, id, text, request, list);
+}
+static int32_t find_focused_main(int64_t id, ArkUI_AccessibilityFocusType type, int32_t request,
+                                 ArkUI_AccessibilityElementInfo *info) {
+    return find_focused_inst(NULL, id, type, request, info);
+}
+static int32_t find_next_main(int64_t id, ArkUI_AccessibilityFocusMoveDirection direction,
+                              int32_t request, ArkUI_AccessibilityElementInfo *info) {
+    return find_next_inst(NULL, id, direction, request, info);
+}
+static int32_t execute_action_main(int64_t id, ArkUI_Accessibility_ActionType action,
+                                   ArkUI_AccessibilityActionArguments *args, int32_t request) {
+    return execute_action_inst(NULL, id, action, args, request);
+}
+static int32_t clear_focus_main(void) { return clear_focus_inst(NULL); }
+static int32_t get_cursor_main(int64_t id, int32_t request, int32_t *position) {
+    return get_cursor_inst(NULL, id, request, position);
+}
+
+static ArkUI_AccessibilityProviderCallbacks callbacks_main = {
+    .findAccessibilityNodeInfosById = find_by_id_main,
+    .findAccessibilityNodeInfosByText = find_by_text_main,
+    .findFocusedAccessibilityNode = find_focused_main,
+    .findNextFocusAccessibilityNode = find_next_main,
+    .executeAccessibilityAction = execute_action_main,
+    .clearFocusedFocusAccessibilityNode = clear_focus_main,
+    .getAccessibilityNodeCursorPosition = get_cursor_main,
+};
+
 #ifdef OH_ABILITY_NATIVE_TESTS
 ArkUI_AccessibilityProviderCallbacks *oh_accessibility_test_callbacks(void) {
-    provider_active = true;
-    return &callbacks;
+    pthread_mutex_lock(&tree_lock);
+    OHAbility_AccessSlot *slot = find_slot_locked(0, true);
+    if (slot)
+        slot->provider_active = true;
+    pthread_mutex_unlock(&tree_lock);
+    return &callbacks_main;
+}
+
+ArkUI_AccessibilityProviderCallbacksWithInstance *
+oh_accessibility_test_callbacks_with_instance(uint32_t window_id, char *out_instance_id,
+                                              size_t cap) {
+    pthread_mutex_lock(&tree_lock);
+    OHAbility_AccessSlot *slot = find_slot_locked(window_id, true);
+    if (slot) {
+        slot->provider_active = true;
+        if (out_instance_id && cap > 0)
+            snprintf(out_instance_id, cap, "%s", slot->instance_id);
+    }
+    pthread_mutex_unlock(&tree_lock);
+    return slot ? &callbacks_with_instance : NULL;
+}
+
+void oh_accessibility_test_detach(uint32_t window_id) {
+    pthread_mutex_lock(&tree_lock);
+    OHAbility_AccessSlot *slot = find_slot_locked(window_id, false);
+    if (slot) {
+        slot->provider_active = false;
+        slot->accessibility_focus = slot->cursor_node = -1;
+        maybe_reclaim_slot_locked(slot);
+    }
+    pthread_mutex_unlock(&tree_lock);
+    OHAbility_UpdateAccessibilityTree(window_id, NULL, 0);
 }
 #endif
+
 #ifdef __OHOS__
-int oh_accessibility_attach(ArkUI_NodeHandle node) {
+int oh_accessibility_attach(ArkUI_NodeHandle node, uint32_t window_id) {
     /* API 23 accepts CUSTOM nodes only. Our mounted XComponent uses the API 13
      * provider accessor in xcomponent.c (the sole owner of its NDK header). */
-    provider = NULL;
+    ArkUI_AccessibilityProvider *provider = NULL;
     if (__builtin_available(ohos 23.0.0, *)) {
         if (OH_ArkUI_NativeModule_GetNativeAccessibilityProvider(&node, &provider))
             provider = NULL;
     }
     if (!provider) {
-        if (oh_xc_accessibility_provider(&provider) || !provider)
+        if (oh_xc_accessibility_provider(window_id, &provider) || !provider)
             return OH_ABILITY_ERROR_NOT_READY;
     }
     pthread_mutex_lock(&tree_lock);
-    provider_active = true;
+    OHAbility_AccessSlot *slot = find_slot_locked(window_id, true);
+    if (!slot) {
+        pthread_mutex_unlock(&tree_lock);
+        return OH_ABILITY_ERROR_BRIDGE;
+    }
+    slot->provider = provider;
+    slot->provider_active = true;
+    char instance_id[32];
+    snprintf(instance_id, sizeof(instance_id), "%s", slot->instance_id);
     pthread_mutex_unlock(&tree_lock);
-    if (OH_ArkUI_AccessibilityProviderRegisterCallback(provider, &callbacks)) {
-        oh_accessibility_detach();
+
+    int32_t rc = 0;
+    if (__builtin_available(ohos 15.0.0, *)) {
+        rc = OH_ArkUI_AccessibilityProviderRegisterCallbackWithInstance(
+            instance_id, provider, &callbacks_with_instance);
+    } else if (window_id == 0) {
+        rc = OH_ArkUI_AccessibilityProviderRegisterCallback(provider, &callbacks_main);
+    } else {
+        /* API 13-14 has no per-instance callback registration; leave sub-window
+         * mounted without an accessibility provider rather than aborting mount. */
+        oh_accessibility_detach(window_id);
+        return 0;
+    }
+    if (rc) {
+        oh_accessibility_detach(window_id);
         return OH_ABILITY_ERROR_BRIDGE;
     }
     return 0;
 }
-void oh_accessibility_detach(void) {
+
+void oh_accessibility_detach(uint32_t window_id) {
     pthread_mutex_lock(&tree_lock);
-    provider_active = false;
-    accessibility_focus = cursor_node = -1;
+    OHAbility_AccessSlot *slot = find_slot_locked(window_id, false);
+    if (slot) {
+        slot->provider_active = false;
+        slot->accessibility_focus = slot->cursor_node = -1;
+        /* The provider is borrowed from the node and dies with it. All callback
+         * storage is static; late queries see provider_active=false. */
+        slot->provider = NULL;
+        maybe_reclaim_slot_locked(slot);
+    }
     pthread_mutex_unlock(&tree_lock);
-    /* The provider is borrowed from the node and dies with it. All callback
-     * storage is static; late queries see provider_active=false. */
-    provider = NULL;
-    OHAbility_UpdateAccessibilityTree(NULL, 0);
+    OHAbility_UpdateAccessibilityTree(window_id, NULL, 0);
 }
 #endif
 #endif

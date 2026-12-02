@@ -53,6 +53,7 @@
 
 #include "oh_ability_accessibility_provider.h"
 #include "oh_ability_audio.h"
+#include "oh_ability_device.h"
 #include "oh_ability_drag.h"
 #include "oh_ability_error.h"
 #include "oh_ability_events.h"
@@ -242,6 +243,11 @@ int OHAbility_SetFrameRate(int32_t min, int32_t max, int32_t preferred);
  */
 int OHAbility_GetConfiguration(OHAbility_Configuration *out);
 void OHAbility_FreeConfiguration(OHAbility_Configuration *configuration);
+/** Returns the OpenHarmony device type ("phone", "tablet", "2in1", "tv",
+ * "wearable", "car", "default", or "" when unknown). Static lifetime. */
+const char *OHAbility_GetDeviceType(void);
+/** Reports whether the device is a desktop/2in1 form factor ("2in1" or "pc"). */
+bool OHAbility_IsDesktopDevice(void);
 int OHAbility_GetContentRect(OHAbility_Rect *out);
 int OHAbility_GetWindowRect(OHAbility_Rect *out);
 /** Per-window variants: 0 delegates to the main-window accessor. Unknown

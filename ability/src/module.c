@@ -104,6 +104,21 @@ static napi_value oh_napi_read_continue_snapshot(napi_env env, napi_callback_inf
     return status == napi_ok ? value : NULL;
 }
 
+static napi_value oh_napi_is_desktop_device(napi_env env, napi_callback_info info) {
+    (void)info;
+    napi_value value = NULL;
+    napi_get_boolean(env, OHAbility_IsDesktopDevice(), &value);
+    return value;
+}
+
+static napi_value oh_napi_device_type(napi_env env, napi_callback_info info) {
+    (void)info;
+    const char *kind = OHAbility_GetDeviceType();
+    napi_value value = NULL;
+    napi_create_string_utf8(env, kind ? kind : "", NAPI_AUTO_LENGTH, &value);
+    return value;
+}
+
 int OHAbility_SetHostCallbacks(const OHAbility_HostCallbacks *callbacks, void *userdata) {
     if (callbacks == NULL)
         return OH_ABILITY_ERROR_INVALID_ARG;
@@ -183,6 +198,8 @@ int OHAbility_RegisterModule(napi_env env, napi_value exports) {
         {"onBridgeSyncEvent", oh_napi_on_bridge_sync_event},
         {"onBridgeLifecycle", oh_napi_on_bridge_lifecycle},
         {"readContinueSnapshot", oh_napi_read_continue_snapshot},
+        {"isDesktopDevice", oh_napi_is_desktop_device},
+        {"deviceType", oh_napi_device_type},
     };
 
     for (size_t i = 0; i < sizeof(exports_table) / sizeof(exports_table[0]); i++) {

@@ -535,7 +535,7 @@ static napi_value oh_render_window(napi_env env, napi_callback_info info, bool p
     oh_state_unlock();
 
 #ifdef __OHOS__
-    if (oh_drag_attach(node, node_api) || (window_id == 0 && oh_accessibility_attach(node))) {
+    if (oh_drag_attach(node, node_api) || oh_accessibility_attach(node, window_id)) {
         oh_xc_dispose_window(window_id);
         napi_throw_error(env, "oh_ability/node", "failed to attach native drag/accessibility");
         return NULL;
@@ -590,8 +590,7 @@ void oh_xc_dispose_window(uint32_t window_id) {
             hooks.before_render_detach(env, hooks_data);
 #ifdef __OHOS__
         oh_drag_detach(node);
-        if (window_id == 0)
-            oh_accessibility_detach();
+        oh_accessibility_detach(window_id);
 #endif
         if (slot != NULL)
             OH_ArkUI_NodeContent_RemoveNode(slot, node);
@@ -664,8 +663,17 @@ napi_value oh_napi_dispose_all_renders(napi_env env, napi_callback_info info) {
 }
 
 #ifdef __OHOS__
-int oh_xc_accessibility_provider(ArkUI_AccessibilityProvider **provider) {
-    OH_NativeXComponent *component = oh_xc_current_component();
+int oh_xc_accessibility_provider(uint32_t window_id, ArkUI_AccessibilityProvider **provider) {
+    OH_NativeXComponent *component = NULL;
+    oh_state_lock();
+    if (window_id == 0) {
+        component = g_oh_state.mounted_component;
+    } else {
+        OHAbility_WindowMount *mount = oh_window_mount_locked(window_id, false);
+        if (mount != NULL)
+            component = mount->component;
+    }
+    oh_state_unlock();
     return component ? OH_NativeXComponent_GetNativeAccessibilityProvider(component, provider) : -1;
 }
 #endif

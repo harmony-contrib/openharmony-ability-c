@@ -11,6 +11,10 @@ const cleanup = spawnSync(process.execPath, [require.resolve('./cleanup.cjs'), p
 assert.equal(cleanup.status, 0, cleanup.stderr);
 assert.match(cleanup.stderr, /C_ENV_CLEANUP_COMPLETE/);
 const addon = require(process.argv[2]);
+assert.equal(typeof addon.isDesktopDevice, 'function');
+assert.equal(addon.isDesktopDevice(), false);
+assert.equal(typeof addon.deviceType, 'function');
+assert.equal(addon.deviceType(), 'default');
 const tick = () => new Promise((resolve) => setTimeout(resolve, 30));
 let owner = 'first';
 let invocations = [];

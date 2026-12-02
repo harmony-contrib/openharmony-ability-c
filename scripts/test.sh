@@ -32,6 +32,7 @@ if [[ "$(uname -s)" == Darwin ]]; then LINK_FLAGS=(-undefined dynamic_lookup); f
   "$ROOT_DIR/ability/src/bridge.c" \
   "$ROOT_DIR/ability/src/event.c" \
   "$ROOT_DIR/ability/src/configuration.c" \
+  "$ROOT_DIR/ability/src/device.c" \
   -o "$TEST_DIR/transport.node"
 if [[ "${1:-}" == --asan && "$(uname -s)" == Darwin ]]; then
   ASAN_RUNTIME="$($CC_BIN -print-file-name=libclang_rt.asan_osx_dynamic.dylib)"

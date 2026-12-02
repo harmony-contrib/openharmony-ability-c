@@ -6,6 +6,36 @@
 #include "oh_state.h"
 
 #include <stdlib.h>
+#include <string.h>
+#ifdef __OHOS__
+#include <deviceinfo.h>
+#endif
+
+#ifndef __OHOS__
+static char oh_test_device_type[64] = "default";
+
+void oh_set_test_device_type(const char *value) {
+    if (value == NULL) {
+        oh_test_device_type[0] = '\0';
+        return;
+    }
+    snprintf(oh_test_device_type, sizeof(oh_test_device_type), "%s", value);
+}
+#endif
+
+const char *OHAbility_GetDeviceType(void) {
+#ifdef __OHOS__
+    const char *kind = OH_GetDeviceType();
+    return kind != NULL ? kind : "";
+#else
+    return oh_test_device_type;
+#endif
+}
+
+bool OHAbility_IsDesktopDevice(void) {
+    const char *kind = OHAbility_GetDeviceType();
+    return strcmp(kind, "2in1") == 0 || strcmp(kind, "pc") == 0;
+}
 
 int oh_configuration_from_object(napi_env env, napi_value object, OHAbility_Configuration *out) {
     napi_value value;

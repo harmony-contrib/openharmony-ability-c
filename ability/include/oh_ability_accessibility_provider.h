@@ -17,12 +17,16 @@ typedef struct OHAbility_AccessibilityNode {
     bool password, editable, scrollable;
     uint32_t actions;
 } OHAbility_AccessibilityNode;
-/* Any thread; atomically replaces a deep copy. NULL,0 clears the tree.
- * At most 4096 nodes. One root (parent_id=-1), unique nonnegative IDs, consistent parent/child
- * edges. IDs must fit int32_t because the NDK element setters accept int32_t. Bounds are screen
- * pixels; actions is the ArkUI native action bit mask. Snapshot order supplies forward/backward
+/* Any thread; atomically replaces a deep copy for window_id (0 = main window,
+ * positive = sub-window). NULL,0 clears that window's tree.
+ * At most 4096 nodes per window. One root (parent_id=-1), unique nonnegative
+ * IDs, consistent parent/child edges. IDs must fit int32_t because the NDK
+ * element setters accept int32_t. Bounds are screen pixels; actions is the
+ * ArkUI native action bit mask. Snapshot order supplies forward/backward
  * traversal order. */
-int OHAbility_UpdateAccessibilityTree(const OHAbility_AccessibilityNode *nodes, size_t count);
+int OHAbility_UpdateAccessibilityTree(uint32_t window_id,
+                                      const OHAbility_AccessibilityNode *nodes,
+                                      size_t count);
 #ifdef __cplusplus
 }
 #endif

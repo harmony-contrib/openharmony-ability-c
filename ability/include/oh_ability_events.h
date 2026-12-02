@@ -299,6 +299,7 @@ typedef enum OHAbility_EventKind {
     OH_ABILITY_EVENT_DRAG_END,
     OH_ABILITY_EVENT_ACCESSIBILITY_ACTION,
     OH_ABILITY_EVENT_WINDOW_CLOSED,
+    OH_ABILITY_EVENT_WINDOW_CLOSE_REQUESTED,
 } OHAbility_EventKind;
 
 typedef struct OHAbility_Event {

@@ -1,5 +1,6 @@
 // The public C interface must also parse in C++20 (where "requires" is a keyword).
 #include "oh_ability.h"
+#include "oh_ability_camera.h"
 #include "oh_ability_video.h"
 
 int main() {

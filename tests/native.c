@@ -95,8 +95,18 @@ int32_t OH_ArkUI_FindAccessibilityActionArgumentByKey(ArkUI_AccessibilityActionA
     return 0;
 }
 extern ArkUI_AccessibilityProviderCallbacks *oh_accessibility_test_callbacks(void);
+extern ArkUI_AccessibilityProviderCallbacksWithInstance *
+oh_accessibility_test_callbacks_with_instance(uint32_t window_id, char *out_instance_id,
+                                              size_t cap);
+extern void oh_accessibility_test_detach(uint32_t window_id);
 extern OHAbility_AudioStream *oh_audio_test_open(int32_t, int32_t);
 extern void oh_audio_test_read(OHAbility_AudioStream *, void *, size_t);
+extern void oh_device_test_set_battery(double level, bool charging, bool low_power);
+extern void oh_device_test_last_haptic(char *kind_out, size_t cap, int32_t *duration_out,
+                                       int32_t *usage_out);
+extern void oh_device_test_last_nav_bar(uint32_t *window_id_out, bool *enabled_out,
+                                        bool *animated_out);
+extern void oh_set_test_device_type(const char *type);
 
 static void drain(void) {
     OHAbility_Event event;
@@ -277,7 +287,7 @@ static void *tree_worker(void *arg) {
     (void)arg;
     OHAbility_AccessibilityNode root = {.id = 0, .parent_id = -1, .label = "concurrent"};
     for (size_t i = 0; i < 300; ++i)
-        assert(!OHAbility_UpdateAccessibilityTree(&root, 1));
+        assert(!OHAbility_UpdateAccessibilityTree(0, &root, 1));
     return NULL;
 }
 static void test_accessibility(void) {
@@ -310,7 +320,7 @@ static void test_accessibility(void) {
          .checked = true,
          .actions = ARKUI_ACCESSIBILITY_NATIVE_ACTION_TYPE_CLICK},
     };
-    assert(!OHAbility_UpdateAccessibilityTree(nodes, 3));
+    assert(!OHAbility_UpdateAccessibilityTree(0, nodes, 3));
     label[0] = 'X';
     children[0] = 77;
     ArkUI_AccessibilityElementInfoList list = {0};
@@ -319,13 +329,13 @@ static void test_accessibility(void) {
     assert(list.count == 3 && list.nodes[0].children[0] == 1);
     assert(!strcmp(list.nodes[1].label, "editable") && list.nodes[2].checked);
     assert(list.nodes[1].rect.rightBottomX == 40 && list.nodes[1].rect.rightBottomY == 60);
-    assert(OHAbility_UpdateAccessibilityTree(nodes, 3) == OH_ABILITY_ERROR_INVALID_ARG);
+    assert(OHAbility_UpdateAccessibilityTree(0, nodes, 3) == OH_ABILITY_ERROR_INVALID_ARG);
     children[0] = 1;
     nodes[2].id = 1;
-    assert(OHAbility_UpdateAccessibilityTree(nodes, 3) == OH_ABILITY_ERROR_INVALID_ARG);
+    assert(OHAbility_UpdateAccessibilityTree(0, nodes, 3) == OH_ABILITY_ERROR_INVALID_ARG);
     nodes[2].id = 2;
     nodes[1].width = NAN;
-    assert(OHAbility_UpdateAccessibilityTree(nodes, 3) == OH_ABILITY_ERROR_INVALID_ARG);
+    assert(OHAbility_UpdateAccessibilityTree(0, nodes, 3) == OH_ABILITY_ERROR_INVALID_ARG);
     nodes[1].width = 30;
     list.count = 0;
     assert(!cb->findAccessibilityNodeInfosByText(0, "editable", 0, &list));
@@ -384,7 +394,43 @@ static void test_accessibility(void) {
         assert(list.count == 1 && list.nodes[0].id == 0);
     }
     pthread_join(worker, NULL);
-    assert(!OHAbility_UpdateAccessibilityTree(NULL, 0));
+    /* Multi-window isolation: window 0 and sub-window 7 maintain independent trees and actions. */
+    char main_inst[32] = {0}, sub_inst[32] = {0};
+    ArkUI_AccessibilityProviderCallbacksWithInstance *inst_cb =
+        oh_accessibility_test_callbacks_with_instance(0, main_inst, sizeof(main_inst));
+    assert(inst_cb && oh_accessibility_test_callbacks_with_instance(7, sub_inst, sizeof(sub_inst)));
+    assert(strcmp(main_inst, sub_inst) != 0);
+    int64_t sub_children[] = {10};
+    OHAbility_AccessibilityNode sub_nodes[] = {
+        {.id = 0, .parent_id = -1, .child_ids = sub_children, .child_count = 1, .label = "subroot"},
+        {.id = 10,
+         .parent_id = 0,
+         .label = "subbutton",
+         .focusable = true,
+         .actions = ARKUI_ACCESSIBILITY_NATIVE_ACTION_TYPE_CLICK},
+    };
+    assert(!OHAbility_UpdateAccessibilityTree(7, sub_nodes, 2));
+    list.count = 0;
+    assert(!inst_cb->findAccessibilityNodeInfosById(
+        sub_inst, -1, ARKUI_ACCESSIBILITY_NATIVE_SEARCH_MODE_PREFETCH_CHILDREN, 0, &list));
+    assert(list.count == 2 && !strcmp(list.nodes[1].label, "subbutton"));
+    list.count = 0;
+    assert(!inst_cb->findAccessibilityNodeInfosById(main_inst, 0, 0, 0, &list));
+    assert(list.count == 1 && !strcmp(list.nodes[0].label, "concurrent"));
+    drain();
+    assert(!inst_cb->executeAccessibilityAction(
+        sub_inst, 10, ARKUI_ACCESSIBILITY_NATIVE_ACTION_TYPE_CLICK, NULL, 0));
+    assert(oh_event_try_pop_batch(&event, 1) == 1);
+    assert(event.kind == OH_ABILITY_EVENT_ACCESSIBILITY_ACTION && event.window_id == 7 &&
+           event.data.accessibility_action.node_id == 10);
+    OHAbility_FreeEvent(&event);
+    oh_accessibility_test_detach(7);
+    list.count = 0;
+    assert(inst_cb->findAccessibilityNodeInfosById(sub_inst, -1, 0, 0, &list));
+    list.count = 0;
+    assert(!inst_cb->findAccessibilityNodeInfosById(main_inst, 0, 0, 0, &list));
+    assert(list.count == 1 && !strcmp(list.nodes[0].label, "concurrent"));
+    assert(!OHAbility_UpdateAccessibilityTree(0, NULL, 0));
     assert(cb->findAccessibilityNodeInfosById(-1, 0, 0, &list));
 }
 static int16_t sample(const uint8_t *bytes) {
@@ -415,6 +461,35 @@ static void test_audio(void) {
     OHAbility_AudioStreamClose(s);
     OHAbility_AudioStreamClose(NULL);
 }
+static void test_device(void) {
+    assert(OHAbility_PlayHaptic(NULL) == OH_ABILITY_ERROR_INVALID_ARG);
+    assert(OHAbility_GetBatteryStatus(NULL) == OH_ABILITY_ERROR_INVALID_ARG);
+    char kind[32] = {0};
+    int32_t duration = 0, usage = 0;
+    assert(OHAbility_PlayHaptic("selection") == OH_ABILITY_ERROR_OK);
+    oh_device_test_last_haptic(kind, sizeof(kind), &duration, &usage);
+    assert(strcmp(kind, "selection") == 0 && duration == 10 && usage == 5);
+    assert(OHAbility_PlayHaptic("error") == OH_ABILITY_ERROR_OK);
+    oh_device_test_last_haptic(kind, sizeof(kind), &duration, &usage);
+    assert(strcmp(kind, "error") == 0 && duration == 50 && usage == 7);
+
+    oh_device_test_set_battery(0.72, true, false);
+    OHAbility_BatteryStatus bat = {0};
+    assert(OHAbility_GetBatteryStatus(&bat) == OH_ABILITY_ERROR_OK);
+    assert(bat.level > 0.71 && bat.level < 0.73 && bat.charging && !bat.low_power);
+
+    assert(OHAbility_SetNavigationBarEnabled(0, false, true) == OH_ABILITY_ERROR_OK);
+    uint32_t nav_win = 99;
+    bool nav_en = true, nav_anim = false;
+    oh_device_test_last_nav_bar(&nav_win, &nav_en, &nav_anim);
+    assert(nav_win == 0 && !nav_en && nav_anim);
+
+    oh_set_test_device_type("2in1");
+    assert(strcmp(OHAbility_GetDeviceType(), "2in1") == 0 && OHAbility_IsDesktopDevice());
+    oh_set_test_device_type("phone");
+    assert(strcmp(OHAbility_GetDeviceType(), "phone") == 0 && !OHAbility_IsDesktopDevice());
+    oh_set_test_device_type("default");
+}
 void oh_test_native(void) {
     assert(!OHAbility_GetMountedNode());
     test_events();
@@ -422,6 +497,7 @@ void oh_test_native(void) {
     test_secrets();
     test_accessibility();
     test_audio();
+    test_device();
     assert(OHAbility_StartDrag(NULL) == OH_ABILITY_ERROR_INVALID_ARG);
     OHAbility_DragData drag = {.uris_newline = "https://invalid"};
     assert(OHAbility_StartDrag(&drag) == OH_ABILITY_ERROR_INVALID_ARG);
