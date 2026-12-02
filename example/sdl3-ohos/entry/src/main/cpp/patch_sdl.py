@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT OR Apache-2.0
 """Create a marked embedding build from one pinned official SDL source tree."""
 import argparse
 from pathlib import Path

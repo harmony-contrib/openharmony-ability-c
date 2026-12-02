@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /*
  * ohos.files plugin — file dialog demos (OH_ABILITY_PLUGIN_FILES, default ON).
  * Outbound-only: the ArkTS FilesPlugin owns the DocumentViewPicker flow.

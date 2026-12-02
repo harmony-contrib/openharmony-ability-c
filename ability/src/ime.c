@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /*
  * IME support: a native text editor proxy with an owned surrounding-text
  * snapshot. Text mutations are serialized through the application event queue.

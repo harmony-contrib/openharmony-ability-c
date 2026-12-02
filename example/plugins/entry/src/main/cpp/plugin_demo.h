@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #ifndef ABILITY_PLUGIN_DEMO_H
 #define ABILITY_PLUGIN_DEMO_H
 #include <napi/native_api.h>

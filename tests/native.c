@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /* Native state machines run on the host; these NDK doubles only copy the
  * provider's output, so query/action logic remains production code. */
 #include "oh_state.h"

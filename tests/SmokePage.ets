@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 import { DefaultXComponent } from "@ohos-rs/ability";
 import hilog from "@ohos.hilog";
 import {

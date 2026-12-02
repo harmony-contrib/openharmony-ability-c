@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /* Decoder buffers are imported as external textures. A GPU pass normalizes
  * crop/transform/colour into the caller's SDR or floating point texture.
  * No CPU map/read/upload.

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #include "plugin_demo.h"
 #include "plugin_registration.inc"
 #include <hilog/log.h>

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 const assert = require('node:assert/strict');
 const addon = require(process.argv[2]);
 const bindings={bridgeInvoke(){return Promise.resolve({accepted:true});},bridgeInvokeSync(){return {accepted:true};},bridgeDispatch(){}};

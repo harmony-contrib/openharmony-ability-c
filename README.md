@@ -156,5 +156,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for reporting issues, development checks 
 ## License
 
 Project-owned code is available under [MIT](LICENSE-MIT) **or** [Apache-2.0](LICENSE-APACHE),
-at your option (`MIT OR Apache-2.0`). See [LICENSE](LICENSE). Third-party code, SDL sample assets
+at your option (`MIT OR Apache-2.0`). See [LICENSE](LICENSE) and [NOTICE](NOTICE). Third-party code, SDL sample assets
 and DevEco template material retain their applicable terms; see [third-party notices](THIRD_PARTY_NOTICES.md).

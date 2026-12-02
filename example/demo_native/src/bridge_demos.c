@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /*
  * Shared bridge demo helpers: N-API object construction, deferred promise plumbing, the
  * disabled-plugin stub, and the back-press interceptor state. Per-plugin code lives in

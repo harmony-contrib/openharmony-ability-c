@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
 cmake_minimum_required(VERSION 3.18)
 include(cmake/SDL3.cmake)
 ohos_find_library(OHOS_NATIVE_BUFFER_LIB native_buffer)

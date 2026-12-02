@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #include "native_presenter.h"
 
 #include <native_buffer/native_buffer.h>

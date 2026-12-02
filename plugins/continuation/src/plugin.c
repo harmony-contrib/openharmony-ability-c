@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #include "oh_ability_continuation.h"
 bool OHAbility_Continuation_IsRestore(void) { return OHAbility_IsContinuationRestore(); }
 char *OHAbility_Continuation_TakeData(void) { return OHAbility_TakeContinuationData(); }

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const addon = require(process.argv[2]);

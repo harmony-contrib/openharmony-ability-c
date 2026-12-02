@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /* Platform doubles only: transport, contracts, resource ownership and controller state are real. */
 #include <assert.h>
 #include <oh_ability_resource.h>

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /* Test-only decoder lease, used by video_shader.py with ANGLE. Texture import
  * is a 2D stand-in; the real upload implementation and GL state handling run.
  * This fixture is not evidence for an OHOS decoder allocator or external OES. */

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /*
  * ohos.permission plugin (OH_ABILITY_PLUGIN_PERMISSION, default ON).
  *

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #include "oh_state.h"
 #include <limits.h>
 #include <math.h>

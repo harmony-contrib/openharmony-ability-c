@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /* Real Node N-API transport tests; only the OHOS renderer/platform is stubbed.
  */
 #include "oh_state.h"

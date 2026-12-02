@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #include "oh_ability_drag.h"
 /*
  * Pure C event surface for the openharmony-ability bridge.

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #ifndef SDL_OHOS_EXAMPLE_EMBEDDED_H
 #define SDL_OHOS_EXAMPLE_EMBEDDED_H
 #include "oh_ability.h"

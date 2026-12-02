@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /*
  * Parses the ArkTS onConfigurationUpdated payload (10 fields) into OHAbility_Configuration,
  * mirroring the Rust configuration module. Missing properties fall back to defaults.

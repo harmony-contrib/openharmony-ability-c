@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #ifndef OH_ABILITY_SCREENSHOT_H
 #define OH_ABILITY_SCREENSHOT_H
 #include <oh_ability_webview.h>

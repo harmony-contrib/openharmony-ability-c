@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 import { DefaultXComponent } from "@ohos-rs/ability";
 import { getSdlStats } from "libsdl3_example.so";
 

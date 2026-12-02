@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /* The historical demo uses the same optional public facade as other C hosts. */
 #include "demo_common.h"
 #ifdef OH_ABILITY_PLUGIN_WINDOW

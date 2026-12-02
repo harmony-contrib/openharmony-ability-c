@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #define SDL_MAIN_HANDLED
 #include <SDL3/SDL_main.h>
 #include <stdio.h>

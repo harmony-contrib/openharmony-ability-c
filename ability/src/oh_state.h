@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /*
  * Internal framework state shared by all oh_ability source files.
  * Not installed; consumers include only <oh_ability.h>.

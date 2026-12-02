@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #include "oh_ability_display_layout.h"
 #include <oh_ability_error.h>
 #include <stdlib.h>

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #define _POSIX_C_SOURCE 200809L
 #include "oh_ability_clipboard_native.h"
 #include <database/pasteboard/oh_pasteboard.h>

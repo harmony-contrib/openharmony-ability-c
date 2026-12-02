@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /*
  * Event ring queue + application thread (SDL-style
  * AppInit/AppEvent/AppIterate/AppQuit).

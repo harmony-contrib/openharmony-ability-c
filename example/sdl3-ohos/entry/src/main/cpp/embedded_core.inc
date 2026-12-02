@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /* Included only by the patched upstream SDL_openharmony.c. The normal SDL
  * platform services below remain upstream implementations; host ownership differs. */
 int SDL_OpenHarmonyEmbeddedRegister(napi_env env, napi_value exports) {

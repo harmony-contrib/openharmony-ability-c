@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #include "oh_ability_screenshot.h"
 int OHAbility_Screenshot_Capture(const char *id, const OHAbility_CallOptions *options,
                                  OHAbility_WebviewCaptureResponse_Completion completion,

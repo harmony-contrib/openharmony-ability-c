@@ -1,0 +1,14 @@
+OpenHarmony Ability C
+Copyright 2025-present richerfu
+
+This project is dual-licensed under either of:
+
+  - MIT License (LICENSE-MIT)
+  - Apache License, Version 2.0 (LICENSE-APACHE)
+
+at your option (SPDX-License-Identifier: MIT OR Apache-2.0).
+
+Third-party components (including SDL3 and its sample/test assets), DevEco
+Native C++ template material, and host/SDK dependencies retain their own
+applicable notices and terms. See THIRD_PARTY_NOTICES.md and the notices
+in licenses/.

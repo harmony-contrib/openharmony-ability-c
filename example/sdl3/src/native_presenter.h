@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #ifndef SDL3_EXAMPLE_NATIVE_PRESENTER_H
 #define SDL3_EXAMPLE_NATIVE_PRESENTER_H
 

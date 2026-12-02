@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 /* C demo declarations, maintained with its N-API export table. */
 /* eslint-disable */
 

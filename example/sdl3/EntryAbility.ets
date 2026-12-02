@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 import { NativeAbility } from "@ohos-rs/ability";
 import window from "@ohos.window";
 

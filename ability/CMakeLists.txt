@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Pure C framework library: implements the @ohos-rs/ability native module
 # contract and the SDL-style application model for business C code.
 #

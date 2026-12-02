@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 const addon = require(process.argv[2]);
 addon.registerCreateSubWindowTsfn(() => Promise.resolve(1));
 addon.init({

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /* Host doubles verify ownership, metadata and GL state only. They do not
  * validate a device's EGLImage/native-buffer implementation. */
 #include "video_internal.h"

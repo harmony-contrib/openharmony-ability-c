@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Use the official, unmodified stable release. Only this optional example fetches SDL.
 include(FetchContent)
 if(POLICY CMP0135)

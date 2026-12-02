@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /* OHOS declares the cancellation constant but does not export pthread_setcanceltype.
  * SDL main already skips this block for SDL_PLATFORM_OPENHARMONY. Apply the same
  * behavior only to stable SDL's pthread source; retain real pthread/TLS support.

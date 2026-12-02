@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #ifndef OH_ABILITY_DEVICE_H
 #define OH_ABILITY_DEVICE_H
 

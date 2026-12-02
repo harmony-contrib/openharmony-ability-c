@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #include "video_internal.h"
 #include <EGL/egl.h>
 #include <EGL/eglext.h>

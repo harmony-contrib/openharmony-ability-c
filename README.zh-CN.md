@@ -148,5 +148,5 @@ scripts/test-video.sh
 ## 许可证
 
 本项目自有代码可任选 [MIT](LICENSE-MIT) 或 [Apache-2.0](LICENSE-APACHE)，SPDX 表达式为
-`MIT OR Apache-2.0`，见 [LICENSE](LICENSE)。第三方代码、SDL 示例资源和 DevEco 模板材料保留
+`MIT OR Apache-2.0`，见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。第三方代码、SDL 示例资源和 DevEco 模板材料保留
 其适用条款，见[第三方许可说明](THIRD_PARTY_NOTICES.md)。

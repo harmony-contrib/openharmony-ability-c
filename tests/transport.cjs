@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const cleanup = spawnSync(process.execPath, [require.resolve('./cleanup.cjs'), process.argv[2]], {

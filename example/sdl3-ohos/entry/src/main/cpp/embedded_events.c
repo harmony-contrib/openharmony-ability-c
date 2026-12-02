@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /* Dispatch copied framework input through SDL internals, including its real input state. */
 #include "SDL_internal.h"
 #include "embedded.h"

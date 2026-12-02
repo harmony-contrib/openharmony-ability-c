@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /* Integration tests, separate from the official SDL example source. */
 #include "smoke.h"
 #include "SDL_internal.h"

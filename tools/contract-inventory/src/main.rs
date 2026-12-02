@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
 //! Maintainer-only source inventory. Building the C libraries never runs this tool.
 use quote::ToTokens;
 use serde::Serialize;

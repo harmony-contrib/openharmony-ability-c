@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /* Runs unmodified official SDL callback examples in the NativeAbility-owned surface. */
 #include "SDL_internal.h"
 #include "embedded.h"

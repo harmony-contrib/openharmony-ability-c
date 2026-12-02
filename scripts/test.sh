@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Runs C transport regression tests on the host's real Node N-API runtime.
 # OHOS_SDK_NATIVE points at the native SDK directory; no device or package download is needed.
 set -euo pipefail

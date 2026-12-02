@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /*
  * `init` export: parses AbilityInitContext, resets the session state (ability
  * recreation calls init() again — NativeModuleLoader caches the Module instance

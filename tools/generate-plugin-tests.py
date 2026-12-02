@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT OR Apache-2.0
 """Compile native fixtures against every public C facade; no generated production test hooks."""
 import importlib.util
 import json

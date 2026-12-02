@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /* Registers the optional public typed C facade for this demo. */
 #ifndef PLUGIN_APP_CONTROL_H
 #define PLUGIN_APP_CONTROL_H

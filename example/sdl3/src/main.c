@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /* SDL owns only CPU pixels/events. NativeAbility owns the Ability and XComponent. */
 #define SDL_MAIN_HANDLED
 #include <SDL3/SDL_main.h>

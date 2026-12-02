@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /*
  * Built-in `ohos.node` surface plugin facade (Rust NodeExt / NodeSurface parity).
  *

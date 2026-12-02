@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
 include(FetchContent)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 if(POLICY CMP0135)

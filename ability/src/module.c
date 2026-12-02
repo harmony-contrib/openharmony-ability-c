@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /*
  * Module glue: registers the module exports consumed by the @ohos-rs/ability
  * host and owns the environment cleanup hook. The export implementations live

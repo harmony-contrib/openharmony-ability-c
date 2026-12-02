@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #ifdef OH_EXAMPLE_ACCESSIBILITY
 #include <oh_ability_accessibility.h>
 #endif

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #ifndef OH_CONTRACT_INTERNAL_H
 #define OH_CONTRACT_INTERNAL_H
 #include <oh_ability_contract.h>

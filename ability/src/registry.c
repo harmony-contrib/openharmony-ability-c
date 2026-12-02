@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /*
  * C plugin registry: identifiers, declarative registration, lifecycle fan-out, and the
  * `onBridgeSyncEvent` export that delivers ArkTS-originated main-thread events to plugins.

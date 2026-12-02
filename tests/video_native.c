@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /* Host NDK double: executes the real facade, including all failure cleanup.
  * Does not claim to exercise the OS media service or graphics allocator. */
 #ifndef _POSIX_C_SOURCE

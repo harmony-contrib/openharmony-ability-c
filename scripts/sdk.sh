@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Shared SDK discovery; sourced by build and test entry points.
 find_ohos_native_sdk() {
   local candidate=""

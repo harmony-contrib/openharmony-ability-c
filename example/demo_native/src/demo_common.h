@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /*
  * Shared declarations for the pure C demo module (main.c / exports.c / bridge_demos.c /
  * webview_demos.c).

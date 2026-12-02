@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /*
  * ohos.permission plugin — permission request demo (OH_ABILITY_PLUGIN_PERMISSION, default ON).
  * Outbound-only: the ArkTS PermissionPlugin owns the platform permission flow; this facade

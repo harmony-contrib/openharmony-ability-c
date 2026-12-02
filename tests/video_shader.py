@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT OR Apache-2.0
 """Exercise the real video shader math on host GLES (not OHOS buffer import).
 
 Pass --libraries pointing at an ANGLE directory with libEGL/libGLESv2.dylib.

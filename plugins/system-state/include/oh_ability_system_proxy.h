@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #ifndef OH_ABILITY_SYSTEM_PROXY_H
 #define OH_ABILITY_SYSTEM_PROXY_H
 #include <stdint.h>

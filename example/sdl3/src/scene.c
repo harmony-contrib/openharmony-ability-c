@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #include "scene.h"
 
 #define CANVAS 640.0f

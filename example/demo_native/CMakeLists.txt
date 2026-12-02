@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # Pure C demo native module. It produces libdemo_native.so with the exact
 # export surface consumed by the @ohos-rs/ability host and the demo Index page
 # (see types/libdemo_native/Index.d.ts). Install it into

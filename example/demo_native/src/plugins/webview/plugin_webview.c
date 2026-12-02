@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /*
  * WebView demos, aligned with the Rust demo: an ohos.webview C plugin answering the
  * ArkTS-originated sync events, the custom "demoweb" scheme (registered at module import,

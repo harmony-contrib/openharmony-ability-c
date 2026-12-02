@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #include "oh_ability_file_uri.h"
 #include <filemanagement/file_uri/oh_file_uri.h>
 #include <string.h>

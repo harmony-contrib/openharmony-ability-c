@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /*
  * Pure C framework for hosting business code inside the `@ohos-rs/ability`
  * ArkTS package.

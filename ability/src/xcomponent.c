@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /*
  * `render` export + XComponent mount: creates the native XComponent node
  * through the ArkUI native node API, registers surface/input callbacks before

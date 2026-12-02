@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #include "native_internal.h"
 #include <ctype.h>
 #include <dlfcn.h>

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #define _POSIX_C_SOURCE 200809L
 /* Standalone developer-shell probe. This does not substitute for HAP/UI tests. */
 #include "oh_ability_video.h"

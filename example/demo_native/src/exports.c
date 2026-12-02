@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /*
  * Demo export table. The demo.* exports (login / raw / main-thread) live here because they are
  * demo-specific ArkTS plugins of the entry module; the official ohos.* plugin exports come from

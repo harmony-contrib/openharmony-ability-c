@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #include "oh_state.h"
 
 #if __has_include(<arkui/native_interface_focus.h>)

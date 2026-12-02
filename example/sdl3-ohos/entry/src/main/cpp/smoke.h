@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #ifndef SDL_ABILITY_SMOKE_H
 #define SDL_ABILITY_SMOKE_H
 #include <SDL3/SDL.h>

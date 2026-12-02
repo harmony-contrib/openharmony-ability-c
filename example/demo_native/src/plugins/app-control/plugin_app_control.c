@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #include "demo_common.h"
 #ifdef OH_ABILITY_PLUGIN_APP_CONTROL
 #include <oh_ability_app_control.h>

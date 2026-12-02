@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 /*
  * ohos.url plugin — openLink demo (OH_ABILITY_PLUGIN_URL, default ON).
  * Outbound-only: the ArkTS UrlPlugin owns `UIAbilityContext.openLink`.

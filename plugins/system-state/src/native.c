@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT OR Apache-2.0 */
 #include "oh_ability_system_proxy.h"
 #include <math.h>
 #include <multimedia/image_framework/image/pixelmap_native.h>
