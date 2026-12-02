@@ -1829,6 +1829,402 @@
     ]
   },
   {
+    "name": "navigation",
+    "id": "ohos.navigation",
+    "mode": "AsyncBridge",
+    "requires": [
+      "UiContext"
+    ],
+    "objects": {
+      "NavigationTabItem": {
+        "fields": [
+          {
+            "name": "title",
+            "js_name": "title",
+            "rust_type": "String"
+          },
+          {
+            "name": "symbol",
+            "js_name": "symbol",
+            "rust_type": "Option<String>"
+          },
+          {
+            "name": "icon_png",
+            "js_name": "iconPng",
+            "rust_type": "Option<Vec<u8>>"
+          },
+          {
+            "name": "badge",
+            "js_name": "badge",
+            "rust_type": "Option<String>"
+          },
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "i64"
+          }
+        ]
+      },
+      "NavigationSetTabsRequest": {
+        "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "i64"
+          },
+          {
+            "name": "tabs",
+            "js_name": "tabs",
+            "rust_type": "Vec<NavigationTabItem>"
+          },
+          {
+            "name": "selected",
+            "js_name": "selected",
+            "rust_type": "i32"
+          }
+        ]
+      },
+      "NavigationSelectTabRequest": {
+        "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "i64"
+          },
+          {
+            "name": "index",
+            "js_name": "index",
+            "rust_type": "i32"
+          }
+        ]
+      },
+      "NavigationSetTabBadgeRequest": {
+        "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "i64"
+          },
+          {
+            "name": "index",
+            "js_name": "index",
+            "rust_type": "i32"
+          },
+          {
+            "name": "badge",
+            "js_name": "badge",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "NavigationSetTabTitleRequest": {
+        "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "i64"
+          },
+          {
+            "name": "index",
+            "js_name": "index",
+            "rust_type": "i32"
+          },
+          {
+            "name": "title",
+            "js_name": "title",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "NavigationCloseTabsRequest": {
+        "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "i64"
+          }
+        ]
+      },
+      "NavigationBarItem": {
+        "fields": [
+          {
+            "name": "id",
+            "js_name": "id",
+            "rust_type": "i32"
+          },
+          {
+            "name": "title",
+            "js_name": "title",
+            "rust_type": "String"
+          },
+          {
+            "name": "symbol",
+            "js_name": "symbol",
+            "rust_type": "Option<String>"
+          },
+          {
+            "name": "icon_png",
+            "js_name": "iconPng",
+            "rust_type": "Option<Vec<u8>>"
+          }
+        ]
+      },
+      "NavigationSetBarItemsRequest": {
+        "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "i64"
+          },
+          {
+            "name": "items",
+            "js_name": "items",
+            "rust_type": "Vec<NavigationBarItem>"
+          }
+        ]
+      },
+      "NavigationStackScreen": {
+        "fields": [
+          {
+            "name": "key",
+            "js_name": "key",
+            "rust_type": "String"
+          },
+          {
+            "name": "title",
+            "js_name": "title",
+            "rust_type": "String"
+          }
+        ]
+      },
+      "NavigationSetStackRequest": {
+        "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "i64"
+          },
+          {
+            "name": "screens",
+            "js_name": "screens",
+            "rust_type": "Vec<NavigationStackScreen>"
+          },
+          {
+            "name": "show_root_bar",
+            "js_name": "showRootBar",
+            "rust_type": "bool"
+          }
+        ]
+      },
+      "NavigationPushWindowRequest": {
+        "fields": [
+          {
+            "name": "parent_window_id",
+            "js_name": "parentWindowId",
+            "rust_type": "i64"
+          },
+          {
+            "name": "child_window_id",
+            "js_name": "childWindowId",
+            "rust_type": "i64"
+          },
+          {
+            "name": "title",
+            "js_name": "title",
+            "rust_type": "String"
+          },
+          {
+            "name": "animated",
+            "js_name": "animated",
+            "rust_type": "bool"
+          }
+        ]
+      },
+      "NavigationPopWindowRequest": {
+        "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "i64"
+          },
+          {
+            "name": "animated",
+            "js_name": "animated",
+            "rust_type": "bool"
+          }
+        ]
+      },
+      "NavigationAcknowledgement": {
+        "fields": [
+          {
+            "name": "accepted",
+            "js_name": "accepted",
+            "rust_type": "bool"
+          }
+        ]
+      },
+      "NavigationTabSelectedEvent": {
+        "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "i64"
+          },
+          {
+            "name": "index",
+            "js_name": "index",
+            "rust_type": "i32"
+          }
+        ]
+      },
+      "NavigationWindowPoppedEvent": {
+        "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "i64"
+          }
+        ]
+      },
+      "NavigationStackPoppedEvent": {
+        "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "i64"
+          },
+          {
+            "name": "to_depth",
+            "js_name": "toDepth",
+            "rust_type": "i32"
+          }
+        ]
+      },
+      "NavigationBarItemClickedEvent": {
+        "fields": [
+          {
+            "name": "window_id",
+            "js_name": "windowId",
+            "rust_type": "i64"
+          },
+          {
+            "name": "item_id",
+            "js_name": "itemId",
+            "rust_type": "i32"
+          }
+        ]
+      },
+      "NavigationEventAcknowledgement": {
+        "fields": [
+          {
+            "name": "accepted",
+            "js_name": "accepted",
+            "rust_type": "bool"
+          }
+        ]
+      }
+    },
+    "type_names": {
+      "NavigationTabItem": "ohos.navigation.TabItem",
+      "NavigationSetTabsRequest": "ohos.navigation.SetTabsRequest",
+      "NavigationSelectTabRequest": "ohos.navigation.SelectTabRequest",
+      "NavigationSetTabBadgeRequest": "ohos.navigation.SetTabBadgeRequest",
+      "NavigationSetTabTitleRequest": "ohos.navigation.SetTabTitleRequest",
+      "NavigationCloseTabsRequest": "ohos.navigation.CloseTabsRequest",
+      "NavigationBarItem": "ohos.navigation.BarItem",
+      "NavigationSetBarItemsRequest": "ohos.navigation.SetBarItemsRequest",
+      "NavigationStackScreen": "ohos.navigation.StackScreen",
+      "NavigationSetStackRequest": "ohos.navigation.SetStackRequest",
+      "NavigationPushWindowRequest": "ohos.navigation.PushWindowRequest",
+      "NavigationPopWindowRequest": "ohos.navigation.PopWindowRequest",
+      "NavigationAcknowledgement": "ohos.navigation.Acknowledgement",
+      "NavigationTabSelectedEvent": "ohos.navigation.TabSelectedEvent",
+      "NavigationWindowPoppedEvent": "ohos.navigation.WindowPoppedEvent",
+      "NavigationStackPoppedEvent": "ohos.navigation.StackPoppedEvent",
+      "NavigationBarItemClickedEvent": "ohos.navigation.BarItemClickedEvent",
+      "NavigationEventAcknowledgement": "ohos.navigation.EventAcknowledgement"
+    },
+    "calls": [],
+    "routes": [
+      {
+        "action": "close-tabs",
+        "request": "NavigationCloseTabsRequest",
+        "response": "NavigationAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "pop-window",
+        "request": "NavigationPopWindowRequest",
+        "response": "NavigationAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "push-window",
+        "request": "NavigationPushWindowRequest",
+        "response": "NavigationAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "select-tab",
+        "request": "NavigationSelectTabRequest",
+        "response": "NavigationAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "set-bar-items",
+        "request": "NavigationSetBarItemsRequest",
+        "response": "NavigationAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "set-stack",
+        "request": "NavigationSetStackRequest",
+        "response": "NavigationAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "set-tab-badge",
+        "request": "NavigationSetTabBadgeRequest",
+        "response": "NavigationAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "set-tab-title",
+        "request": "NavigationSetTabTitleRequest",
+        "response": "NavigationAcknowledgement",
+        "timeout_ms": 0
+      },
+      {
+        "action": "set-tabs",
+        "request": "NavigationSetTabsRequest",
+        "response": "NavigationAcknowledgement",
+        "timeout_ms": 0
+      }
+    ],
+    "events": [
+      {
+        "event": "tab-selected",
+        "request": "NavigationTabSelectedEvent",
+        "response": "NavigationEventAcknowledgement"
+      },
+      {
+        "event": "window-popped",
+        "request": "NavigationWindowPoppedEvent",
+        "response": "NavigationEventAcknowledgement"
+      },
+      {
+        "event": "stack-popped",
+        "request": "NavigationStackPoppedEvent",
+        "response": "NavigationEventAcknowledgement"
+      },
+      {
+        "event": "bar-item-clicked",
+        "request": "NavigationBarItemClickedEvent",
+        "response": "NavigationEventAcknowledgement"
+      }
+    ]
+  },
+  {
     "name": "notification",
     "id": "ohos.notification",
     "mode": "AsyncBridge",
@@ -4173,6 +4569,11 @@
           {
             "name": "drag_drop_overlay",
             "js_name": "dragDropOverlay",
+            "rust_type": "Option<bool>"
+          },
+          {
+            "name": "underlay",
+            "js_name": "underlay",
             "rust_type": "Option<bool>"
           },
           {

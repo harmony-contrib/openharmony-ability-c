@@ -1,7 +1,7 @@
 # Concrete plugins are independent of the core and are linked only when selected.
 option(OH_ABILITY_ALL_PLUGINS "Build every optional C plugin" OFF)
 set(OH_ABILITY_PLUGIN_NAMES accessibility account app-control audio autostart clipboard continuation
-    deep-link fault-injection files global-shortcut menu notification permission process resource
+    deep-link fault-injection files global-shortcut menu navigation notification permission process resource
     screenshot statusbar system-state updater url webview window)
 foreach(plugin IN LISTS OH_ABILITY_PLUGIN_NAMES)
     string(REPLACE "-" "_" key "${plugin}")

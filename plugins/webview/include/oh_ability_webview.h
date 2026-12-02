@@ -545,6 +545,8 @@ struct OHAbility_WebviewCreateRequest {
     bool zoom_hotkeys;
     bool has_drag_drop_overlay;
     bool drag_drop_overlay;
+    bool has_underlay;
+    bool underlay;
     bool has_https_intercept_protocol_list;
     OHAbility_StringList https_intercept_protocol_list;
     bool has_incognito;
@@ -1248,9 +1250,10 @@ int OHAbility_Webview_WebPageSnapshot(const OHAbility_WebviewSnapshotRequest *re
 napi_value OHAbility_Webview_WebPageSnapshotPromise(napi_env env,
                                                     const OHAbility_WebviewSnapshotRequest *request,
                                                     const OHAbility_CallOptions *options);
-/* Handlers run synchronously on the N-API main thread. Reply exactly once before returning.
- * Request/reply context are borrowed until return; Clone a request to retain native data.
- * NULL handlers use conservative defaults (downloads/new windows denied, navigation allowed). */
+/* Handlers run synchronously on the N-API main thread. Reply exactly once
+ * before returning. Request/reply context are borrowed until return; Clone a
+ * request to retain native data. NULL handlers use conservative defaults
+ * (downloads/new windows denied, navigation allowed). */
 typedef int (*OHAbility_Webview_SealEngineSchemesReply)(
     const OHAbility_WebviewEngineLifecycleResponse *response, void *reply_context);
 typedef int (*OHAbility_Webview_BeforeEngineInitReply)(

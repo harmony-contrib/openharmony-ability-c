@@ -136,6 +136,29 @@ ID: `ohos.menu`. Execution: `AsyncBridge`. Header: `oh_ability_menu.h`.
 | `menu-open` | `OHAbility_MenuOpenEvent` | `bool` |
 | `menu-close` | `OHAbility_MenuCloseEvent` | `bool` |
 
+## navigation
+
+ID: `ohos.navigation`. Execution: `AsyncBridge`. Header: `oh_ability_navigation.h`.
+
+| Action | Native request | Native response | Default timeout |
+|---|---|---|---|
+| `close-tabs` | `OHAbility_NavigationCloseTabsRequest` | `OHAbility_NavigationAcknowledgement` | host default |
+| `pop-window` | `OHAbility_NavigationPopWindowRequest` | `OHAbility_NavigationAcknowledgement` | host default |
+| `push-window` | `OHAbility_NavigationPushWindowRequest` | `OHAbility_NavigationAcknowledgement` | host default |
+| `select-tab` | `OHAbility_NavigationSelectTabRequest` | `OHAbility_NavigationAcknowledgement` | host default |
+| `set-bar-items` | `OHAbility_NavigationSetBarItemsRequest` | `OHAbility_NavigationAcknowledgement` | host default |
+| `set-stack` | `OHAbility_NavigationSetStackRequest` | `OHAbility_NavigationAcknowledgement` | host default |
+| `set-tab-badge` | `OHAbility_NavigationSetTabBadgeRequest` | `OHAbility_NavigationAcknowledgement` | host default |
+| `set-tab-title` | `OHAbility_NavigationSetTabTitleRequest` | `OHAbility_NavigationAcknowledgement` | host default |
+| `set-tabs` | `OHAbility_NavigationSetTabsRequest` | `OHAbility_NavigationAcknowledgement` | host default |
+
+| Reverse event | Native request | Native response |
+|---|---|---|
+| `tab-selected` | `OHAbility_NavigationTabSelectedEvent` | `OHAbility_NavigationEventAcknowledgement` |
+| `window-popped` | `OHAbility_NavigationWindowPoppedEvent` | `OHAbility_NavigationEventAcknowledgement` |
+| `stack-popped` | `OHAbility_NavigationStackPoppedEvent` | `OHAbility_NavigationEventAcknowledgement` |
+| `bar-item-clicked` | `OHAbility_NavigationBarItemClickedEvent` | `OHAbility_NavigationEventAcknowledgement` |
+
 ## notification
 
 ID: `ohos.notification`. Execution: `AsyncBridge`. Header: `oh_ability_notification.h`.

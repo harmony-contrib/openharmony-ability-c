@@ -28,6 +28,10 @@ EVENTS = {
 'clipboard':[],
 'global-shortcut':[('on-shortcut-triggered','ShortcutTriggeredEvent','bool')],
 'menu':[('menu-click','MenuClickEvent','bool'),('menu-open','MenuOpenEvent','bool'),('menu-close','MenuCloseEvent','bool')],
+'navigation':[('tab-selected','NavigationTabSelectedEvent','NavigationEventAcknowledgement'),
+('window-popped','NavigationWindowPoppedEvent','NavigationEventAcknowledgement'),
+('stack-popped','NavigationStackPoppedEvent','NavigationEventAcknowledgement'),
+('bar-item-clicked','NavigationBarItemClickedEvent','NavigationEventAcknowledgement')],
 'window':[('move-requested','WindowMoveRequested','WindowMoveResponse'),('close-requested','WindowCloseRequested','WindowCloseResponse')],
 'statusbar':[('icon-click','StatusBarIconClickEvent','bool'),('menu-click','StatusBarMenuClickEvent','bool')],
 'system-state':[('state-changed','SystemStateChangedEvent','bool'),('media-command','MediaCommandEvent','bool')],
@@ -79,7 +83,18 @@ WEB_REQUEST = {'create-native':('WebviewNativeCreateRequest','WebviewCreateRespo
 'capture-webview':('WebviewControllerRequest','WebviewCaptureResponse'),
 'pick-color':('WebviewControllerRequest','WebviewPickColorResponse'),
 'set-user-agent':('WebviewUserAgentRequest','WebviewAcknowledgement'),
-'evaluate-script':('WebviewScriptRequest','WebviewScriptResponse')}
+'evaluate-script':('WebviewScriptRequest','WebviewScriptResponse'),
+'set-viewport':('WebviewViewportRequest','WebviewAcknowledgement')}
+NAV_REQUEST = {
+'set-tabs':('NavigationSetTabsRequest','NavigationAcknowledgement'),
+'select-tab':('NavigationSelectTabRequest','NavigationAcknowledgement'),
+'set-tab-badge':('NavigationSetTabBadgeRequest','NavigationAcknowledgement'),
+'set-tab-title':('NavigationSetTabTitleRequest','NavigationAcknowledgement'),
+'close-tabs':('NavigationCloseTabsRequest','NavigationAcknowledgement'),
+'set-bar-items':('NavigationSetBarItemsRequest','NavigationAcknowledgement'),
+'set-stack':('NavigationSetStackRequest','NavigationAcknowledgement'),
+'push-window':('NavigationPushWindowRequest','NavigationAcknowledgement'),
+'pop-window':('NavigationPopWindowRequest','NavigationAcknowledgement')}
 
 def normalize(plugin):
     # app-control recently added names already exported by process. Keep the
@@ -125,6 +140,8 @@ def normalize(plugin):
             types = ['WindowStatusBarRequest', 'WindowAcknowledgement']
         elif method in ['window_command','window_state']:
             types=['WindowIdRequest','WindowAcknowledgement' if method=='window_command' else 'WindowStateResponse']
+        elif plugin['name']=='navigation' and action in NAV_REQUEST:
+            types=list(NAV_REQUEST[action])
         elif method in ['acknowledge','string_value']:
             types=['WebviewControllerRequest','WebviewAcknowledgement' if method=='acknowledge' else 'WebviewStringResponse']
         elif plugin['name']=='webview' and (not types or '_' in types):

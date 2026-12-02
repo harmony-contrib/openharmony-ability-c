@@ -439,6 +439,8 @@ static const OC_Field fields_WebviewCreateRequest[] = {
      offsetof(OHAbility_WebviewCreateRequest, has_zoom_hotkeys), &oc_bool},
     {"dragDropOverlay", offsetof(OHAbility_WebviewCreateRequest, drag_drop_overlay),
      offsetof(OHAbility_WebviewCreateRequest, has_drag_drop_overlay), &oc_bool},
+    {"underlay", offsetof(OHAbility_WebviewCreateRequest, underlay),
+     offsetof(OHAbility_WebviewCreateRequest, has_underlay), &oc_bool},
     {"httpsInterceptProtocolList",
      offsetof(OHAbility_WebviewCreateRequest, https_intercept_protocol_list),
      offsetof(OHAbility_WebviewCreateRequest, has_https_intercept_protocol_list), &oc_strings},
@@ -450,7 +452,7 @@ static const OC_Field fields_WebviewCreateRequest[] = {
      &oc_WebviewCallbackOptions},
 };
 static const OC_Type oc_WebviewCreateRequest = {OC_OBJECT, sizeof(OHAbility_WebviewCreateRequest),
-                                                fields_WebviewCreateRequest, 21, NULL};
+                                                fields_WebviewCreateRequest, 22, NULL};
 OHAbility_WebviewCreateRequest *
 OHAbility_WebviewCreateRequest_Clone(const OHAbility_WebviewCreateRequest *value) {
     return oc_clone(&oc_WebviewCreateRequest, value);
