@@ -121,6 +121,14 @@ int OHAbility_StartApp(const OHAbility_AppCallbacks *callbacks);
  * Returns DUPLICATE once an application thread or component exists. */
 int OHAbility_SetEventDriven(bool enabled);
 
+/** Selects ArkUI texture composition (ARKUI_NODE_XCOMPONENT_TEXTURE) for
+ * native XComponent surfaces before render. When enabled, per-pixel
+ * transparency composites over ArkUI underlay children (such as embedded
+ * WebViews) in Stack Z-order. Default false keeps ARKUI_NODE_XCOMPONENT
+ * (independent Surface layer). Returns DUPLICATE once an application thread or
+ * component exists. */
+int OHAbility_SetSurfaceTexture(bool enabled);
+
 /** Posts an event to the application queue from any thread. String fields are
  * deep-copied. */
 int OHAbility_PostEvent(const OHAbility_Event *event);

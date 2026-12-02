@@ -189,6 +189,7 @@ int OHAbility_RegisterModule(napi_env env, napi_value exports) {
         {"notifyWindowStatus", oh_napi_notify_window_status},
         {"render", oh_napi_render},
         {"renderWindow", oh_napi_render_window},
+        {"setSurfaceResponseRegions", oh_napi_set_surface_response_regions},
         {"notifyNativeWindowClose", oh_napi_notify_native_window_close},
         {"notifyWindowClose", oh_napi_notify_window_close},
         {"registerCreateSubWindowTsfn", oh_napi_register_create_sub_window_tsfn},

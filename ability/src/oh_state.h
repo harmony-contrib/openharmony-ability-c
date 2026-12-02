@@ -120,8 +120,8 @@ typedef struct OHAbility_State {
     napi_threadsafe_function dispatch_tsfn;    /* bridgeDispatch main-thread scheduler */
     napi_ref invoke_ref;
     napi_ref create_sub_window_ref; /* Process registration survives session disposal. */
-    napi_ref invoke_sync_ref;  /* main-thread borrow of bridgeInvokeSync */
-    pthread_t bindings_thread; /* thread that created the bindings */
+    napi_ref invoke_sync_ref;       /* main-thread borrow of bridgeInvokeSync */
+    pthread_t bindings_thread;      /* thread that created the bindings */
     int bindings_valid;
 
     /* Application loop. */
@@ -129,6 +129,7 @@ typedef struct OHAbility_State {
     void *app_state;
     int app_callbacks_valid;
     int event_driven;
+    int surface_texture;
     OHAbility_HostCallbacks host_callbacks;
     void *host_callbacks_data;
     int app_thread_started;
@@ -215,9 +216,10 @@ void oh_plugins_dispatch_lifecycle(const char *kind, int32_t window_stage_event,
 
 /* N-API module exports (declared here; implemented across the framework files).
  */
-napi_value oh_napi_init(napi_env env, napi_callback_info info);                 /* lifecycle.c */
-napi_value oh_napi_render(napi_env env, napi_callback_info info);               /* xcomponent.c */
+napi_value oh_napi_init(napi_env env, napi_callback_info info);   /* lifecycle.c */
+napi_value oh_napi_render(napi_env env, napi_callback_info info); /* xcomponent.c */
 napi_value oh_napi_render_window(napi_env env, napi_callback_info info);
+napi_value oh_napi_set_surface_response_regions(napi_env env, napi_callback_info info);
 napi_value oh_napi_notify_native_window_close(napi_env env, napi_callback_info info);
 napi_value oh_napi_notify_window_close(napi_env env, napi_callback_info info);
 napi_value oh_napi_register_create_sub_window_tsfn(napi_env env, napi_callback_info info);

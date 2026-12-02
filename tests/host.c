@@ -62,6 +62,11 @@ napi_value oh_napi_render(napi_env env, napi_callback_info info) {
 napi_value oh_napi_render_window(napi_env env, napi_callback_info info) {
     return oh_napi_render(env, info);
 }
+napi_value oh_napi_set_surface_response_regions(napi_env env, napi_callback_info info) {
+    (void)env;
+    (void)info;
+    return NULL;
+}
 napi_value oh_napi_dispose_render(napi_env env, napi_callback_info info) {
     (void)env;
     (void)info;

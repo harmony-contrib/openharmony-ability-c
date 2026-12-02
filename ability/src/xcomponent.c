@@ -5,9 +5,9 @@
  * mounting (so the initial OnSurfaceCreated cannot be missed), and converts
  * callbacks into app events.
  *
- * A module owns one main component and independently owned sub-window components. Bridge bindings belong to the Ability
- * session; render owners guard synchronous detach and never replace the session
- * transport.
+ * A module owns one main component and independently owned sub-window components. Bridge bindings
+ * belong to the Ability session; render owners guard synchronous detach and never replace the
+ * session transport.
  */
 #include "oh_state.h"
 
@@ -468,11 +468,20 @@ static napi_value oh_render_window(napi_env env, napi_callback_info info, bool p
         }
     }
 
-    ArkUI_NodeHandle node = node_api->createNode(ARKUI_NODE_XCOMPONENT);
+    oh_state_lock();
+    int use_texture = g_oh_state.surface_texture;
+    oh_state_unlock();
+    ArkUI_NodeType node_type = use_texture ? ARKUI_NODE_XCOMPONENT_TEXTURE : ARKUI_NODE_XCOMPONENT;
+    ArkUI_NodeHandle node = node_api->createNode(node_type);
     if (node == NULL) {
         free(owner);
         napi_throw_error(env, "oh_ability/node", "failed to create the XComponent node");
         return NULL;
+    }
+    if (use_texture) {
+        ArkUI_NumberValue transparent_bg[] = {{.u32 = 0x00000000U}};
+        ArkUI_AttributeItem bg_item = {.value = transparent_bg, .size = 1};
+        (void)node_api->setAttribute(node, NODE_BACKGROUND_COLOR, &bg_item);
     }
 
     OH_NativeXComponent *component = OH_NativeXComponent_GetNativeXComponent(node);
@@ -562,6 +571,113 @@ napi_value oh_napi_render_window(napi_env env, napi_callback_info info) {
     return oh_render_window(env, info, true);
 }
 
+static int oh_read_region_double(napi_env env, napi_value obj, const char *key, double *out) {
+    napi_value prop = NULL;
+    if (napi_get_named_property(env, obj, key, &prop) != napi_ok || prop == NULL)
+        return 0;
+    double value = 0.0;
+    if (napi_get_value_double(env, prop, &value) != napi_ok)
+        return 0;
+    if (!(value >= -1e7 && value <= 1e7))
+        return 0;
+    *out = value;
+    return 1;
+}
+
+napi_value oh_napi_set_surface_response_regions(napi_env env, napi_callback_info info) {
+    napi_value undefined = NULL;
+    napi_get_undefined(env, &undefined);
+
+    size_t argc = 4;
+    napi_value args[4] = {NULL};
+    if (napi_get_cb_info(env, info, &argc, args, NULL, NULL) != napi_ok || argc < 4)
+        return undefined;
+
+    uint32_t window_id = 0;
+    double surface_w = 0.0;
+    double surface_h = 0.0;
+    if (napi_get_value_uint32(env, args[0], &window_id) != napi_ok ||
+        napi_get_value_double(env, args[1], &surface_w) != napi_ok ||
+        napi_get_value_double(env, args[2], &surface_h) != napi_ok)
+        return undefined;
+
+    ArkUI_NodeHandle node = OHAbility_GetMountedNodeFor(window_id);
+    ArkUI_NativeNodeAPI_1 *node_api = oh_node_api();
+    if (node == NULL || node_api == NULL)
+        return undefined;
+
+    if (!(surface_w > 0.0 && surface_w <= 1e7) || !(surface_h > 0.0 && surface_h <= 1e7)) {
+        (void)node_api->resetAttribute(node, NODE_RESPONSE_REGION_LIST);
+        (void)node_api->resetAttribute(node, NODE_RESPONSE_REGION);
+        return undefined;
+    }
+
+    bool is_array = false;
+    if (napi_is_array(env, args[3], &is_array) != napi_ok || !is_array)
+        return undefined;
+
+    uint32_t len = 0;
+    if (napi_get_array_length(env, args[3], &len) != napi_ok)
+        return undefined;
+    if (len > 256)
+        len = 256;
+
+    /* NODE_RESPONSE_REGION_LIST (API 23+): 5 slots per region:
+     *   [toolType(i32), x_vp(f32), y_vp(f32), width_pct(f32), height_pct(f32)]
+     * Fallback NODE_RESPONSE_REGION (API 12+): 4 slots per region:
+     *   [x_vp(f32), y_vp(f32), width_pct(f32), height_pct(f32)] */
+    ArkUI_NumberValue values[256 * 5];
+    uint32_t count = 0;
+
+    for (uint32_t i = 0; i < len; ++i) {
+        napi_value elem = NULL;
+        if (napi_get_element(env, args[3], i, &elem) != napi_ok || elem == NULL)
+            continue;
+        double x = 0.0, y = 0.0, w = 0.0, h = 0.0;
+        if (!oh_read_region_double(env, elem, "x", &x) ||
+            !oh_read_region_double(env, elem, "y", &y) ||
+            !oh_read_region_double(env, elem, "width", &w) ||
+            !oh_read_region_double(env, elem, "height", &h))
+            continue;
+        if (w < 0.0 || h < 0.0)
+            continue;
+        size_t base = (size_t)count * 5;
+        values[base + 0].i32 = ARKUI_RESPONSE_REGIN_SUPPORTED_TOOL_ALL;
+        values[base + 1].f32 = (float)x;
+        values[base + 2].f32 = (float)y;
+        values[base + 3].f32 = (float)((w / surface_w) * 100.0);
+        values[base + 4].f32 = (float)((h / surface_h) * 100.0);
+        count++;
+    }
+
+    if (count == 0) {
+        values[0].i32 = ARKUI_RESPONSE_REGIN_SUPPORTED_TOOL_ALL;
+        values[1].f32 = 0.0f;
+        values[2].f32 = 0.0f;
+        values[3].f32 = 0.0f;
+        values[4].f32 = 0.0f;
+        count = 1;
+    }
+
+    ArkUI_AttributeItem item = {.value = values, .size = (int32_t)(count * 5)};
+    int32_t rc = node_api->setAttribute(node, NODE_RESPONSE_REGION_LIST, &item);
+    if (rc != 0) {
+        for (uint32_t i = 0; i < count; ++i) {
+            size_t src = (size_t)i * 5;
+            size_t dst = (size_t)i * 4;
+            values[dst + 0].f32 = values[src + 1].f32;
+            values[dst + 1].f32 = values[src + 2].f32;
+            values[dst + 2].f32 = values[src + 3].f32;
+            values[dst + 3].f32 = values[src + 4].f32;
+        }
+        item.size = (int32_t)(count * 4);
+        rc = node_api->setAttribute(node, NODE_RESPONSE_REGION, &item);
+    }
+    OHABILITY_LOG(LOG_DEBUG, "setSurfaceResponseRegions(wid=%u, %.1fx%.1f, count=%u) -> rc=%d",
+                  window_id, surface_w, surface_h, count, rc);
+    return undefined;
+}
+
 /* Called synchronously while NodeContent is still alive. Preserve component
  * identity through removal so SurfaceDestroyed carries the correct window ID. */
 void oh_xc_dispose_window(uint32_t window_id) {
@@ -620,8 +736,8 @@ void oh_xc_dispose_window(uint32_t window_id) {
 void oh_xc_dispose(void) {
     for (size_t i = 0; i < OHABILITY_MAX_WINDOWS; ++i) {
         oh_state_lock();
-        uint32_t window_id = g_oh_state.sub_mounts[i].in_use
-                                 ? g_oh_state.sub_mounts[i].window_id : 0;
+        uint32_t window_id =
+            g_oh_state.sub_mounts[i].in_use ? g_oh_state.sub_mounts[i].window_id : 0;
         oh_state_unlock();
         if (window_id)
             oh_xc_dispose_window(window_id);

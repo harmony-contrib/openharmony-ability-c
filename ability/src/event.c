@@ -407,6 +407,17 @@ int OHAbility_SetEventDriven(bool enabled) {
     return OH_ABILITY_ERROR_OK;
 }
 
+int OHAbility_SetSurfaceTexture(bool enabled) {
+    oh_state_lock();
+    if (g_oh_state.app_thread_started || g_oh_state.mounted_component != NULL) {
+        oh_state_unlock();
+        return OH_ABILITY_ERROR_DUPLICATE;
+    }
+    g_oh_state.surface_texture = enabled ? 1 : 0;
+    oh_state_unlock();
+    return OH_ABILITY_ERROR_OK;
+}
+
 int OHAbility_StartApp(const OHAbility_AppCallbacks *callbacks) {
     if (callbacks == NULL || callbacks->init == NULL || callbacks->event == NULL) {
         return OH_ABILITY_ERROR_INVALID_ARG;
