@@ -8,6 +8,7 @@
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include <GLES3/gl3.h>
+
 #include <GLES2/gl2ext.h>
 #include <assert.h>
 #include <multimedia/image_framework/image/image_native.h>
@@ -79,7 +80,8 @@ static struct NativeWindowBuffer *g_next_buffer;
 static Camera_Position g_opened_position = CAMERA_POSITION_UNSPECIFIED;
 static int g_hardware_stopped;
 static int g_native_image_destroyed;
-static const uint8_t g_fake_jpeg[] = {0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 'J', 'F', 'I', 'F', 0xFF, 0xD9};
+static const uint8_t g_fake_jpeg[] = {0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10,
+                                      'J',  'F',  'I',  'F',  0xFF, 0xD9};
 
 /* Fake EGL/GL state. */
 static EGLDisplay g_egl_display = (EGLDisplay)0x1001;
@@ -299,8 +301,9 @@ Camera_ErrorCode OH_CameraManager_GetSupportedCameraOutputCapability(
     *cameraOutputCapability = cap;
     return CAMERA_OK;
 }
-Camera_ErrorCode OH_CameraManager_DeleteSupportedCameraOutputCapability(
-    Camera_Manager *cameraManager, Camera_OutputCapability *cap) {
+Camera_ErrorCode
+OH_CameraManager_DeleteSupportedCameraOutputCapability(Camera_Manager *cameraManager,
+                                                       Camera_OutputCapability *cap) {
     (void)cameraManager;
     for (uint32_t i = 0; i < cap->previewProfilesSize; ++i)
         free(cap->previewProfiles[i]);
@@ -505,7 +508,8 @@ int main(void) {
     OHAbility_CameraRGBA rgba = {0};
     assert(OHAbility_CameraFrameCopyRGBA(frame, &rgba) == OH_ABILITY_ERROR_OK);
     assert(rgba.width == 4 && rgba.height == 2 && rgba.length == 32);
-    assert(rgba.rgba[0] == 235 && rgba.rgba[1] == 235 && rgba.rgba[2] == 235 && rgba.rgba[3] == 255);
+    assert(rgba.rgba[0] == 235 && rgba.rgba[1] == 235 && rgba.rgba[2] == 235 &&
+           rgba.rgba[3] == 255);
     free(rgba.rgba);
 
     OHAbility_CameraGLFrame *gl = NULL;
@@ -546,6 +550,7 @@ int main(void) {
     assert(OHAbility_CameraGLFrameRelease(gl) == OH_ABILITY_ERROR_OK);
     assert(g_images_live == 0 && g_textures_live == 0 && g_native_image_destroyed == 1);
 
-    printf("C camera: open, profile selection, NV21->RGBA, GL OES import, photo capture, close-under-lease passed\n");
+    printf("C camera: open, profile selection, NV21->RGBA, GL OES import, photo capture, "
+           "close-under-lease passed\n");
     return 0;
 }

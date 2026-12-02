@@ -25,8 +25,7 @@ typedef struct OHAbility_AccessibilityNode {
  * element setters accept int32_t. Bounds are screen pixels; actions is the
  * ArkUI native action bit mask. Snapshot order supplies forward/backward
  * traversal order. */
-int OHAbility_UpdateAccessibilityTree(uint32_t window_id,
-                                      const OHAbility_AccessibilityNode *nodes,
+int OHAbility_UpdateAccessibilityTree(uint32_t window_id, const OHAbility_AccessibilityNode *nodes,
                                       size_t count);
 #ifdef __cplusplus
 }

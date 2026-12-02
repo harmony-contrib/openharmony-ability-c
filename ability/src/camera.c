@@ -8,6 +8,7 @@
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include <GLES3/gl3.h>
+
 #include <GLES2/gl2ext.h>
 
 #include <errno.h>
@@ -188,9 +189,8 @@ static void on_photo_available(Camera_PhotoOutput *output, OH_PhotoNative *photo
                 if (OH_ImageNative_GetComponentTypes(img, NULL, &type_count) == IMAGE_SUCCESS &&
                     type_count > 0) {
                     uint32_t *types = calloc(type_count, sizeof(*types));
-                    if (types &&
-                        OH_ImageNative_GetComponentTypes(img, &types, &type_count) ==
-                            IMAGE_SUCCESS) {
+                    if (types && OH_ImageNative_GetComponentTypes(img, &types, &type_count) ==
+                                     IMAGE_SUCCESS) {
                         uint32_t comp = types[0];
                         OH_NativeBuffer *buf = NULL;
                         size_t buf_size = 0;
@@ -430,7 +430,8 @@ static int camera_open_impl(const OHAbility_CameraOptions *options, OHAbility_Ca
         goto fail;
     if (OH_CaptureSession_AddPreviewOutput(c->session, c->preview_output) != CAMERA_OK)
         goto fail;
-    if (c->photo_output && OH_CaptureSession_AddPhotoOutput(c->session, c->photo_output) != CAMERA_OK)
+    if (c->photo_output &&
+        OH_CaptureSession_AddPhotoOutput(c->session, c->photo_output) != CAMERA_OK)
         goto fail;
     if (OH_CaptureSession_CommitConfig(c->session) != CAMERA_OK)
         goto fail;
@@ -687,12 +688,14 @@ static int copy_rgba_locked(OHAbility_CameraFrame *f, OHAbility_CameraRGBA *out)
             return rc ? rc : OH_ABILITY_ERROR_BRIDGE;
         if (is_rgb) {
             planes.planeCount = 1;
-            planes.planes[0] = (OH_NativeBuffer_Plane){0, (uint32_t)(cfg.stride > 0 ? cfg.stride : w * 4), 4};
+            planes.planes[0] =
+                (OH_NativeBuffer_Plane){0, (uint32_t)(cfg.stride > 0 ? cfg.stride : w * 4), 4};
         } else {
             uint32_t y_stride = (uint32_t)(cfg.stride > 0 ? cfg.stride : cfg.width);
             planes.planeCount = 2;
             planes.planes[0] = (OH_NativeBuffer_Plane){0, y_stride, 1};
-            planes.planes[1] = (OH_NativeBuffer_Plane){(uint64_t)y_stride * (uint64_t)cfg.height, y_stride, 2};
+            planes.planes[1] =
+                (OH_NativeBuffer_Plane){(uint64_t)y_stride * (uint64_t)cfg.height, y_stride, 2};
         }
     }
 
@@ -711,9 +714,11 @@ static int copy_rgba_locked(OHAbility_CameraFrame *f, OHAbility_CameraRGBA *out)
             const uint8_t *row = src + (size_t)y * row_stride;
             uint8_t *dst = rgba + (size_t)y * (size_t)w * 4u;
             for (int32_t x = 0; x < w; ++x) {
-                uint8_t r = cfg.format == NATIVEBUFFER_PIXEL_FMT_BGRA_8888 ? row[x * 4 + 2] : row[x * 4 + 0];
+                uint8_t r = cfg.format == NATIVEBUFFER_PIXEL_FMT_BGRA_8888 ? row[x * 4 + 2]
+                                                                           : row[x * 4 + 0];
                 uint8_t g = row[x * 4 + 1];
-                uint8_t b = cfg.format == NATIVEBUFFER_PIXEL_FMT_BGRA_8888 ? row[x * 4 + 0] : row[x * 4 + 2];
+                uint8_t b = cfg.format == NATIVEBUFFER_PIXEL_FMT_BGRA_8888 ? row[x * 4 + 0]
+                                                                           : row[x * 4 + 2];
                 uint8_t a = cfg.format == NATIVEBUFFER_PIXEL_FMT_RGBX_8888 ? 255 : row[x * 4 + 3];
                 dst[x * 4 + 0] = (uint8_t)(((unsigned)r * a + 127u) / 255u);
                 dst[x * 4 + 1] = (uint8_t)(((unsigned)g * a + 127u) / 255u);

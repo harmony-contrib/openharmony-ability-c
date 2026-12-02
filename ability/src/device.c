@@ -15,7 +15,8 @@ static pthread_mutex_t g_device_test_lock = PTHREAD_MUTEX_INITIALIZER;
 static int32_t g_test_haptic_duration;
 static int32_t g_test_haptic_usage;
 static char g_test_haptic_kind[32];
-static OHAbility_BatteryStatus g_test_battery = {.level = -1.0, .charging = false, .low_power = false};
+static OHAbility_BatteryStatus g_test_battery = {
+    .level = -1.0, .charging = false, .low_power = false};
 static bool g_test_nav_enabled = true;
 static bool g_test_nav_animated = false;
 static uint32_t g_test_nav_window = 0;

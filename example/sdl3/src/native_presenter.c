@@ -67,8 +67,7 @@ int presenter_flush(NativePresenter *p, const SDL_Surface *surface) {
     }
     OH_NativeBuffer *native = NULL;
     void *pixels = NULL;
-    if (!handle || handle->stride < surface->w * 4 ||
-        handle->size / handle->stride < surface->h ||
+    if (!handle || handle->stride < surface->w * 4 || handle->size / handle->stride < surface->h ||
         handle->format != NATIVEBUFFER_PIXEL_FMT_RGBA_8888 ||
         OH_NativeBuffer_FromNativeWindowBuffer(buffer, &native) != 0 ||
         OH_NativeBuffer_Map(native, &pixels) != 0) {

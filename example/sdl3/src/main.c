@@ -72,8 +72,9 @@ static void app_iterate(void *state) {
     const int ready = presenter_prepare(&app->presenter, &app->scene);
     int presented = ready;
     if (ready > 0)
-        presented = scene_draw(&app->scene, elapsed) ?
-                        presenter_flush(&app->presenter, app->scene.surface) : -1;
+        presented = scene_draw(&app->scene, elapsed)
+                        ? presenter_flush(&app->presenter, app->scene.surface)
+                        : -1;
     if (presented < 0) {
         app->failures++;
         if (app->failures == 1 || app->failures % 120 == 0)

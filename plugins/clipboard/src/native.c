@@ -44,15 +44,16 @@ static int read_pixelmap(OH_UdmfRecord *record, unsigned char **out, unsigned in
         goto done;
     OH_UdsPixelMap_GetPixelMap(uds, pixels);
     if (OH_PixelmapImageInfo_Create(&info) || OH_PixelmapNative_GetImageInfo(pixels, info) ||
-        OH_PixelmapImageInfo_GetWidth(info, &width) || OH_PixelmapImageInfo_GetHeight(info, &height) ||
-        !width || !height || width > 16384 || height > 16384 ||
-        (uint64_t)width * height > (64 * 1024 * 1024 - 65536) / 5)
+        OH_PixelmapImageInfo_GetWidth(info, &width) ||
+        OH_PixelmapImageInfo_GetHeight(info, &height) || !width || !height || width > 16384 ||
+        height > 16384 || (uint64_t)width * height > (64 * 1024 * 1024 - 65536) / 5)
         goto done;
     size_t size = (size_t)width * height * 5 + 65536;
     bytes = malloc(size);
     Image_MimeType mime = {(char *)"image/png", 9};
     if (!bytes || OH_ImagePackerNative_Create(&packer) || OH_PackingOptions_Create(&options) ||
-        OH_PackingOptions_SetMimeType(options, &mime) || OH_PackingOptions_SetQuality(options, 100) ||
+        OH_PackingOptions_SetMimeType(options, &mime) ||
+        OH_PackingOptions_SetQuality(options, 100) ||
         OH_ImagePackerNative_PackToDataFromPixelmap(packer, options, pixels, bytes, &size) ||
         !size || size > 64 * 1024 * 1024)
         goto done;
@@ -62,12 +63,18 @@ static int read_pixelmap(OH_UdmfRecord *record, unsigned char **out, unsigned in
     rc = 0;
 done:
     free(bytes);
-    if (options) OH_PackingOptions_Release(options);
-    if (packer) OH_ImagePackerNative_Release(packer);
-    if (info) OH_PixelmapImageInfo_Release(info);
-    if (pixels) OH_PixelmapNative_Release(pixels);
-    if (init) OH_PixelmapInitializationOptions_Release(init);
-    if (uds) OH_UdsPixelMap_Destroy(uds);
+    if (options)
+        OH_PackingOptions_Release(options);
+    if (packer)
+        OH_ImagePackerNative_Release(packer);
+    if (info)
+        OH_PixelmapImageInfo_Release(info);
+    if (pixels)
+        OH_PixelmapNative_Release(pixels);
+    if (init)
+        OH_PixelmapInitializationOptions_Release(init);
+    if (uds)
+        OH_UdsPixelMap_Destroy(uds);
     return rc;
 }
 
@@ -81,22 +88,32 @@ static int add_png(OH_UdmfRecord *record, const unsigned char *bytes, unsigned i
     static const unsigned char magic[] = {137, 80, 78, 71, 13, 10, 26, 10};
     if (size < 24 || memcmp(bytes, magic, sizeof(magic)) || memcmp(bytes + 12, "IHDR", 4))
         return -1;
-    uint32_t width = (uint32_t)bytes[16] << 24 | (uint32_t)bytes[17] << 16 | (uint32_t)bytes[18] << 8 | bytes[19];
-    uint32_t height = (uint32_t)bytes[20] << 24 | (uint32_t)bytes[21] << 16 | (uint32_t)bytes[22] << 8 | bytes[23];
-    if (!width || !height || width > 16384 || height > 16384 || (uint64_t)width * height > 16 * 1024 * 1024)
+    uint32_t width = (uint32_t)bytes[16] << 24 | (uint32_t)bytes[17] << 16 |
+                     (uint32_t)bytes[18] << 8 | bytes[19];
+    uint32_t height = (uint32_t)bytes[20] << 24 | (uint32_t)bytes[21] << 16 |
+                      (uint32_t)bytes[22] << 8 | bytes[23];
+    if (!width || !height || width > 16384 || height > 16384 ||
+        (uint64_t)width * height > 16 * 1024 * 1024)
         return -1;
     if (OH_ImageSourceNative_CreateFromData((uint8_t *)bytes, size, &source) ||
-        OH_DecodingOptions_Create(&options) || OH_ImageSourceNative_CreatePixelmap(source, options, &pixels))
+        OH_DecodingOptions_Create(&options) ||
+        OH_ImageSourceNative_CreatePixelmap(source, options, &pixels))
         goto done;
     uds = OH_UdsPixelMap_Create();
-    if (!uds) goto done;
+    if (!uds)
+        goto done;
     rc = OH_UdsPixelMap_SetPixelMap(uds, pixels);
-    if (!rc) rc = OH_UdmfRecord_AddPixelMap(record, uds);
+    if (!rc)
+        rc = OH_UdmfRecord_AddPixelMap(record, uds);
 done:
-    if (uds) OH_UdsPixelMap_Destroy(uds);
-    if (pixels) OH_PixelmapNative_Release(pixels);
-    if (options) OH_DecodingOptions_Release(options);
-    if (source) OH_ImageSourceNative_Release(source);
+    if (uds)
+        OH_UdsPixelMap_Destroy(uds);
+    if (pixels)
+        OH_PixelmapNative_Release(pixels);
+    if (options)
+        OH_DecodingOptions_Release(options);
+    if (source)
+        OH_ImageSourceNative_Release(source);
     return rc;
 }
 OHAbility_ClipboardNative *OHAbility_ClipboardNative_Open(int write, int *status) {
@@ -223,9 +240,11 @@ int OHAbility_ClipboardNative_Read(OHAbility_ClipboardNative *c, int index, cons
             text = OH_UdsHtml_GetContent(html);
     } else if (!strcmp(type, "general.file-uri")) {
         uri = OH_UdsFileUri_Create();
-        if (!uri) return -1;
+        if (!uri)
+            return -1;
         rc = OH_UdmfRecord_GetFileUri(r, uri);
-        if (!rc) text = OH_UdsFileUri_GetFileUri(uri);
+        if (!rc)
+            text = OH_UdsFileUri_GetFileUri(uri);
     } else if (!strcmp(type, "openharmony.pixel-map")) {
         return read_pixelmap(r, out, size);
     } else {
@@ -295,7 +314,8 @@ int OHAbility_ClipboardNative_Add(OHAbility_ClipboardNative *c, const char *type
                 /* One URI per native record: UDMF grants read access to the receiver. */
                 if (!strchr(text, '\n') && !strchr(text, '\r')) {
                     rc = OH_UdsFileUri_SetFileUri(v, text);
-                    if (!rc) rc = OH_UdmfRecord_AddFileUri(r, v);
+                    if (!rc)
+                        rc = OH_UdmfRecord_AddFileUri(r, v);
                 }
                 OH_UdsFileUri_Destroy(v);
             }
@@ -311,7 +331,8 @@ int OHAbility_ClipboardNative_Add(OHAbility_ClipboardNative *c, const char *type
         free(text);
     } else if (!strcmp(type, "general.png") && bytes && count) {
         rc = add_png(r, bytes, count);
-        if (!rc) rc = OH_UdmfRecord_AddGeneralEntry(r, type, (unsigned char *)bytes, count);
+        if (!rc)
+            rc = OH_UdmfRecord_AddGeneralEntry(r, type, (unsigned char *)bytes, count);
     } else if (bytes && count)
         rc = OH_UdmfRecord_AddGeneralEntry(r, type, (unsigned char *)bytes, count);
     if (!rc)

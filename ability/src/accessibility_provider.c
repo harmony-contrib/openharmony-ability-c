@@ -129,8 +129,7 @@ static int validate_tree(const OHAbility_AccessibilityNode *nodes, size_t count)
     return 0;
 }
 
-int OHAbility_UpdateAccessibilityTree(uint32_t window_id,
-                                      const OHAbility_AccessibilityNode *nodes,
+int OHAbility_UpdateAccessibilityTree(uint32_t window_id, const OHAbility_AccessibilityNode *nodes,
                                       size_t count) {
     int rc = validate_tree(nodes, count);
     if (rc)
@@ -612,8 +611,8 @@ int oh_accessibility_attach(ArkUI_NodeHandle node, uint32_t window_id) {
 
     int32_t rc = 0;
     if (__builtin_available(ohos 15.0.0, *)) {
-        rc = OH_ArkUI_AccessibilityProviderRegisterCallbackWithInstance(
-            instance_id, provider, &callbacks_with_instance);
+        rc = OH_ArkUI_AccessibilityProviderRegisterCallbackWithInstance(instance_id, provider,
+                                                                        &callbacks_with_instance);
     } else if (window_id == 0) {
         rc = OH_ArkUI_AccessibilityProviderRegisterCallback(provider, &callbacks_main);
     } else {

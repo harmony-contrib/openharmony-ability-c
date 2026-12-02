@@ -25,11 +25,19 @@ static void record(const char *name, int status, const char *format, ...) {
     pthread_mutex_unlock(&result_lock);
 }
 #ifdef OH_EXAMPLE_MENU
-static void menu_clicked(const OHAbility_MenuClickEvent *request, OHAbility_Menu_MenuClickReply reply, void *context, void *data) {
-    (void)data; record("menu.click", 0, "%s", request->menu_id); bool accepted=true; reply(&accepted,context);
+static void menu_clicked(const OHAbility_MenuClickEvent *request,
+                         OHAbility_Menu_MenuClickReply reply, void *context, void *data) {
+    (void)data;
+    record("menu.click", 0, "%s", request->menu_id);
+    bool accepted = true;
+    reply(&accepted, context);
 }
-static void menu_opened(const OHAbility_MenuOpenEvent *request, OHAbility_Menu_MenuOpenReply reply, void *context, void *data) {
-    (void)data; record("menu.open", 0, "%s", request->window_id); bool accepted=true; reply(&accepted,context);
+static void menu_opened(const OHAbility_MenuOpenEvent *request, OHAbility_Menu_MenuOpenReply reply,
+                        void *context, void *data) {
+    (void)data;
+    record("menu.open", 0, "%s", request->window_id);
+    bool accepted = true;
+    reply(&accepted, context);
 }
 #endif
 #define SEND(name, call)                                                                           \
